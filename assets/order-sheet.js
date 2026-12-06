@@ -1656,6 +1656,14 @@
     }
     return null;
   }
+  function lightenHex(color, amount = 0.42) {
+    const n = parseInt(color.slice(1), 16),
+      mix = (v) => Math.max(0, Math.min(255, Math.round(v + (255 - v) * amount)));
+    const r = mix((n >> 16) & 255),
+      g = mix((n >> 8) & 255),
+      b = mix(n & 255);
+    return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
   function darkenHex(color, amount = 0.42) {
     const n = parseInt(color.slice(1), 16),
       r = Math.max(0, Math.round(((n >> 16) & 255) * (1 - amount))),
@@ -1675,15 +1683,17 @@
   function strokeMaterial(st) {
     return st.material || materialKeyForLayerTooth(st.designId, st.tooth) || selectedMaterial() || 'chrome';
   }
-  function strokeColor(st) {
-    if (st.effect === 'enamel' && st.colors?.length) return st.colors[0];
-    if (st.effect === 'laser') return st.laserStyle === 'cutout' ? '#ffffff' : '#393634';
+  function finishBaseHex(st) {
     const group = [...state.groups]
         .reverse()
         .find((g) => g.layerId === st.designId && (g.teeth || []).map(Number).includes(Number(st.tooth))),
-      plating = st.plating || group?.plating || state.editor.plating || 'None',
-      base = finishColor(strokeMaterial(st), plating);
-    return darkenHex(base, st.effect === 'emboss' ? 0.48 : 0.22);
+      plating = st.plating || group?.plating || state.editor.plating || 'None';
+    return finishColor(strokeMaterial(st), plating);
+  }
+  function strokeColor(st) {
+    if (st.effect === 'enamel' && st.colors?.length) return st.colors[0];
+    if (st.effect === 'laser') return st.laserStyle === 'cutout' ? '#ffffff' : lightenHex(finishBaseHex(st), 0.5);
+    return darkenHex(finishBaseHex(st), st.effect === 'emboss' ? 0.48 : 0.22);
   }
   function getGemSprite(cut, color) {
     const key = `${cut}:${color}`,
