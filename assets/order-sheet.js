@@ -1777,21 +1777,11 @@
   }
   // A freehand laser stroke encloses its own area: the path is implicitly closed
   // end-to-start for enamel purposes, no matter how the drawing was started.
-  const MIN_REGION_AREA = 3;
-  const polygonArea = (pts) => {
-    let a = 0;
-    for (let i = 0, n = pts.length; i < n; i++) {
-      const p = pts[i], q = pts[(i + 1) % n];
-      a += (p.x || 0) * (q.y || 0) - (q.x || 0) * (p.y || 0);
-    }
-    return a / 2;
-  };
   // Degenerate (near-straight) strokes do not bound an area.
   function closedLaserPath(st) {
     if (!st || st.effect !== 'laser') return null;
     const pts = st.points || [];
-    if (!Array.isArray(pts) || pts.length < 3) return null;
-    if (Math.abs(polygonArea(pts)) < MIN_REGION_AREA) return null;
+    if (!LaserArea.bounds(pts)) return null;
     const fmt = (q) => q.x.toFixed(2) + ' ' + q.y.toFixed(2);
     try {
       return new Path2D(smoothD(pts, fmt) + ' Z');
@@ -1799,22 +1789,15 @@
       return null;
     }
   }
-  const inkHitCtx = document.createElement('canvas').getContext('2d');
   // Laser-drawn areas on this design layer (white cutouts count as laser work).
   function laserRegions(designId) {
     const regions = [];
     for (const st of state.ink) {
       if (st.designId !== designId || st.effect !== 'laser') continue;
+      if (!LaserArea.bounds(st.points)) continue;
       const path = closedLaserPath(st);
       if (!path) continue;
-      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-      for (const p of st.points) {
-        if (p.x < minX) minX = p.x;
-        if (p.y < minY) minY = p.y;
-        if (p.x > maxX) maxX = p.x;
-        if (p.y > maxY) maxY = p.y;
-      }
-      regions.push({ id: st.id, path, area: Math.max(1, (maxX - minX) * (maxY - minY)) });
+      regions.push({ id: st.id, path, area: Math.abs(LaserArea.polygonArea(st.points)) });
     }
     return regions;
   }
@@ -1825,14 +1808,16 @@
     return combined;
   }
   // The tap fills the most specific laser area under the point (nesting wins the inner one).
+  // Pure ray casting over the stroke's raw polygon — reliable across devices and browsers.
   function regionAtPoint(designId, x, y) {
-    const hits = laserRegions(designId).filter((r) => {
-      try {
-        return inkHitCtx.isPointInFill(r.path, x, y);
-      } catch (e) {
-        return false;
+    const hits = [];
+    for (const st of state.ink) {
+      if (st.designId !== designId || st.effect !== 'laser' || !LaserArea.bounds(st.points)) continue;
+      if (LaserArea.contains(st.points, x, y)) {
+        const area = Math.abs(LaserArea.polygonArea(st.points));
+        hits.push({ id: st.id, area });
       }
-    });
+    }
     hits.sort((a, b) => a.area - b.area);
     return hits[0] || null;
   }
@@ -1868,6 +1853,8 @@
     const show = state.tool === 'enamel',
       laserScope = state.enamelScope === 'laser',
       brushMode = show && laserScope && state.enamelMode === 'brush';
+    const dot = $('#brush-dot');
+    if (dot) dot.style.background = brushMode ? activeEnamelColor() : '';
     $('#enamel-scope').hidden = !show;
     $('#enamel-mode').hidden = !show || !laserScope;
     $('#enamel-active-color').hidden = !brushMode;
@@ -1886,7 +1873,9 @@
     const sig = palette.join('|') + '#' + state.enamelActiveColor;
     if (renderEnamelScopeUI.sig === sig) return;
     renderEnamelScopeUI.sig = sig;
-    $('#enamel-active-color').innerHTML = palette
+    $('#enamel-active-color').innerHTML =
+      '<span class="enamel-active-label">Brush colour</span>' +
+      palette
       .map(
         (c) =>
           `<button type="button" class="enamel-swatch${c === state.enamelActiveColor ? ' active' : ''}" data-enamel-color="${c}" style="--colour:${c}" role="radio" aria-checked="${c === state.enamelActiveColor}" aria-label="Brush colour ${c}"></button>`,
@@ -1952,10 +1941,10 @@
       });
       canvasCtx.restore();
     }
-    [...(state.ink || []), activeStroke]
+    const inkList = [...(state.ink || []), activeStroke]
       .filter(Boolean)
-      .filter((st) => visible.has(st.designId))
-      .forEach((st) => {
+      .filter((st) => visible.has(st.designId));
+    const paintInkStroke = (st) => {
         if (!st.points || !st.points.length) return;
         const clipIds =
             st.clipToTooth === false
@@ -2007,7 +1996,10 @@
             } catch (e) {}
             canvasCtx.restore();
           });
-      });
+    };
+    // Colour first, cuts on top: enamel brush strokes render below engraved/drawn lines.
+    for (const st of inkList) if (st.effect === 'enamel') paintInkStroke(st);
+    for (const st of inkList) if (st.effect !== 'enamel') paintInkStroke(st);
     (state.gems || [])
       .map((g) => (!capturingPrintMap && dragPreview?.id === g.id ? dragPreview : g))
       .filter((g) => visible.has(g.designId) && supportsStones(materialKeyForLayerTooth(g.designId, g.tooth)))
@@ -3100,7 +3092,11 @@
           if (laserScope) {
             const region = regionAtPoint(layer.id, toothPoint.x, toothPoint.y);
             if (!region) {
-              notify('Tap inside a laser shape to fill it.');
+              notify(
+                laserRegions(layer.id).length
+                  ? 'Tap inside a drawn laser area to fill it.'
+                  : 'Draw some laser first, then tap inside its shape to fill it.',
+              );
               return;
             }
             const tooth = toothPoint.tooth;

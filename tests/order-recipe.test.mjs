@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import '../assets/laser-area.js';
 import '../assets/calc-engine.js';
 import '../assets/order-design.js';
 import '../assets/order-recipe.js';

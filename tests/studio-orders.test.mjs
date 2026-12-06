@@ -1,6 +1,7 @@
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import '../assets/laser-area.js';
 import '../assets/calc-engine.js';
 import '../assets/order-pricing.js';
 import '../assets/order-design.js';

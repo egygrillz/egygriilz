@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import worker from '../cloudflare-worker.js';
+import '../assets/laser-area.js';
 import '../assets/order-pricing.js';
 import '../assets/order-file.js';
 import '../assets/order-design.js';
