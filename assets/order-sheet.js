@@ -1975,41 +1975,6 @@
         return combinedRegionPath(regions.filter((r) => mark.laserSources.includes(r.id)));
       return combinedRegionPath(regions); // brush strokes land in every laser-drawn area on the layer
     };
-    // Bucket fills sit under the strokes. Only the last visible fill on a layer/tooth
-    // renders (undo reveals the previous one); fills bound to gone laser shapes drop out.
-    const fillMarks = new Map();
-    for (const mark of state.ink) {
-      if (mark.effect !== 'enamel' || mark.brush || !visible.has(mark.designId)) continue;
-      const key = `${mark.designId}:${mark.tooth}`;
-      if (!fillMarks.has(key)) fillMarks.set(key, []);
-      fillMarks.get(key).push(mark);
-    }
-    for (const marks of fillMarks.values()) {
-      const mark = [...marks]
-        .reverse()
-        .find((m) => (m.enamelScope === 'laser' ? !!regionClipFor(m) : true));
-      if (!mark) continue;
-      const path = paths.get(Number(mark.tooth)),
-        colors = (mark.colors || []).map(OrderDesign.hex).filter(Boolean);
-      if (!path || !colors.length) continue;
-      const box = toothBoxes.get(Number(mark.tooth));
-      if (!box) continue;
-      const clipPath =
-        mark.enamelScope === 'laser' ? regionClipFor(mark) : new Path2D(path.getAttribute('d'));
-      if (!clipPath) continue;
-      canvasCtx.save();
-      canvasCtx.clip(clipPath);
-      colors.forEach((c, i) => {
-        canvasCtx.fillStyle = c;
-        canvasCtx.fillRect(
-          box.x + (i * box.width) / colors.length,
-          box.y,
-          box.width / colors.length + 0.2,
-          box.height,
-        );
-      });
-      canvasCtx.restore();
-    }
     const inkList = [...(state.ink || []), activeStroke]
       .filter(Boolean)
       .filter((st) => visible.has(st.designId));
@@ -2066,9 +2031,46 @@
             canvasCtx.restore();
           });
     };
-    // Colour first, cuts on top: enamel brush strokes render below engraved/drawn lines.
-    for (const st of inkList) if (st.effect === 'enamel') paintInkStroke(st);
+    // Cuts first, colour last: engraved/drawn lines, then the fill, then the brush.
+    // Enamel must sit on top of the metal work or it stays invisible.
     for (const st of inkList) if (st.effect !== 'enamel') paintInkStroke(st);
+    // Bucket fills paint over the engraved cuts, under the brush strokes. Only the last
+    // visible fill on a layer/tooth
+    // renders (undo reveals the previous one); fills bound to gone laser shapes drop out.
+    const fillMarks = new Map();
+    for (const mark of state.ink) {
+      if (mark.effect !== 'enamel' || mark.brush || !visible.has(mark.designId)) continue;
+      const key = `${mark.designId}:${mark.tooth}`;
+      if (!fillMarks.has(key)) fillMarks.set(key, []);
+      fillMarks.get(key).push(mark);
+    }
+    for (const marks of fillMarks.values()) {
+      const mark = [...marks]
+        .reverse()
+        .find((m) => (m.enamelScope === 'laser' ? !!regionClipFor(m) : true));
+      if (!mark) continue;
+      const path = paths.get(Number(mark.tooth)),
+        colors = (mark.colors || []).map(OrderDesign.hex).filter(Boolean);
+      if (!path || !colors.length) continue;
+      const box = toothBoxes.get(Number(mark.tooth));
+      if (!box) continue;
+      const clipPath =
+        mark.enamelScope === 'laser' ? regionClipFor(mark) : new Path2D(path.getAttribute('d'));
+      if (!clipPath) continue;
+      canvasCtx.save();
+      canvasCtx.clip(clipPath);
+      colors.forEach((c, i) => {
+        canvasCtx.fillStyle = c;
+        canvasCtx.fillRect(
+          box.x + (i * box.width) / colors.length,
+          box.y,
+          box.width / colors.length + 0.2,
+          box.height,
+        );
+      });
+      canvasCtx.restore();
+    }
+    for (const st of inkList) if (st.effect === 'enamel') paintInkStroke(st);
     (state.gems || [])
       .map((g) => (!capturingPrintMap && dragPreview?.id === g.id ? dragPreview : g))
       .filter((g) => visible.has(g.designId) && supportsStones(materialKeyForLayerTooth(g.designId, g.tooth)))
