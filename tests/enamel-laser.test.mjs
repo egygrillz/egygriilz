@@ -190,3 +190,31 @@ test('LaserArea: ray casting finds points inside open and closed laser areas', (
   assert.equal(A.contains(arc, 5, 95), true);
   assert.equal(A.bounds([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }]), false); // straight line
 });
+
+test('LaserArea: nonzero winding matches canvas — a doubly-wound area still counts as inside', () => {
+  const A = globalThis.LaserArea;
+  // Trace the same square twice: two windings. Even-odd would see "outside", canvas nonzero sees "inside".
+  const double = [
+    { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 },
+    { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 },
+  ];
+  assert.equal(A.contains(double, 5, 5), true);
+  // A clockwise loop wound against a single counter-clockwise one cancels out.
+  const cancelled = [
+    { x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 },
+    { x: 0, y: 0 }, { x: 0, y: 10 }, { x: 10, y: 10 }, { x: 10, y: 0 },
+  ];
+  assert.equal(A.contains(cancelled, 5, 5), false);
+});
+
+test('LaserArea: flattenSmooth keeps the same inside/outside answer as the raw curve', () => {
+  const A = globalThis.LaserArea;
+  const arc = [
+    { x: 0, y: 100 }, { x: 20, y: 70 }, { x: 40, y: 60 }, { x: 60, y: 70 }, { x: 80, y: 100 },
+  ];
+  const flat = A.flattenSmooth(arc, 5);
+  assert.ok(flat.length > arc.length);
+  assert.equal(A.contains(flat, 40, 85), true);
+  assert.equal(A.contains(flat, 40, 40), false);
+  assert.equal(A.bounds(flat), true);
+});

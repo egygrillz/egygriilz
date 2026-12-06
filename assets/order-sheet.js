@@ -1656,6 +1656,14 @@
     }
     return null;
   }
+  function lightenHex(color, amount = 0.42) {
+    const n = parseInt(color.slice(1), 16),
+      mix = (v) => Math.max(0, Math.min(255, Math.round(v + (255 - v) * amount)));
+    const r = mix((n >> 16) & 255),
+      g = mix((n >> 8) & 255),
+      b = mix(n & 255);
+    return '#' + [r, g, b].map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
   function darkenHex(color, amount = 0.42) {
     const n = parseInt(color.slice(1), 16),
       r = Math.max(0, Math.round(((n >> 16) & 255) * (1 - amount))),
@@ -1675,15 +1683,17 @@
   function strokeMaterial(st) {
     return st.material || materialKeyForLayerTooth(st.designId, st.tooth) || selectedMaterial() || 'chrome';
   }
-  function strokeColor(st) {
-    if (st.effect === 'enamel' && st.colors?.length) return st.colors[0];
-    if (st.effect === 'laser') return st.laserStyle === 'cutout' ? '#ffffff' : '#393634';
+  function finishBaseHex(st) {
     const group = [...state.groups]
         .reverse()
         .find((g) => g.layerId === st.designId && (g.teeth || []).map(Number).includes(Number(st.tooth))),
-      plating = st.plating || group?.plating || state.editor.plating || 'None',
-      base = finishColor(strokeMaterial(st), plating);
-    return darkenHex(base, st.effect === 'emboss' ? 0.48 : 0.22);
+      plating = st.plating || group?.plating || state.editor.plating || 'None';
+    return finishColor(strokeMaterial(st), plating);
+  }
+  function strokeColor(st) {
+    if (st.effect === 'enamel' && st.colors?.length) return st.colors[0];
+    if (st.effect === 'laser') return st.laserStyle === 'cutout' ? '#ffffff' : lightenHex(finishBaseHex(st), 0.5);
+    return darkenHex(finishBaseHex(st), st.effect === 'emboss' ? 0.48 : 0.22);
   }
   function getGemSprite(cut, color) {
     const key = `${cut}:${color}`,
@@ -1778,13 +1788,23 @@
   // A freehand laser stroke encloses its own area: the path is implicitly closed
   // end-to-start for enamel purposes, no matter how the drawing was started.
   // Degenerate (near-straight) strokes do not bound an area.
-  function closedLaserPath(st) {
+  // The exact polygon the user sees: the smoothed curve, flattened and implicitly closed.
+  function laserPolygon(st) {
     if (!st || st.effect !== 'laser') return null;
     const pts = st.points || [];
     if (!LaserArea.bounds(pts)) return null;
-    const fmt = (q) => q.x.toFixed(2) + ' ' + q.y.toFixed(2);
+    const flat = LaserArea.flattenSmooth(pts, 5);
+    return LaserArea.bounds(flat) ? flat : null;
+  }
+  function closedLaserPath(st) {
+    const flat = laserPolygon(st);
+    if (!flat) return null;
     try {
-      return new Path2D(smoothD(pts, fmt) + ' Z');
+      const p = new Path2D();
+      p.moveTo(flat[0].x, flat[0].y);
+      for (let i = 1; i < flat.length; i++) p.lineTo(flat[i].x, flat[i].y);
+      p.closePath();
+      return p;
     } catch (e) {
       return null;
     }
@@ -1794,10 +1814,11 @@
     const regions = [];
     for (const st of state.ink) {
       if (st.designId !== designId || st.effect !== 'laser') continue;
-      if (!LaserArea.bounds(st.points)) continue;
+      const flat = laserPolygon(st);
+      if (!flat) continue;
       const path = closedLaserPath(st);
       if (!path) continue;
-      regions.push({ id: st.id, path, area: Math.abs(LaserArea.polygonArea(st.points)) });
+      regions.push({ id: st.id, path, area: Math.abs(LaserArea.polygonArea(flat)) });
     }
     return regions;
   }
@@ -1812,10 +1833,11 @@
   function regionAtPoint(designId, x, y) {
     const hits = [];
     for (const st of state.ink) {
-      if (st.designId !== designId || st.effect !== 'laser' || !LaserArea.bounds(st.points)) continue;
-      if (LaserArea.contains(st.points, x, y)) {
-        const area = Math.abs(LaserArea.polygonArea(st.points));
-        hits.push({ id: st.id, area });
+      if (st.designId !== designId || st.effect !== 'laser') continue;
+      const flat = laserPolygon(st);
+      if (!flat) continue;
+      if (LaserArea.contains(flat, x, y)) {
+        hits.push({ id: st.id, area: Math.abs(LaserArea.polygonArea(flat)) });
       }
     }
     hits.sort((a, b) => a.area - b.area);
