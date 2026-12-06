@@ -1904,7 +1904,9 @@
       .filter(Boolean))];
   }
   function pushEnamelFill(tooth, laserSources) {
-    const colors = enamelColorsFor(tooth);
+    // Laser-scoped fills paint one solid colour across the whole area — the
+    // colour picked in the swatch rail — not a palette stripe/gradient.
+    const colors = laserSources ? [activeEnamelColor()] : enamelColorsFor(tooth);
     withScope([{ tooth, tool: 'enamel' }], (l) => {
       state.ink.push({
         id: crypto.randomUUID(),
@@ -1921,12 +1923,13 @@
   function renderEnamelScopeUI() {
     const show = state.tool === 'enamel',
       laserScope = state.enamelScope === 'laser',
-      brushMode = show && laserScope && state.enamelMode === 'brush';
+      brushMode = show && laserScope && state.enamelMode === 'brush',
+      laserPick = show && laserScope; // swatch rail serves both tap-fill and brush
     const dot = $('#brush-dot');
-    if (dot) dot.style.background = brushMode ? activeEnamelColor() : '';
+    if (dot) dot.style.background = laserPick ? activeEnamelColor() : '';
     $('#enamel-scope').hidden = !show;
     $('#enamel-mode').hidden = !show || !laserScope;
-    $('#enamel-active-color').hidden = !brushMode;
+    $('#enamel-active-color').hidden = !laserPick;
     $$('#enamel-scope [data-enamel-scope]').forEach((b) => {
       const on = b.dataset.enamelScope === state.enamelScope;
       b.classList.toggle('active', on);
@@ -1939,15 +1942,16 @@
     });
     const palette = activeEnamelPalette();
     if (!palette.includes(state.enamelActiveColor)) state.enamelActiveColor = palette[0];
-    const sig = palette.join('|') + '#' + state.enamelActiveColor;
+    const sig = palette.join('|') + '#' + state.enamelActiveColor + '@' + state.enamelMode;
     if (renderEnamelScopeUI.sig === sig) return;
     renderEnamelScopeUI.sig = sig;
+    const colourLabel = state.enamelMode === 'brush' ? 'Brush colour' : 'Fill colour';
     $('#enamel-active-color').innerHTML =
-      '<span class="enamel-active-label">Brush colour</span>' +
+      `<span class="enamel-active-label">${colourLabel}</span>` +
       palette
       .map(
         (c) =>
-          `<button type="button" class="enamel-swatch${c === state.enamelActiveColor ? ' active' : ''}" data-enamel-color="${c}" style="--colour:${c}" role="radio" aria-checked="${c === state.enamelActiveColor}" aria-label="Brush colour ${c}"></button>`,
+          `<button type="button" class="enamel-swatch${c === state.enamelActiveColor ? ' active' : ''}" data-enamel-color="${c}" style="--colour:${c}" role="radio" aria-checked="${c === state.enamelActiveColor}" aria-label="${colourLabel} ${c}"></button>`,
       )
       .join('');
   }
