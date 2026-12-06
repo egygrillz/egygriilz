@@ -218,3 +218,23 @@ test('LaserArea: flattenSmooth keeps the same inside/outside answer as the raw c
   assert.equal(A.contains(flat, 40, 40), false);
   assert.equal(A.bounds(flat), true);
 });
+
+test('LaserArea: ribbonContains covers the painted stroke width, not just the centreline', () => {
+  const A = globalThis.LaserArea;
+  const line = [{ x: 0, y: 100 }, { x: 50, y: 100 }, { x: 100, y: 100 }];
+  assert.equal(A.ribbonContains(line, 10, 50, 104, 0), true); // within half width
+  assert.equal(A.ribbonContains(line, 10, 50, 106, 0), false); // beyond the ribbon
+  assert.equal(A.ribbonContains(line, 10, 50, 106.4, 1.5), true); // slop covers finger jitter
+  assert.equal(A.ribbonContains(line, 2, 50, 104, 0), false); // thin cut stays a cut
+  assert.equal(A.ribbonContains([], 10, 0, 0), false);
+});
+
+test('LaserArea: decimate keeps endpoints and caps the segment count', () => {
+  const A = globalThis.LaserArea;
+  const pts = Array.from({ length: 500 }, (_, i) => ({ x: i * 0.3, y: Math.sin(i / 9) * 20 + 100 }));
+  const thin = A.decimate(pts, 120);
+  assert.equal(thin.length, 120);
+  assert.deepEqual(thin[0], pts[0]);
+  assert.deepEqual(thin[thin.length - 1], pts[pts.length - 1]);
+  assert.equal(A.decimate(pts.slice(0, 10), 120).length, 10); // short strokes untouched
+});

@@ -1818,14 +1818,61 @@
       if (!flat) continue;
       const path = closedLaserPath(st);
       if (!path) continue;
-      regions.push({ id: st.id, path, area: Math.abs(LaserArea.polygonArea(flat)) });
+      regions.push({ id: st.id, path, area: Math.abs(LaserArea.polygonArea(flat)), flat, width: Number(st.width) || 0 });
     }
     return regions;
+  }
+  // The visible laser stroke is centreline + width/2 on each side. Enamel may
+  // touch anything the laser touched, so the clip union is polygon + ribbon.
+  const signedRing = (pts) => LaserArea.polygonArea(pts);
+  const circleRing = (v, r, n = 10) =>
+    Array.from({ length: n }, (_, i) => {
+      const a = (2 * Math.PI * i) / n;
+      return { x: v.x + r * Math.cos(a), y: v.y + r * Math.sin(a) };
+    });
+  function ribbonClipPath(flat, width) {
+    const r = (Number(width) || 0) / 2;
+    if (!Array.isArray(flat) || r <= 0) return null;
+    const pts = LaserArea.decimate(flat, 120);
+    if (pts.length < 2) return null;
+    try {
+      const p = new Path2D();
+      const addRing = (ring) => {
+        const q = signedRing(ring) < 0 ? [...ring].reverse() : ring;
+        p.moveTo(q[0].x, q[0].y);
+        for (let i = 1; i < q.length; i++) p.lineTo(q[i].x, q[i].y);
+        p.closePath();
+      };
+      for (let i = 0; i + 1 < pts.length; i++) {
+        const a = pts[i],
+          b = pts[i + 1],
+          dx = b.x - a.x,
+          dy = b.y - a.y,
+          len = Math.hypot(dx, dy);
+        if (len < 0.01) continue;
+        const nx = (-dy / len) * r,
+          ny = (dx / len) * r;
+        addRing([
+          { x: a.x + nx, y: a.y + ny },
+          { x: b.x + nx, y: b.y + ny },
+          { x: b.x - nx, y: b.y - ny },
+          { x: a.x - nx, y: a.y - ny },
+        ]);
+      }
+      for (const v of pts) addRing(circleRing(v, r));
+      return p;
+    } catch (e) {
+      return null;
+    }
   }
   function combinedRegionPath(regions) {
     if (!regions.length) return null;
     const combined = new Path2D();
-    for (const r of regions) combined.addPath(r.path);
+    for (const r of regions) {
+      combined.addPath(r.path);
+      const ribbon = ribbonClipPath(r.flat, r.width);
+      if (ribbon) combined.addPath(ribbon);
+    }
     return combined;
   }
   // The tap fills the most specific laser area under the point (nesting wins the inner one).
@@ -1836,7 +1883,7 @@
       if (st.designId !== designId || st.effect !== 'laser') continue;
       const flat = laserPolygon(st);
       if (!flat) continue;
-      if (LaserArea.contains(flat, x, y)) {
+      if (LaserArea.contains(flat, x, y) || LaserArea.ribbonContains(flat, st.width, x, y, 1.5)) {
         hits.push({ id: st.id, area: Math.abs(LaserArea.polygonArea(flat)) });
       }
     }
