@@ -10,14 +10,22 @@
   };
   const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
   const tier = (n) => (n < 1 ? 'None' : n === 1 ? 'Single colour' : n === 2 ? 'Multi-colour' : 'Master work');
-  // A freehand laser stroke only closes an area when its end lands near where it
-  // started. The same 7-unit radius is used by the drawing canvas.
-  const CLOSED_DIST = 7;
+  // A freehand laser stroke encloses its own area: for enamel purposes its path is
+  // implicitly closed end-to-start, so an open drawing bounds that area too.
+  // Degenerate (near-straight) strokes bound nothing.
+  const MIN_REGION_AREA = 3;
+  const polygonArea = (pts) => {
+    let a = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      a += (p.x || 0) * (q.y || 0) - (q.x || 0) * (p.y || 0);
+    }
+    return a / 2;
+  };
   const isClosedStroke = (s) => {
     const pts = s?.points;
-    if (!Array.isArray(pts) || pts.length < 4) return false;
-    const a = pts[0], b = pts[pts.length - 1];
-    return Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0)) <= CLOSED_DIST;
+    if (!Array.isArray(pts) || pts.length < 3) return false;
+    return Math.abs(polygonArea(pts)) >= MIN_REGION_AREA;
   };
   const defaults = {
     karat: '18K',
@@ -37,7 +45,7 @@
   const isBar = (level) => root.CalcEngine.levelKey(level) === '0.5';
   function inspect(state, layer) {
     const ink = state.ink || [];
-    // Closed laser shapes on this layer decide whether laser-scoped enamel is
+    // Laser-drawn areas on this layer decide whether laser-scoped enamel is
     // actually visible, so they also decide whether its colours are billed.
     const closedLaserIds = new Set();
     let closedLaserAny = false;

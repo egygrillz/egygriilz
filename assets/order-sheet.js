@@ -1501,8 +1501,8 @@
         enamel:
           state.enamelScope === 'laser'
             ? state.enamelMode === 'brush'
-              ? 'Paint with the active palette colour. Strokes only land inside closed laser shapes.'
-              : 'Tap inside a closed laser shape to fill it with your palette. Open laser lines do not hold enamel.'
+              ? 'Paint with the active palette colour. Strokes only land inside laser-drawn shapes.'
+              : 'Tap inside a laser shape to fill it with your palette. Any laser drawing bounds its own area.'
             : 'Tap a tooth to fill it with your palette. Tap again with a different palette to replace the fill.',
         emboss: 'Draw a raised metal detail.',
         gem: 'Tap an empty spot to place a diamond. Tap an existing diamond to edit it.',
@@ -1775,15 +1775,23 @@
     canvasCtx.stroke();
     canvasCtx.restore();
   }
-  const CLOSED_DIST = 7;
-  // A laser stroke bounds an area only when it ends near where it started. The
-  // fill path follows the same smoothed outline as the engraved line itself.
+  // A freehand laser stroke encloses its own area: the path is implicitly closed
+  // end-to-start for enamel purposes, no matter how the drawing was started.
+  const MIN_REGION_AREA = 3;
+  const polygonArea = (pts) => {
+    let a = 0;
+    for (let i = 0, n = pts.length; i < n; i++) {
+      const p = pts[i], q = pts[(i + 1) % n];
+      a += (p.x || 0) * (q.y || 0) - (q.x || 0) * (p.y || 0);
+    }
+    return a / 2;
+  };
+  // Degenerate (near-straight) strokes do not bound an area.
   function closedLaserPath(st) {
     if (!st || st.effect !== 'laser') return null;
     const pts = st.points || [];
-    if (!Array.isArray(pts) || pts.length < 4) return null;
-    const a = pts[0], b = pts[pts.length - 1];
-    if (Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0)) > CLOSED_DIST) return null;
+    if (!Array.isArray(pts) || pts.length < 3) return null;
+    if (Math.abs(polygonArea(pts)) < MIN_REGION_AREA) return null;
     const fmt = (q) => q.x.toFixed(2) + ' ' + q.y.toFixed(2);
     try {
       return new Path2D(smoothD(pts, fmt) + ' Z');
@@ -1792,7 +1800,7 @@
     }
   }
   const inkHitCtx = document.createElement('canvas').getContext('2d');
-  // Closed laser shapes on this design layer (white cutouts count as laser work).
+  // Laser-drawn areas on this design layer (white cutouts count as laser work).
   function laserRegions(designId) {
     const regions = [];
     for (const st of state.ink) {
@@ -1816,7 +1824,7 @@
     for (const r of regions) combined.addPath(r.path);
     return combined;
   }
-  // The tap filled the most specific closed shape under the point (nesting wins the inner one).
+  // The tap fills the most specific laser area under the point (nesting wins the inner one).
   function regionAtPoint(designId, x, y) {
     const hits = laserRegions(designId).filter((r) => {
       try {
@@ -1897,7 +1905,7 @@
         [...svgChart.querySelectorAll('[data-tooth]')].map((path) => [Number(path.dataset.tooth), path]),
       ),
       visible = visibleLayerIds();
-    // Closed laser regions are resolved once per frame; clip paths reference them.
+    // Laser areas are resolved once per frame; clip paths reference them.
     const regionsCache = new Map();
     const regionsFor = (designId) => {
       if (!regionsCache.has(designId)) regionsCache.set(designId, laserRegions(designId));
@@ -1907,7 +1915,7 @@
       const regions = regionsFor(mark.designId);
       if (mark.laserSources?.length)
         return combinedRegionPath(regions.filter((r) => mark.laserSources.includes(r.id)));
-      return combinedRegionPath(regions); // brush strokes land in every closed shape on the layer
+      return combinedRegionPath(regions); // brush strokes land in every laser-drawn area on the layer
     };
     // Bucket fills sit under the strokes. Only the last visible fill on a layer/tooth
     // renders (undo reveals the previous one); fills bound to gone laser shapes drop out.
@@ -1956,7 +1964,7 @@
                 ? st.clipTeeth.map(Number)
                 : [Number(st.tooth)],
           clipPaths = clipIds.map((id) => paths.get(id)).filter(Boolean);
-        // Laser-scoped brush strokes draw only inside the layer's closed laser shapes.
+        // Laser-scoped brush strokes draw only inside the layer's laser-drawn areas.
         const laserClip =
           st.enamelScope === 'laser' && st.brush ? combinedRegionPath(regionsFor(st.designId)) : null;
         if (st.enamelScope === 'laser' && st.brush && !laserClip) return;
@@ -3084,7 +3092,7 @@
           laserScope = state.enamelScope === 'laser';
         if (laserScope && state.enamelMode === 'brush') {
           if (!laserRegions(layer.id).length) {
-            notify('Close a laser shape first, then paint inside it.');
+            notify('Draw some laser first, then paint inside it.');
             return;
           }
           // Falls through to the shared brush-stroke path below (active palette colour).
@@ -3092,7 +3100,7 @@
           if (laserScope) {
             const region = regionAtPoint(layer.id, toothPoint.x, toothPoint.y);
             if (!region) {
-              notify('Tap inside a closed laser shape to fill it.');
+              notify('Tap inside a laser shape to fill it.');
               return;
             }
             const tooth = toothPoint.tooth;
