@@ -1898,7 +1898,12 @@
   const enamelBrushActive = () =>
     state.tool === 'enamel' && state.enamelScope === 'laser' && state.enamelMode === 'brush';
   function enamelColorsFor(tooth) {
-    const recipe = OrderRecipe.slotAt(activeLayer(), tooth)?.colors;
+    let recipe;
+    try {
+      recipe = OrderRecipe.slotAt(activeLayer(), tooth)?.colors;
+    } catch (err) {
+      console.error('[enamel] slotAt failed', err);
+    }
     return [...new Set((recipe?.length ? recipe : state.editor.palette || ['#b32841'])
       .map(OrderDesign.hex)
       .filter(Boolean))];
@@ -2883,7 +2888,7 @@
     };
     dialog.addEventListener('close', () => {
       if (dialog.returnValue === 'apply') {
-        state.editor.palette = readPalette();
+        state.editor.palette = readPalette().map(OrderDesign.hex).filter(Boolean);
         state.reviewLayerId = '';
         state.selectedGemId = '';
         setTool('enamel');
@@ -3114,7 +3119,10 @@
         return;
       }
       const coords = svgCoordFromEvent(e);
-      if (!coords) return;
+      if (!coords) {
+        if (state.tool === 'enamel') notify('Tap inside the tooth chart.');
+        return;
+      }
       if (!state.freeDraw && state.isolateDesign && !pointInActiveDesignBounds(coords)) return;
       drawingPointer = e.pointerId;
       canvas.setPointerCapture(e.pointerId);
@@ -3151,6 +3159,13 @@
         return;
       }
       if (state.tool === 'enamel') {
+        console.info('[enamel] pointerdown', {
+          scope: state.enamelScope,
+          mode: state.enamelMode,
+          tooth: toothPoint && toothPoint.tooth,
+          palette: state.editor.palette,
+          layer: activeLayer().id,
+        });
         const layer = activeLayer(),
           laserScope = state.enamelScope === 'laser';
         if (laserScope && state.enamelMode === 'brush') {
@@ -3270,7 +3285,12 @@
       if (tapAction) {
         const fn = tapAction;
         tapAction = null;
-        fn();
+        try {
+          fn();
+        } catch (err) {
+          console.error('[tap action failed]', err);
+          notify('Action failed: ' + (err && err.message ? err.message : err));
+        }
         return;
       }
       dragOrigin = null;
