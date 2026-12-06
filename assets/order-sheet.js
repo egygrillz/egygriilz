@@ -1788,13 +1788,23 @@
   // A freehand laser stroke encloses its own area: the path is implicitly closed
   // end-to-start for enamel purposes, no matter how the drawing was started.
   // Degenerate (near-straight) strokes do not bound an area.
-  function closedLaserPath(st) {
+  // The exact polygon the user sees: the smoothed curve, flattened and implicitly closed.
+  function laserPolygon(st) {
     if (!st || st.effect !== 'laser') return null;
     const pts = st.points || [];
     if (!LaserArea.bounds(pts)) return null;
-    const fmt = (q) => q.x.toFixed(2) + ' ' + q.y.toFixed(2);
+    const flat = LaserArea.flattenSmooth(pts, 5);
+    return LaserArea.bounds(flat) ? flat : null;
+  }
+  function closedLaserPath(st) {
+    const flat = laserPolygon(st);
+    if (!flat) return null;
     try {
-      return new Path2D(smoothD(pts, fmt) + ' Z');
+      const p = new Path2D();
+      p.moveTo(flat[0].x, flat[0].y);
+      for (let i = 1; i < flat.length; i++) p.lineTo(flat[i].x, flat[i].y);
+      p.closePath();
+      return p;
     } catch (e) {
       return null;
     }
@@ -1804,10 +1814,11 @@
     const regions = [];
     for (const st of state.ink) {
       if (st.designId !== designId || st.effect !== 'laser') continue;
-      if (!LaserArea.bounds(st.points)) continue;
+      const flat = laserPolygon(st);
+      if (!flat) continue;
       const path = closedLaserPath(st);
       if (!path) continue;
-      regions.push({ id: st.id, path, area: Math.abs(LaserArea.polygonArea(st.points)) });
+      regions.push({ id: st.id, path, area: Math.abs(LaserArea.polygonArea(flat)) });
     }
     return regions;
   }
@@ -1822,10 +1833,11 @@
   function regionAtPoint(designId, x, y) {
     const hits = [];
     for (const st of state.ink) {
-      if (st.designId !== designId || st.effect !== 'laser' || !LaserArea.bounds(st.points)) continue;
-      if (LaserArea.contains(st.points, x, y)) {
-        const area = Math.abs(LaserArea.polygonArea(st.points));
-        hits.push({ id: st.id, area });
+      if (st.designId !== designId || st.effect !== 'laser') continue;
+      const flat = laserPolygon(st);
+      if (!flat) continue;
+      if (LaserArea.contains(flat, x, y)) {
+        hits.push({ id: st.id, area: Math.abs(LaserArea.polygonArea(flat)) });
       }
     }
     hits.sort((a, b) => a.area - b.area);
