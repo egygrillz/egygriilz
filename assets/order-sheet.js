@@ -2949,7 +2949,9 @@
           withScope([], chooseEnamel, { reason: 'Enamel is not in the saved design.' });
           return;
         }
-        if (tool.dataset.tool === 'enamel' && !activeLayer().recipe) {
+        // Ask for a palette only the first time. Afterwards the Enamel button just
+        // activates the tool; "Edit fill colours" reopens the palette dialog.
+        if (tool.dataset.tool === 'enamel' && !activeLayer().recipe && !state.editor.palette?.length) {
           chooseEnamel();
           return;
         }
@@ -3175,7 +3177,10 @@
             tapAction = () => pushEnamelFill(tooth, null);
           }
           return;
-        } else return;
+        } else {
+          notify('Tap on a tooth of the active design to fill it.');
+          return;
+        }
       }
       if (!['draw', 'pave', 'laser', 'white', 'emboss', 'enamel'].includes(state.tool)) return;
       const point = coords;
