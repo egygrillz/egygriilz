@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import '../assets/laser-area.js';
 import '../assets/calc-engine.js';
 import '../assets/order-design.js';
 import '../assets/order-file.js';
@@ -178,4 +179,14 @@ test('a fill bound to an open (implicitly closed) laser stroke leaves with that 
   assert.deepEqual(colorsOf(s, l), ['#00aa44', '#ff4400']);
   s.ink = s.ink.filter((m) => m.id !== 'L1');
   assert.deepEqual(colorsOf(s, l), []);
+});
+
+test('LaserArea: ray casting finds points inside open and closed laser areas', () => {
+  const A = globalThis.LaserArea;
+  const arc = [{ x: 0, y: 100 }, { x: 20, y: 70 }, { x: 40, y: 60 }, { x: 60, y: 70 }, { x: 80, y: 100 }];
+  assert.equal(A.bounds(arc), true);
+  assert.equal(A.contains(arc, 40, 85), true); // inside the implied circular segment
+  assert.equal(A.contains(arc, 40, 40), false); // above the arc
+  assert.equal(A.contains(arc, 5, 95), true);
+  assert.equal(A.bounds([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }]), false); // straight line
 });

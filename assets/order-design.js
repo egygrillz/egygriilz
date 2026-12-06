@@ -13,20 +13,7 @@
   // A freehand laser stroke encloses its own area: for enamel purposes its path is
   // implicitly closed end-to-start, so an open drawing bounds that area too.
   // Degenerate (near-straight) strokes bound nothing.
-  const MIN_REGION_AREA = 3;
-  const polygonArea = (pts) => {
-    let a = 0;
-    for (let i = 0; i < pts.length; i++) {
-      const p = pts[i], q = pts[(i + 1) % pts.length];
-      a += (p.x || 0) * (q.y || 0) - (q.x || 0) * (p.y || 0);
-    }
-    return a / 2;
-  };
-  const isClosedStroke = (s) => {
-    const pts = s?.points;
-    if (!Array.isArray(pts) || pts.length < 3) return false;
-    return Math.abs(polygonArea(pts)) >= MIN_REGION_AREA;
-  };
+  const isClosedStroke = (s) => root.LaserArea.bounds(s?.points);
   const defaults = {
     karat: '18K',
     level: '1',
