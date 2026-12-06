@@ -19,6 +19,36 @@
     }
     return a / 2;
   };
+  const segDist = (px, py, ax, ay, bx, by) => {
+    const dx = bx - ax,
+      dy = by - ay,
+      len2 = dx * dx + dy * dy;
+    let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+    t = Math.max(0, Math.min(1, t));
+    const cx = ax + t * dx,
+      cy = ay + t * dy;
+    return Math.hypot(px - cx, py - cy);
+  };
+  // The painted stroke is wider than its centreline: enamel may live on the
+  // visible stroke, not just inside the enclosed polygon. The ribbon follows
+  // the OPEN path (the implicit closure chord is not painted).
+  const ribbonContains = (pts, width, x, y, slop = 0) => {
+    const r = (Number(width) || 0) / 2 + (Number(slop) || 0);
+    if (!Array.isArray(pts) || pts.length < 2 || r <= 0) return false;
+    for (let i = 0; i + 1 < pts.length; i++)
+      if (segDist(x, y, Number(pts[i]?.x) || 0, Number(pts[i]?.y) || 0, Number(pts[i + 1]?.x) || 0, Number(pts[i + 1]?.y) || 0) <= r)
+        return true;
+    return false;
+  };
+  // Evenly thin a dense point list to at most `max` segments (endpoints kept).
+  const decimate = (pts, max = 120) => {
+    if (!Array.isArray(pts) || pts.length <= max) return pts;
+    const out = [],
+      step = (pts.length - 1) / (max - 1);
+    for (let i = 0; i < max - 1; i++) out.push(pts[Math.round(i * step)]);
+    out.push(pts[pts.length - 1]);
+    return out;
+  };
   // Nonzero winding rule: inside iff winding number != 0 (same as canvas nonzero).
   const isLeft = (xi, yi, xj, yj, x, y) => (xj - xi) * (y - yi) - (x - xi) * (yj - yi);
   const contains = (pts, x, y) => {
@@ -67,5 +97,5 @@
     out.push({ x: Number(last?.x) || 0, y: Number(last?.y) || 0 });
     return out;
   };
-  root.LaserArea = { polygonArea, contains, bounds, flattenSmooth, MIN_REGION_AREA };
+  root.LaserArea = { polygonArea, contains, ribbonContains, decimate, segDist, bounds, flattenSmooth, MIN_REGION_AREA };
 })(globalThis);
