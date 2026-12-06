@@ -10,6 +10,15 @@
   };
   const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null);
   const tier = (n) => (n < 1 ? 'None' : n === 1 ? 'Single colour' : n === 2 ? 'Multi-colour' : 'Master work');
+  // A freehand laser stroke only closes an area when its end lands near where it
+  // started. The same 7-unit radius is used by the drawing canvas.
+  const CLOSED_DIST = 7;
+  const isClosedStroke = (s) => {
+    const pts = s?.points;
+    if (!Array.isArray(pts) || pts.length < 4) return false;
+    const a = pts[0], b = pts[pts.length - 1];
+    return Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0)) <= CLOSED_DIST;
+  };
   const defaults = {
     karat: '18K',
     level: '1',
@@ -27,21 +36,73 @@
   }
   const isBar = (level) => root.CalcEngine.levelKey(level) === '0.5';
   function inspect(state, layer) {
+    const ink = state.ink || [];
+    // Closed laser shapes on this layer decide whether laser-scoped enamel is
+    // actually visible, so they also decide whether its colours are billed.
+    const closedLaserIds = new Set();
+    let closedLaserAny = false;
+    for (const s of ink) {
+      if (!s || s.designId !== layer.id || s.effect !== 'laser' || !isClosedStroke(s)) continue;
+      closedLaserAny = true;
+      if (s.id) closedLaserIds.add(s.id);
+    }
+    const enamelIntact = (s) => {
+      if (s.enamelScope !== 'laser') return true;
+      const sources = s.laserSources || [];
+      if (sources.length) return sources.some((id) => closedLaserIds.has(id));
+      return closedLaserAny; // older laser-scoped fills without recorded sources
+    };
+    // What the tooth shows is what the studio bills: the last visible fill wins,
+    // then every brush stroke that painted inside the laser shapes adds its own colour.
+    const fillMarks = new Map(),
+      brushColors = new Map();
+    for (const s of ink) {
+      if (!s || s.designId !== layer.id || s.effect !== 'enamel') continue;
+      const ids = s.touchedTeeth?.length ? s.touchedTeeth.map(Number) : [Number(s.tooth)];
+      if (s.brush === true || s.kind === 'enamel') {
+        for (const id of ids) {
+          const set = brushColors.get(id) || new Set();
+          for (const c of s.colors || []) {
+            const h = hex(c);
+            if (h) set.add(h);
+          }
+          brushColors.set(id, set);
+        }
+      } else
+        for (const id of ids) {
+          if (!fillMarks.has(id)) fillMarks.set(id, []);
+          fillMarks.get(id).push(s);
+        }
+    }
     const teeth = new Map(
       layer.teeth.map((t) => [
         Number(t),
         { colors: new Set(), laser: false, emboss: false, stones: [], ice: null },
       ]),
     );
-    for (const s of state.ink || []) {
+    for (const s of ink) {
       if (s.designId !== layer.id) continue;
       for (const id of s.touchedTeeth?.length ? s.touchedTeeth : [s.tooth]) {
         const tooth = teeth.get(Number(id));
         if (!tooth) continue;
-        if (s.effect === 'enamel') tooth.colors = new Set((s.colors || []).map(hex).filter(Boolean));
         if (s.effect === 'laser') tooth.laser = true;
         if (s.effect === 'emboss') tooth.emboss = true;
       }
+    }
+    for (const [id, tooth] of teeth) {
+      const colors = new Set();
+      const marks = fillMarks.get(id) || [];
+      for (let i = marks.length - 1; i >= 0; i--) {
+        const m = marks[i];
+        if (!enamelIntact(m)) continue;
+        for (const c of m.colors || []) {
+          const h = hex(c);
+          if (h) colors.add(h);
+        }
+        break; // only the last visible fill counts
+      }
+      if (closedLaserAny) for (const c of brushColors.get(id) || []) colors.add(c);
+      tooth.colors = colors;
     }
     for (const g of state.gems || []) {
       const t = teeth.get(Number(g.tooth));

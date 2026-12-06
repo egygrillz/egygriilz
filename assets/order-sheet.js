@@ -168,6 +168,9 @@
       selectedGemId: '',
       freeDraw: false,
       drawMode: false,
+      enamelScope: 'tooth',
+      enamelMode: 'fill',
+      enamelActiveColor: '',
       isolateDrawn: false,
       isolateDesign: false,
       newDesignSelection: true,
@@ -262,6 +265,10 @@
         mark.designId =
           state.designLayers.find((l) => l.teeth.includes(mark.tooth))?.id || state.activeDesignId;
     }
+    for (const mark of state.ink) mark.id = mark.id || crypto.randomUUID();
+    state.enamelScope = ['tooth', 'laser'].includes(state.enamelScope) ? state.enamelScope : 'tooth';
+    state.enamelMode = ['fill', 'brush'].includes(state.enamelMode) ? state.enamelMode : 'fill';
+    state.enamelActiveColor = OrderDesign.hex(state.enamelActiveColor) || '';
     // Selection IDs are ephemeral. Older device drafts may lack them entirely.
     const seenGems = new Set();
     for (const g of state.gems) {
@@ -1422,7 +1429,7 @@
     });
     $('#chart-stage-inner').classList.toggle(
       'drawing',
-      ['draw', 'pave', 'laser', 'emboss'].includes(state.tool),
+      ['draw', 'pave', 'laser', 'emboss'].includes(state.tool) || enamelBrushActive(),
     );
     $('#chart-stage-inner').classList.toggle('interacting', state.tool !== 'select');
     $$('.material-chip').forEach((chip) => {
@@ -1462,7 +1469,8 @@
     state.tool = tool;
     state.drawMode = ['draw', 'laser', 'white', 'emboss', 'enamel', 'pave'].includes(tool);
     const ready = !state.newDesignSelection,
-      stones = ready && stoneToolAvailable();
+      stones = ready && stoneToolAvailable(),
+      enamelBrush = enamelBrushActive();
     $$('[data-tool]').forEach((b) => {
       const on = b.dataset.tool === tool;
       b.classList.toggle('active', on);
@@ -1477,10 +1485,11 @@
       : 'Diamond cut & colour';
     $('#edit-palette').hidden = tool !== 'enamel';
     $('.chart-toolgroup').hidden = !ready;
-    const brush = ready && ['draw', 'laser', 'white', 'emboss'].includes(tool);
+    const brush = ready && (['draw', 'laser', 'white', 'emboss'].includes(tool) || enamelBrush);
     $('.brush-control').hidden = !brush;
     $('.free-draw-toggle').hidden = !brush || !!activeLayer().recipe;
     $('#diamond-material-note').hidden = !ready || stones;
+    renderEnamelScopeUI();
     syncGemControls(tool);
 
     $('#canvas-mode-hint').textContent =
@@ -1490,7 +1499,11 @@
         laser: 'Draw a dark engraved line inside the selected teeth.',
         white: 'Draw a white cutout. Its fine grey edge stays visible on bare teeth.',
         enamel:
-          'Tap a tooth to fill it with your palette. Tap again with a different palette to replace the fill.',
+          state.enamelScope === 'laser'
+            ? state.enamelMode === 'brush'
+              ? 'Paint with the active palette colour. Strokes only land inside closed laser shapes.'
+              : 'Tap inside a closed laser shape to fill it with your palette. Open laser lines do not hold enamel.'
+            : 'Tap a tooth to fill it with your palette. Tap again with a different palette to replace the fill.',
         emboss: 'Draw a raised metal detail.',
         gem: 'Tap an empty spot to place a diamond. Tap an existing diamond to edit it.',
         'gem-edit': 'Tap a diamond on this layer, or choose Next diamond. Drag to move it.',
@@ -1663,6 +1676,7 @@
     return st.material || materialKeyForLayerTooth(st.designId, st.tooth) || selectedMaterial() || 'chrome';
   }
   function strokeColor(st) {
+    if (st.effect === 'enamel' && st.colors?.length) return st.colors[0];
     if (st.effect === 'laser') return st.laserStyle === 'cutout' ? '#ffffff' : '#393634';
     const group = [...state.groups]
         .reverse()
@@ -1761,6 +1775,116 @@
     canvasCtx.stroke();
     canvasCtx.restore();
   }
+  const CLOSED_DIST = 7;
+  // A laser stroke bounds an area only when it ends near where it started. The
+  // fill path follows the same smoothed outline as the engraved line itself.
+  function closedLaserPath(st) {
+    if (!st || st.effect !== 'laser') return null;
+    const pts = st.points || [];
+    if (!Array.isArray(pts) || pts.length < 4) return null;
+    const a = pts[0], b = pts[pts.length - 1];
+    if (Math.hypot((a.x || 0) - (b.x || 0), (a.y || 0) - (b.y || 0)) > CLOSED_DIST) return null;
+    const fmt = (q) => q.x.toFixed(2) + ' ' + q.y.toFixed(2);
+    try {
+      return new Path2D(smoothD(pts, fmt) + ' Z');
+    } catch (e) {
+      return null;
+    }
+  }
+  const inkHitCtx = document.createElement('canvas').getContext('2d');
+  // Closed laser shapes on this design layer (white cutouts count as laser work).
+  function laserRegions(designId) {
+    const regions = [];
+    for (const st of state.ink) {
+      if (st.designId !== designId || st.effect !== 'laser') continue;
+      const path = closedLaserPath(st);
+      if (!path) continue;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const p of st.points) {
+        if (p.x < minX) minX = p.x;
+        if (p.y < minY) minY = p.y;
+        if (p.x > maxX) maxX = p.x;
+        if (p.y > maxY) maxY = p.y;
+      }
+      regions.push({ id: st.id, path, area: Math.max(1, (maxX - minX) * (maxY - minY)) });
+    }
+    return regions;
+  }
+  function combinedRegionPath(regions) {
+    if (!regions.length) return null;
+    const combined = new Path2D();
+    for (const r of regions) combined.addPath(r.path);
+    return combined;
+  }
+  // The tap filled the most specific closed shape under the point (nesting wins the inner one).
+  function regionAtPoint(designId, x, y) {
+    const hits = laserRegions(designId).filter((r) => {
+      try {
+        return inkHitCtx.isPointInFill(r.path, x, y);
+      } catch (e) {
+        return false;
+      }
+    });
+    hits.sort((a, b) => a.area - b.area);
+    return hits[0] || null;
+  }
+  const activeEnamelPalette = () => {
+    const hexes = [...new Set((state.editor.palette || []).map(OrderDesign.hex).filter(Boolean))];
+    return hexes.length ? hexes : ['#b32841'];
+  };
+  const activeEnamelColor = () => OrderDesign.hex(state.enamelActiveColor) || activeEnamelPalette()[0];
+  const enamelBrushActive = () =>
+    state.tool === 'enamel' && state.enamelScope === 'laser' && state.enamelMode === 'brush';
+  function enamelColorsFor(tooth) {
+    const recipe = OrderRecipe.slotAt(activeLayer(), tooth)?.colors;
+    return [...new Set((recipe?.length ? recipe : state.editor.palette || ['#b32841'])
+      .map(OrderDesign.hex)
+      .filter(Boolean))];
+  }
+  function pushEnamelFill(tooth, laserSources) {
+    const colors = enamelColorsFor(tooth);
+    withScope([{ tooth, tool: 'enamel' }], (l) => {
+      state.ink.push({
+        id: crypto.randomUUID(),
+        effect: 'enamel',
+        designId: l.id,
+        tooth,
+        colors,
+        ...(laserSources ? { enamelScope: 'laser', laserSources } : {}),
+        createdAt: Date.now(),
+      });
+    });
+  }
+  // Segmented toggles + active colour swatches for the enamel tool.
+  function renderEnamelScopeUI() {
+    const show = state.tool === 'enamel',
+      laserScope = state.enamelScope === 'laser',
+      brushMode = show && laserScope && state.enamelMode === 'brush';
+    $('#enamel-scope').hidden = !show;
+    $('#enamel-mode').hidden = !show || !laserScope;
+    $('#enamel-active-color').hidden = !brushMode;
+    $$('#enamel-scope [data-enamel-scope]').forEach((b) => {
+      const on = b.dataset.enamelScope === state.enamelScope;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    $$('#enamel-mode [data-enamel-mode]').forEach((b) => {
+      const on = b.dataset.enamelMode === state.enamelMode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    const palette = activeEnamelPalette();
+    if (!palette.includes(state.enamelActiveColor)) state.enamelActiveColor = palette[0];
+    const sig = palette.join('|') + '#' + state.enamelActiveColor;
+    if (renderEnamelScopeUI.sig === sig) return;
+    renderEnamelScopeUI.sig = sig;
+    $('#enamel-active-color').innerHTML = palette
+      .map(
+        (c) =>
+          `<button type="button" class="enamel-swatch${c === state.enamelActiveColor ? ' active' : ''}" data-enamel-color="${c}" style="--colour:${c}" role="radio" aria-checked="${c === state.enamelActiveColor}" aria-label="Brush colour ${c}"></button>`,
+      )
+      .join('');
+  }
   function renderInk() {
     if (!capturingPrintMap) printDesignMapDirty = true;
     if (!canvasCtx || !svgChart) return;
@@ -1773,19 +1897,42 @@
         [...svgChart.querySelectorAll('[data-tooth]')].map((path) => [Number(path.dataset.tooth), path]),
       ),
       visible = visibleLayerIds();
-    // Bucket fills sit under the strokes. Only the last fill on a layer/tooth is visible (undo reveals the previous one).
-    const fills = new Map();
-    for (const mark of state.ink)
-      if (mark.effect === 'enamel' && visible.has(mark.designId))
-        fills.set(`${mark.designId}:${mark.tooth}`, mark);
-    for (const mark of fills.values()) {
+    // Closed laser regions are resolved once per frame; clip paths reference them.
+    const regionsCache = new Map();
+    const regionsFor = (designId) => {
+      if (!regionsCache.has(designId)) regionsCache.set(designId, laserRegions(designId));
+      return regionsCache.get(designId);
+    };
+    const regionClipFor = (mark) => {
+      const regions = regionsFor(mark.designId);
+      if (mark.laserSources?.length)
+        return combinedRegionPath(regions.filter((r) => mark.laserSources.includes(r.id)));
+      return combinedRegionPath(regions); // brush strokes land in every closed shape on the layer
+    };
+    // Bucket fills sit under the strokes. Only the last visible fill on a layer/tooth
+    // renders (undo reveals the previous one); fills bound to gone laser shapes drop out.
+    const fillMarks = new Map();
+    for (const mark of state.ink) {
+      if (mark.effect !== 'enamel' || mark.brush || !visible.has(mark.designId)) continue;
+      const key = `${mark.designId}:${mark.tooth}`;
+      if (!fillMarks.has(key)) fillMarks.set(key, []);
+      fillMarks.get(key).push(mark);
+    }
+    for (const marks of fillMarks.values()) {
+      const mark = [...marks]
+        .reverse()
+        .find((m) => (m.enamelScope === 'laser' ? !!regionClipFor(m) : true));
+      if (!mark) continue;
       const path = paths.get(Number(mark.tooth)),
         colors = (mark.colors || []).map(OrderDesign.hex).filter(Boolean);
       if (!path || !colors.length) continue;
-      const box = toothBoxes.get(Number(mark.tooth)),
-        shape = new Path2D(path.getAttribute('d'));
+      const box = toothBoxes.get(Number(mark.tooth));
+      if (!box) continue;
+      const clipPath =
+        mark.enamelScope === 'laser' ? regionClipFor(mark) : new Path2D(path.getAttribute('d'));
+      if (!clipPath) continue;
       canvasCtx.save();
-      canvasCtx.clip(shape);
+      canvasCtx.clip(clipPath);
       colors.forEach((c, i) => {
         canvasCtx.fillStyle = c;
         canvasCtx.fillRect(
@@ -1809,7 +1956,11 @@
                 ? st.clipTeeth.map(Number)
                 : [Number(st.tooth)],
           clipPaths = clipIds.map((id) => paths.get(id)).filter(Boolean);
-        if (st.clipToTooth !== false && !clipPaths.length) return;
+        // Laser-scoped brush strokes draw only inside the layer's closed laser shapes.
+        const laserClip =
+          st.enamelScope === 'laser' && st.brush ? combinedRegionPath(regionsFor(st.designId)) : null;
+        if (st.enamelScope === 'laser' && st.brush && !laserClip) return;
+        if (!laserClip && st.clipToTooth !== false && !clipPaths.length) return;
         const drawingPath = new Path2D(smoothD(st.points, (q) => q.x.toFixed(2) + ' ' + q.y.toFixed(2)));
         if (st.points.length === 1) drawingPath.lineTo(st.points[0].x + 0.01, st.points[0].y);
         const paint = (style = st) => {
@@ -1827,7 +1978,12 @@
           }
           canvasCtx.stroke(drawingPath);
         };
-        if (st.clipToTooth === false) {
+        if (laserClip) {
+          canvasCtx.save();
+          canvasCtx.clip(laserClip);
+          paint();
+          canvasCtx.restore();
+        } else if (st.clipToTooth === false) {
           canvasCtx.save();
           paint();
           canvasCtx.restore();
@@ -2674,6 +2830,27 @@
     $('#save-current-design').addEventListener('click', saveCurrentDesignTemplate);
     $('#load-saved-design').addEventListener('click', loadSelectedDesignTemplate);
     document.addEventListener('click', (e) => {
+      const scopeBtn = e.target.closest('[data-enamel-scope]');
+      if (scopeBtn) {
+        state.enamelScope = scopeBtn.dataset.enamelScope === 'laser' ? 'laser' : 'tooth';
+        persist();
+        setTool('enamel');
+        return;
+      }
+      const modeBtn = e.target.closest('[data-enamel-mode]');
+      if (modeBtn) {
+        state.enamelMode = modeBtn.dataset.enamelMode === 'brush' ? 'brush' : 'fill';
+        persist();
+        setTool('enamel');
+        return;
+      }
+      const enamelSwatch = e.target.closest('[data-enamel-color]');
+      if (enamelSwatch) {
+        state.enamelActiveColor = enamelSwatch.dataset.enamelColor;
+        persist();
+        renderEnamelScopeUI();
+        return;
+      }
       const chip = e.target.closest('.material-chip');
       if (chip) {
         if (chip.disabled) return;
@@ -2903,28 +3080,37 @@
         return;
       }
       if (state.tool === 'enamel') {
-        if (toothPoint)
-          tapAction = () => {
+        const layer = activeLayer(),
+          laserScope = state.enamelScope === 'laser';
+        if (laserScope && state.enamelMode === 'brush') {
+          if (!laserRegions(layer.id).length) {
+            notify('Close a laser shape first, then paint inside it.');
+            return;
+          }
+          // Falls through to the shared brush-stroke path below (active palette colour).
+        } else if (toothPoint) {
+          if (laserScope) {
+            const region = regionAtPoint(layer.id, toothPoint.x, toothPoint.y);
+            if (!region) {
+              notify('Tap inside a closed laser shape to fill it.');
+              return;
+            }
             const tooth = toothPoint.tooth;
-            const colors = OrderRecipe.slotAt(activeLayer(), tooth)?.colors;
-            withScope([{ tooth, tool: 'enamel' }], (l) => {
-              state.ink.push({
-                effect: 'enamel',
-                designId: l.id,
-                tooth,
-                colors: [...(colors?.length ? colors : state.editor.palette || ['#b32841'])],
-                createdAt: Date.now(),
-              });
-            });
-          };
-        return;
+            tapAction = () => pushEnamelFill(tooth, [region.id]);
+          } else {
+            const tooth = toothPoint.tooth;
+            tapAction = () => pushEnamelFill(tooth, null);
+          }
+          return;
+        } else return;
       }
-      if (!['draw', 'pave', 'laser', 'white', 'emboss'].includes(state.tool)) return;
+      if (!['draw', 'pave', 'laser', 'white', 'emboss', 'enamel'].includes(state.tool)) return;
       const point = coords;
       if (!point || (!state.freeDraw && !toothPoint)) return;
       e.preventDefault();
       canvas.setPointerCapture(e.pointerId);
-      const layer = activeLayer(),
+      const laserBrush = state.tool === 'enamel',
+        layer = activeLayer(),
         tooth =
           toothPoint?.tooth ||
           pointInAnyTooth(point.x, point.y) ||
@@ -2939,19 +3125,23 @@
         ]),
       ];
       activeStroke = {
+        id: crypto.randomUUID(),
         tooth,
         designId: layer.id,
         material: materialKeyForLayerTooth(layer.id, tooth),
         laserStyle: state.tool === 'white' ? 'cutout' : 'engrave',
         kind: state.tool,
-        effect: ['laser', 'white'].includes(state.tool)
-          ? 'laser'
-          : state.tool === 'emboss'
-            ? 'emboss'
-            : 'standard',
+        effect: laserBrush
+          ? 'enamel'
+          : ['laser', 'white'].includes(state.tool)
+            ? 'laser'
+            : state.tool === 'emboss'
+              ? 'emboss'
+              : 'standard',
+        ...(laserBrush ? { brush: true, enamelScope: 'laser', colors: [activeEnamelColor()] } : {}),
         freeDraw: !!state.freeDraw,
-        clipToTooth: !state.freeDraw,
-        clipTeeth: acceptsNewTooth(layer) ? [...UPPER, ...LOWER] : clipTeeth,
+        clipToTooth: laserBrush ? false : !state.freeDraw,
+        clipTeeth: laserBrush ? [] : acceptsNewTooth(layer) ? [...UPPER, ...LOWER] : clipTeeth,
         width: Number($('#brush-size').value) || 2,
         points: [{ x: point.x, y: point.y }],
       };
@@ -3039,7 +3229,12 @@
       activeStroke = null;
       if (stroke.kind === 'pave') placePaveAlong(stroke.points, stroke.tooth);
       else {
-        if (acceptsNewTooth(activeLayer()) || stroke.effect === 'laser' || stroke.effect === 'emboss') {
+        if (
+          acceptsNewTooth(activeLayer()) ||
+          stroke.effect === 'laser' ||
+          stroke.effect === 'emboss' ||
+          stroke.effect === 'enamel'
+        ) {
           const touched = new Set();
           let prev = stroke.points[0];
           for (const p of stroke.points) {
