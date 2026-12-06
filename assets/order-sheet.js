@@ -169,7 +169,7 @@
       freeDraw: false,
       drawMode: false,
       enamelScope: 'tooth',
-      enamelMode: 'fill',
+      enamelMode: 'brush',
       enamelActiveColor: '',
       isolateDrawn: false,
       isolateDesign: false,
@@ -267,7 +267,7 @@
     }
     for (const mark of state.ink) mark.id = mark.id || crypto.randomUUID();
     state.enamelScope = ['tooth', 'laser'].includes(state.enamelScope) ? state.enamelScope : 'tooth';
-    state.enamelMode = ['fill', 'brush'].includes(state.enamelMode) ? state.enamelMode : 'fill';
+    state.enamelMode = 'brush'; // Inside laser is brush-only now (Tap to fill was removed).
     state.enamelActiveColor = OrderDesign.hex(state.enamelActiveColor) || '';
     // Selection IDs are ephemeral. Older device drafts may lack them entirely.
     const seenGems = new Set();
@@ -1432,6 +1432,7 @@
       ['draw', 'pave', 'laser', 'emboss'].includes(state.tool) || enamelBrushActive(),
     );
     $('#chart-stage-inner').classList.toggle('interacting', state.tool !== 'select');
+    syncBrushCursorClass();
     $$('.material-chip').forEach((chip) => {
       const selected =
         chip.dataset.material ===
@@ -1500,9 +1501,7 @@
         white: 'Draw a white cutout. Its fine grey edge stays visible on bare teeth.',
         enamel:
           state.enamelScope === 'laser'
-            ? state.enamelMode === 'brush'
-              ? 'Paint with the active palette colour. Strokes only land inside laser-drawn shapes.'
-              : 'Tap inside a laser shape to fill it with your palette. Any laser drawing bounds its own area.'
+            ? 'Paint with the active palette colour. Strokes only land inside laser-drawn shapes.'
             : 'Tap a tooth to fill it with your palette. Tap again with a different palette to replace the fill.',
         emboss: 'Draw a raised metal detail.',
         gem: 'Tap an empty spot to place a diamond. Tap an existing diamond to edit it.',
@@ -1512,6 +1511,7 @@
       }[tool] || '';
     $('#chart-stage-inner').classList.toggle('drawing', state.drawMode);
     $('#chart-stage-inner').classList.toggle('interacting', tool !== 'select');
+    syncBrushCursorClass();
   }
   async function loadChart() {
     try {
@@ -1520,7 +1520,8 @@
       const text = await res.text();
       $('#chart-stage-inner').innerHTML =
         text +
-        '<canvas id="ink-layer" width="900" height="331" class="ink-layer" tabindex="-1" aria-label="Design canvas" aria-describedby="canvas-mode-hint"></canvas>';
+        '<canvas id="ink-layer" width="900" height="331" class="ink-layer" tabindex="-1" aria-label="Design canvas" aria-describedby="canvas-mode-hint"></canvas>' +
+        '<div id="brush-cursor" hidden></div>';
       svgChart = $('#teeth-chart-root');
       measureChart();
       const layer = $('#ink-layer');
@@ -1923,29 +1924,22 @@
   function renderEnamelScopeUI() {
     const show = state.tool === 'enamel',
       laserScope = state.enamelScope === 'laser',
-      brushMode = show && laserScope && state.enamelMode === 'brush',
-      laserPick = show && laserScope; // swatch rail serves both tap-fill and brush
+      brushMode = show && laserScope; // Inside laser paints with the brush only
     const dot = $('#brush-dot');
-    if (dot) dot.style.background = laserPick ? activeEnamelColor() : '';
+    if (dot) dot.style.background = brushMode ? activeEnamelColor() : '';
     $('#enamel-scope').hidden = !show;
-    $('#enamel-mode').hidden = !show || !laserScope;
-    $('#enamel-active-color').hidden = !laserPick;
+    $('#enamel-active-color').hidden = !brushMode;
     $$('#enamel-scope [data-enamel-scope]').forEach((b) => {
       const on = b.dataset.enamelScope === state.enamelScope;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    $$('#enamel-mode [data-enamel-mode]').forEach((b) => {
-      const on = b.dataset.enamelMode === state.enamelMode;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
     const palette = activeEnamelPalette();
     if (!palette.includes(state.enamelActiveColor)) state.enamelActiveColor = palette[0];
-    const sig = palette.join('|') + '#' + state.enamelActiveColor + '@' + state.enamelMode;
+    const sig = palette.join('|') + '#' + state.enamelActiveColor;
     if (renderEnamelScopeUI.sig === sig) return;
     renderEnamelScopeUI.sig = sig;
-    const colourLabel = state.enamelMode === 'brush' ? 'Brush colour' : 'Fill colour';
+    const colourLabel = 'Brush colour';
     $('#enamel-active-color').innerHTML =
       `<span class="enamel-active-label">${colourLabel}</span>` +
       palette
@@ -1954,6 +1948,40 @@
           `<button type="button" class="enamel-swatch${c === state.enamelActiveColor ? ' active' : ''}" data-enamel-color="${c}" style="--colour:${c}" role="radio" aria-checked="${c === state.enamelActiveColor}" aria-label="${colourLabel} ${c}"></button>`,
       )
       .join('');
+  }
+  const isBrushCursorTool = () =>
+    ['draw', 'laser', 'white', 'emboss'].includes(state.tool) ||
+    (state.tool === 'enamel' && state.enamelScope === 'laser');
+  function syncBrushCursorClass() {
+    const inner = $('#chart-stage-inner');
+    if (!inner) return;
+    inner.classList.toggle('brush-cursor-on', isBrushCursorTool());
+    const el = $('#brush-cursor');
+    if (el && !isBrushCursorTool()) el.hidden = true;
+  }
+  // A soft ring exactly the size of the brush stroke replaces the crosshair.
+  function updateBrushCursor(e) {
+    const el = $('#brush-cursor');
+    if (!el) return;
+    if (!isBrushCursorTool()) {
+      el.hidden = true;
+      return;
+    }
+    const inner = $('#chart-stage-inner'),
+      v = chartView(),
+      scale = v?.width ? inner.clientWidth / v.width : 0;
+    if (!(scale > 0)) {
+      el.hidden = true;
+      return;
+    }
+    const brush = Number($('#brush-size').value) || 2,
+      d = Math.max(4, brush * scale),
+      rect = inner.getBoundingClientRect();
+    el.style.width = `${d}px`;
+    el.style.height = `${d}px`;
+    el.style.left = `${e.clientX - rect.left}px`;
+    el.style.top = `${e.clientY - rect.top}px`;
+    el.hidden = false;
   }
   function renderInk() {
     if (!capturingPrintMap) printDesignMapDirty = true;
@@ -2935,13 +2963,6 @@
         setTool('enamel');
         return;
       }
-      const modeBtn = e.target.closest('[data-enamel-mode]');
-      if (modeBtn) {
-        state.enamelMode = modeBtn.dataset.enamelMode === 'brush' ? 'brush' : 'fill';
-        persist();
-        setTool('enamel');
-        return;
-      }
       const enamelSwatch = e.target.closest('[data-enamel-color]');
       if (enamelSwatch) {
         state.enamelActiveColor = enamelSwatch.dataset.enamelColor;
@@ -3133,6 +3154,12 @@
     };
     viewport.addEventListener('pointerup', endTouch);
     viewport.addEventListener('pointercancel', endTouch);
+    canvas.addEventListener('pointermove', updateBrushCursor);
+    canvas.addEventListener('pointerdown', updateBrushCursor);
+    canvas.addEventListener('pointerleave', () => {
+      const el = $('#brush-cursor');
+      if (el) el.hidden = true;
+    });
     canvas.addEventListener('pointerdown', (e) => {
       if (activeTouches.size > 1 || drawingPointer != null || e.button !== 0 || state.tool === 'select')
         return;
@@ -3180,29 +3207,15 @@
       if (state.tool === 'enamel') {
         const layer = activeLayer(),
           laserScope = state.enamelScope === 'laser';
-        if (laserScope && state.enamelMode === 'brush') {
+        if (laserScope) {
           if (!laserRegions(layer.id).length) {
             notify('Draw some laser first, then paint inside it.');
             return;
           }
           // Falls through to the shared brush-stroke path below (active palette colour).
         } else if (toothPoint) {
-          if (laserScope) {
-            const region = regionAtPoint(layer.id, toothPoint.x, toothPoint.y);
-            if (!region) {
-              notify(
-                laserRegions(layer.id).length
-                  ? 'Tap inside a drawn laser area to fill it.'
-                  : 'Draw some laser first, then tap inside its shape to fill it.',
-              );
-              return;
-            }
-            const tooth = toothPoint.tooth;
-            tapAction = () => pushEnamelFill(tooth, [region.id]);
-          } else {
-            const tooth = toothPoint.tooth;
-            tapAction = () => pushEnamelFill(tooth, null);
-          }
+          const tooth = toothPoint.tooth;
+          tapAction = () => pushEnamelFill(tooth, null);
           return;
         } else return;
       }
