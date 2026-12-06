@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../assets/calc-engine.js';
+import '../assets/order-design.js';
+import '../assets/order-file.js';
+
+const D = globalThis.OrderDesign;
+const layer = () => ({
+  id: 'A',
+  name: 'Ribbon work',
+  mode: 'single',
+  teeth: [21],
+  materials: { 21: 'chrome' },
+  details: {},
+});
+const fresh = () => ({ groups: [], services: [], ink: [], gems: [], icedTeeth: [] });
+const circle = (id, cx, cy, r, extra = {}) => ({
+  id,
+  designId: 'A',
+  tooth: 21,
+  effect: 'laser',
+  laserStyle: 'engrave',
+  width: 2,
+  ...extra,
+  points: Array.from({ length: 17 }, (_, i) => {
+    const a = (2 * Math.PI * i) / 16;
+    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  }),
+});
+const openStroke = (id, extra = {}) => ({
+  id,
+  designId: 'A',
+  tooth: 21,
+  effect: 'laser',
+  laserStyle: 'engrave',
+  width: 2,
+  points: [{ x: 0, y: 0 }, { x: 10, y: 8 }, { x: 22, y: 1 }],
+  ...extra,
+});
+const fill = (extra) => ({
+  id: 'F' + Math.random().toString(36).slice(2),
+  designId: 'A',
+  tooth: 21,
+  effect: 'enamel',
+  colors: ['#ff4400'],
+  createdAt: 2,
+  ...extra,
+});
+const colorsOf = (s, l) => [...D.inspect(s, l).get(21).colors].sort();
+
+test('whole-tooth enamel behaves as before: last tap wins, priced by its palette', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [fill({ colors: ['#ff4400'] }), fill({ colors: ['#00aa44', '#0044dd'], createdAt: 3 })];
+  assert.deepEqual(colorsOf(s, l), ['#0044dd', '#00aa44']);
+});
+
+test('laser-scoped tap fill counts only while its own boundary survives', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    circle('L1', 40, 100, 8),
+    fill({ enamelScope: 'laser', laserSources: ['L1'], colors: ['#ff4400', '#00aa44'] }),
+  ];
+  assert.deepEqual(colorsOf(s, l), ['#00aa44', '#ff4400']);
+  // Boundary undone: the fill leaves with it, even though the mark remains in ink.
+  s.ink = s.ink.filter((m) => m.id !== 'L1');
+  assert.deepEqual(colorsOf(s, l), []);
+});
+
+test('a surviving closed shape elsewhere does not rescue a fill bound to another shape', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    circle('L1', 30, 100, 6),
+    circle('L2', 60, 100, 6),
+    fill({ enamelScope: 'laser', laserSources: ['L1'], colors: ['#ff4400'] }),
+  ];
+  s.ink = s.ink.filter((m) => m.id !== 'L1'); // L2 stays closed on the same tooth
+  assert.deepEqual(colorsOf(s, l), []);
+});
+
+test('laser brush strokes price as a union of painted colours while a closed laser exists', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    circle('L1', 40, 100, 8),
+    fill({ brush: true, kind: 'enamel', enamelScope: 'laser', colors: ['#ff4400'], createdAt: 3 }),
+    fill({ brush: true, kind: 'enamel', enamelScope: 'laser', colors: ['#00aa44'], createdAt: 4 }),
+  ];
+  assert.deepEqual(colorsOf(s, l), ['#00aa44', '#ff4400']);
+  // No closed laser left on the layer: the strokes render nothing and bill nothing.
+  s.ink = s.ink.filter((m) => m.id !== 'L1');
+  assert.deepEqual(colorsOf(s, l), []);
+});
+
+test('an open laser stroke is not a boundary: scoped colour is not billed', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    openStroke('L1'),
+    fill({ brush: true, kind: 'enamel', enamelScope: 'laser', colors: ['#ff4400'] }),
+  ];
+  assert.deepEqual(colorsOf(s, l), []);
+});
+
+test('the last visible fill wins; an unusable laser fill falls back to the whole-tooth fill below it', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    fill({ colors: ['#ff4400'], createdAt: 1 }),
+    circle('L1', 40, 100, 8),
+    fill({ enamelScope: 'laser', laserSources: ['L1'], colors: ['#00aa44'], createdAt: 3 }),
+  ];
+  assert.deepEqual(colorsOf(s, l), ['#00aa44']);
+  s.ink = s.ink.filter((m) => m.id !== 'L1');
+  assert.deepEqual(colorsOf(s, l), ['#ff4400']);
+});
+
+test('compiled group carries the laser-scoped enamel colours and tier for the order file', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    circle('L1', 40, 100, 8),
+    fill({ enamelScope: 'laser', laserSources: ['L1'], colors: ['#ff4400', '#00aa44'] }),
+  ];
+  const groups = D.compile(l, D.inspect(s, l));
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].enamel, 'Multi-colour');
+  assert.deepEqual(groups[0].enamelColors, ['#00aa44', '#ff4400']);
+});
+
+test('order file round-trips the enamel marks byte-identically', () => {
+  const s = fresh();
+  s.orderNo = 'EGZ-TEST-1';
+  s.designLayers = [layer()];
+  s.activeDesignId = 'A';
+  s.ink = [
+    circle('L1', 40, 100, 8, { createdAt: 1 }),
+    fill({ brush: true, kind: 'enamel', enamelScope: 'laser', colors: ['#ff4400'], createdAt: 3 }),
+    fill({ enamelScope: 'laser', laserSources: ['L1'], colors: ['#ff4400'], createdAt: 4 }),
+  ];
+  const back = globalThis.OrderFile.unpack(globalThis.OrderFile.pack(s));
+  assert.deepEqual(
+    back.ink.map((m) => [m.id, m.effect, m.enamelScope || '', m.laserSources || [], m.colors]),
+    s.ink.map((m) => [m.id, m.effect, m.enamelScope || '', m.laserSources || [], m.colors]),
+  );
+  assert.equal(back.ink[0].points.length, 17);
+});

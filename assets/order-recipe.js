@@ -74,7 +74,9 @@
           false,
         white: marks.some((s) => s.effect === 'laser' && s.laserStyle === 'cutout'),
         emboss: marks.some((s) => s.effect === 'emboss') || g.productionEffect === 'emboss',
-        colors: (marks.filter((s) => s.effect === 'enamel').at(-1)?.colors || g.enamelColors || [])
+        colors: (g.enamelColors?.length
+          ? g.enamelColors
+          : marks.filter((s) => s.effect === 'enamel').at(-1)?.colors || [])
           .map(root.OrderDesign.hex)
           .filter(Boolean),
         stones: [...batches.values()],
