@@ -2054,20 +2054,43 @@
       if (!path || !colors.length) continue;
       const box = toothBoxes.get(Number(mark.tooth));
       if (!box) continue;
-      const clipPath =
-        mark.enamelScope === 'laser' ? regionClipFor(mark) : new Path2D(path.getAttribute('d'));
+      const isLaser = mark.enamelScope === 'laser';
+      const clipPath = isLaser ? regionClipFor(mark) : new Path2D(path.getAttribute('d'));
       if (!clipPath) continue;
+      // Fill area: the laser region's own extent for laser-scoped fills, else the tooth.
+      let ex0 = box.x,
+        ey0 = box.y,
+        ex1 = box.x + box.width,
+        ey1 = box.y + box.height;
+      if (isLaser) {
+        const regs = regionsFor(mark.designId).filter(
+          (r) => !mark.laserSources?.length || mark.laserSources.includes(r.id),
+        );
+        let minX = Infinity,
+          minY = Infinity,
+          maxX = -Infinity,
+          maxY = -Infinity;
+        for (const r of regs)
+          for (const p of r.flat || []) {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+          }
+        if (Number.isFinite(minX)) {
+          ex0 = minX; ey0 = minY; ex1 = maxX; ey1 = maxY;
+        }
+      }
+      const span = Math.max(1, ex1 - ex0);
       canvasCtx.save();
       canvasCtx.clip(clipPath);
-      colors.forEach((c, i) => {
-        canvasCtx.fillStyle = c;
-        canvasCtx.fillRect(
-          box.x + (i * box.width) / colors.length,
-          box.y,
-          box.width / colors.length + 0.2,
-          box.height,
-        );
-      });
+      if (colors.length === 1) canvasCtx.fillStyle = colors[0];
+      else {
+        const grad = canvasCtx.createLinearGradient(ex0, 0, ex1, 0);
+        colors.forEach((c, i) => grad.addColorStop(i / (colors.length - 1), c));
+        canvasCtx.fillStyle = grad;
+      }
+      canvasCtx.fillRect(ex0 - 1, ey0 - 1, span + 2, Math.max(1, ey1 - ey0) + 2);
       canvasCtx.restore();
     }
     for (const st of inkList) if (st.effect === 'enamel') paintInkStroke(st);
