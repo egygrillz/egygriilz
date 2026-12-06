@@ -37,6 +37,16 @@ const openStroke = (id, extra = {}) => ({
   points: [{ x: 0, y: 0 }, { x: 10, y: 8 }, { x: 22, y: 1 }],
   ...extra,
 });
+const straightStroke = (id, extra = {}) => ({
+  id,
+  designId: 'A',
+  tooth: 21,
+  effect: 'laser',
+  laserStyle: 'engrave',
+  width: 2,
+  points: [{ x: 0, y: 50 }, { x: 10, y: 50 }, { x: 20, y: 50 }, { x: 30, y: 50 }],
+  ...extra,
+});
 const fill = (extra) => ({
   id: 'F' + Math.random().toString(36).slice(2),
   designId: 'A',
@@ -68,7 +78,7 @@ test('laser-scoped tap fill counts only while its own boundary survives', () => 
   assert.deepEqual(colorsOf(s, l), []);
 });
 
-test('a surviving closed shape elsewhere does not rescue a fill bound to another shape', () => {
+test('a surviving laser area elsewhere does not rescue a fill bound to another area', () => {
   const l = layer();
   const s = fresh();
   s.ink = [
@@ -76,11 +86,11 @@ test('a surviving closed shape elsewhere does not rescue a fill bound to another
     circle('L2', 60, 100, 6),
     fill({ enamelScope: 'laser', laserSources: ['L1'], colors: ['#ff4400'] }),
   ];
-  s.ink = s.ink.filter((m) => m.id !== 'L1'); // L2 stays closed on the same tooth
+  s.ink = s.ink.filter((m) => m.id !== 'L1'); // L2 remains a laser area on the same tooth
   assert.deepEqual(colorsOf(s, l), []);
 });
 
-test('laser brush strokes price as a union of painted colours while a closed laser exists', () => {
+test('laser brush strokes price as a union of painted colours while a laser area exists', () => {
   const l = layer();
   const s = fresh();
   s.ink = [
@@ -89,16 +99,26 @@ test('laser brush strokes price as a union of painted colours while a closed las
     fill({ brush: true, kind: 'enamel', enamelScope: 'laser', colors: ['#00aa44'], createdAt: 4 }),
   ];
   assert.deepEqual(colorsOf(s, l), ['#00aa44', '#ff4400']);
-  // No closed laser left on the layer: the strokes render nothing and bill nothing.
+  // No laser area left on the layer: the strokes render nothing and bill nothing.
   s.ink = s.ink.filter((m) => m.id !== 'L1');
   assert.deepEqual(colorsOf(s, l), []);
 });
 
-test('an open laser stroke is not a boundary: scoped colour is not billed', () => {
+test('an open laser stroke bounds its own area: the enamel scope applies without closing the line', () => {
   const l = layer();
   const s = fresh();
   s.ink = [
     openStroke('L1'),
+    fill({ brush: true, kind: 'enamel', enamelScope: 'laser', colors: ['#ff4400'] }),
+  ];
+  assert.deepEqual(colorsOf(s, l), ['#ff4400']);
+});
+
+test('a perfectly straight laser stroke bounds no area, so nothing is billed', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    straightStroke('L1'),
     fill({ brush: true, kind: 'enamel', enamelScope: 'laser', colors: ['#ff4400'] }),
   ];
   assert.deepEqual(colorsOf(s, l), []);
@@ -146,4 +166,16 @@ test('order file round-trips the enamel marks byte-identically', () => {
     s.ink.map((m) => [m.id, m.effect, m.enamelScope || '', m.laserSources || [], m.colors]),
   );
   assert.equal(back.ink[0].points.length, 17);
+});
+
+test('a fill bound to an open (implicitly closed) laser stroke leaves with that stroke', () => {
+  const l = layer();
+  const s = fresh();
+  s.ink = [
+    openStroke('L1'),
+    fill({ enamelScope: 'laser', laserSources: ['L1'], colors: ['#ff4400', '#00aa44'], createdAt: 3 }),
+  ];
+  assert.deepEqual(colorsOf(s, l), ['#00aa44', '#ff4400']);
+  s.ink = s.ink.filter((m) => m.id !== 'L1');
+  assert.deepEqual(colorsOf(s, l), []);
 });
