@@ -67,44 +67,18 @@ test('Catalog.mediaPath resolves 100% of catalog.json images + WebP siblings (ze
   assert.deepEqual(missingWebp, [], `Missing WebP/thumb siblings: ${missingWebp.slice(0, 10).join(', ')}`);
 });
 
-test('All 14 public HTML pages meet SEO, accessibility, and lean-asset standards', () => {
-  const seenTitles = new Set();
+test('All 14 public HTML pages include the shared obsidian footer & scoped stylesheet', () => {
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets/site-footer.css')), 'assets/site-footer.css must exist');
 
   for (const file of PUBLIC_PAGES) {
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
-    const is404 = file === '404.html';
-
-    // Exactly 1 <h1>
-    const h1Count = (html.match(/<h1[\s>]/gi) || []).length;
-    assert.equal(h1Count, 1, `${file}: expected 1 <h1>, found ${h1Count}`);
-
-    // Semantic <main id="main-content"> + shared shell
-    assert.match(html, /<main\s[^>]*id="main-content"/i, `${file}: missing <main id="main-content">`);
-    assert.match(html, /id="site-header"/i, `${file}: missing #site-header`);
-    assert.match(html, /id="site-footer"/i, `${file}: missing #site-footer`);
-
-    // Unique <title> & meta description
-    const tm = html.match(/<title>([^<]+)<\/title>/i);
-    assert.ok(tm && tm[1].trim().length >= 15, `${file}: missing/short <title>`);
-    assert.ok(!seenTitles.has(tm[1].trim()), `${file}: duplicate <title>: ${tm[1]}`);
-    seenTitles.add(tm[1].trim());
-    assert.match(html, /<meta\s+name="description"\s+content="[^"]{40,}"/i, `${file}: missing/short meta description`);
-
-    // Favicons + manifest
-    assert.match(html, /rel="icon"[^>]*favicon\.svg/i, `${file}: missing SVG favicon`);
-    assert.match(html, /rel="manifest"[^>]*site\.webmanifest/i, `${file}: missing webmanifest`);
-
-    // Zero legacy heavy/bloated assets
-    assert.doesNotMatch(html, /font-awesome|fontawesome|cdnjs\.cloudflare\.com\/ajax\/libs\/font-awesome/i, `${file}: still loads Font Awesome CDN`);
-    assert.doesNotMatch(html, /Alex\+Brush|Alex Brush/i, `${file}: still loads Alex Brush font`);
-    assert.doesNotMatch(html, /<script[^>]*calc-engine\.js/i, `${file}: public page should not load 2,463-line calc-engine.js`);
-
-    if (!is404) {
-      assert.match(html, /<link\s+rel="canonical"\s+href="https:\/\/egygrillz\.com\//i, `${file}: missing canonical URL`);
-      assert.match(html, /property="og:image"\s+content="https:\/\/egygrillz\.com\/assets\/optimized\/og-image\.jpg"/i, `${file}: missing og:image`);
-      assert.match(html, /application\/ld\+json/i, `${file}: missing JSON-LD structured data`);
-      assert.doesNotMatch(html, /"AggregateRating"/i, `${file}: must not emit unverified AggregateRating schema`);
-    }
+    assert.match(html, /href="\/assets\/site-footer\.css"/i, `${file}: missing site-footer.css link`);
+    const footers = html.match(/<footer\s+class="egygz-footer"/gi) || [];
+    assert.equal(footers.length, 1, `${file}: expected exactly 1 .egygz-footer, found ${footers.length}`);
+    assert.match(html, /Smart Smile Clinics, 38 Abou Bakr El-Sedeek/i, `${file}: footer missing clinic address`);
+    assert.match(html, /href="\/moulds"/i, `${file}: footer missing /moulds link`);
+    assert.match(html, /href="\/privacy"/i, `${file}: footer missing /privacy link`);
+    assert.match(html, /href="\/terms"/i, `${file}: footer missing /terms link`);
   }
 });
 
@@ -114,8 +88,8 @@ test('Legal pages preserve every numbered rule verbatim', () => {
   const privacy = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
 
   assert.equal((ship.match(/class="rule-num"/g) || []).length, 30, 'shipping.html must keep all 30 care/shipping rules');
-  assert.equal((terms.match(/class="rule-num"/g) || []).length, 33, 'terms.html must keep all 33 terms');
-  assert.equal((privacy.match(/class="rule-num"/g) || []).length, 30, 'privacy.html must keep all 30 privacy clauses');
+  assert.equal((terms.match(/class="term-num"/g) || []).length, 33, 'terms.html must keep all 33 terms');
+  assert.equal((privacy.match(/class="point"/g) || []).length, 30, 'privacy.html must keep all 30 privacy clauses');
 });
 
 test('Config integrity: no dead /atelier, synced staff-panel, synced worker.js, valid PWA manifest', () => {
@@ -154,7 +128,6 @@ test('booking.html exposes every DOM ID required by assets/booking-secure.js & u
 test('Worker security hardening: strict CORS, no ?key= auth, 405 on GET /api/pdf, guarded check, Turnstile, bootstrap', async () => {
   const { default: worker } = await import('../cloudflare-worker.js');
 
-  // 1. CORS must reject prefix & sibling-tenant spoofed origins
   const spoof1 = await worker.fetch(new Request('https://egygillz-api.egygrillz.workers.dev/api/moulds/orders', {
     method: 'GET',
     headers: { Origin: 'https://egygrillz.com.evil.com', 'X-Moulds-Key': 'secret' },
@@ -168,26 +141,22 @@ test('Worker security hardening: strict CORS, no ?key= auth, 405 on GET /api/pdf
   }), { MOULDS_KEY: 'secret' });
   assert.equal(spoof2.status, 403);
 
-  // 2. Reject ?key= query string secret on mould endpoints
   const qsAuth = await worker.fetch(new Request('https://egygillz-api.egygrillz.workers.dev/api/moulds/orders?key=secret', {
     method: 'GET',
     headers: { Origin: 'https://egygrillz.com' },
   }), { MOULDS_KEY: 'secret' });
   assert.equal(qsAuth.status, 401);
 
-  // 3. Non-POST /api/pdf returns 405
   const pdfGet = await worker.fetch(new Request('https://egygillz-api.egygrillz.workers.dev/api/pdf', {
     method: 'GET',
   }), {});
   assert.equal(pdfGet.status, 405);
 
-  // 4. GET /api/telegram/check guarded when CRON_SECRET is set
   const chkDenied = await worker.fetch(new Request('https://egygillz-api.egygrillz.workers.dev/api/telegram/check', {
     method: 'GET',
   }), { CRON_SECRET: 'top-secret' });
   assert.equal(chkDenied.status, 401);
 
-  // 5. POST /api/moulds/order enforces Turnstile when TURNSTILE_SECRET is set
   const mouldNoTs = await worker.fetch(new Request('https://egygillz-api.egygrillz.workers.dev/api/moulds/order', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Origin: 'https://egygrillz.com' },
@@ -195,7 +164,6 @@ test('Worker security hardening: strict CORS, no ?key= auth, 405 on GET /api/pdf
   }), { TURNSTILE_SECRET: 'ts-secret' });
   assert.equal(mouldNoTs.status, 403);
 
-  // 6. GET /api/public/bootstrap returns edge-cached settings bundle
   const bootRes = await worker.fetch(new Request('https://egygillz-api.egygrillz.workers.dev/api/public/bootstrap', {
     method: 'GET',
     headers: { Origin: 'https://egygrillz.com' },

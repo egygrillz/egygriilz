@@ -1,0 +1,224 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ *  EGYGRILLZ — SHARED OBSIDIAN LUXURY FOOTER (Scoped — zero bleed into page CSS)
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Montserrat:wght@400;500;600&display=swap');
+
+footer.egygz-footer,
+footer.egygz-footer *,
+footer.egygz-footer *::before,
+footer.egygz-footer *::after {
+  box-sizing: border-box;
+}
+
+footer.egygz-footer {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: clamp(56px, 7vw, 88px) 0 0;
+  background: #0D0D0D !important;
+  color: #FAF9F6 !important;
+  border-top: 1px solid rgba(250, 249, 246, 0.14) !important;
+  font-family: 'Montserrat', 'Arimo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.65;
+  text-align: left !important;
+  letter-spacing: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+footer.egygz-footer a {
+  color: inherit;
+  text-decoration: none !important;
+  background: transparent;
+}
+
+footer.egygz-footer img,
+footer.egygz-footer svg {
+  display: block;
+  max-width: 100%;
+}
+
+footer.egygz-footer :focus-visible {
+  outline: 2px solid #FAF9F6;
+  outline-offset: 2px;
+}
+
+footer.egygz-footer .egygz-footer-container {
+  width: 100%;
+  max-width: 1380px;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 4vw, 56px);
+}
+
+footer.egygz-footer .egygz-footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: clamp(28px, 4vw, 56px);
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+
+footer.egygz-footer .egygz-footer-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 16px;
+  color: #FAF9F6 !important;
+}
+
+footer.egygz-footer .egygz-footer-brand-row img {
+  height: 30px;
+  width: auto;
+  object-fit: contain;
+}
+
+footer.egygz-footer .egygz-footer-wordmark {
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif !important;
+  font-size: 1.28rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #FAF9F6 !important;
+}
+
+footer.egygz-footer .egygz-footer-tagline {
+  font-size: 0.875rem !important;
+  line-height: 1.75 !important;
+  color: #B5B3AC !important;
+  max-width: 340px;
+  margin: 0 0 20px !important;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+footer.egygz-footer .egygz-footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+footer.egygz-footer .egygz-social-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(250, 249, 246, 0.24);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FAF9F6 !important;
+  transition: background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+footer.egygz-footer .egygz-social-btn:hover {
+  background: #FFFFFF !important;
+  color: #0D0D0D !important;
+  border-color: #FFFFFF !important;
+}
+
+footer.egygz-footer .egygz-social-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+footer.egygz-footer .egygz-footer-heading {
+  font-family: 'Montserrat', 'Arimo', sans-serif !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.22em !important;
+  text-transform: uppercase !important;
+  color: #FAF9F6 !important;
+  margin: 0 0 18px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  line-height: 1.4;
+}
+
+footer.egygz-footer .egygz-footer-list {
+  list-style: none !important;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+footer.egygz-footer .egygz-footer-list li {
+  margin: 0;
+  padding: 0;
+  list-style: none !important;
+}
+
+footer.egygz-footer .egygz-footer-list a,
+footer.egygz-footer .egygz-footer-meta-line {
+  font-size: 0.86rem !important;
+  font-weight: 400;
+  color: #B5B3AC !important;
+  line-height: 1.6 !important;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+footer.egygz-footer .egygz-footer-list a:hover {
+  color: #FFFFFF !important;
+}
+
+footer.egygz-footer .egygz-footer-meta-line svg {
+  width: 15px;
+  height: 15px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  opacity: 0.72;
+}
+
+footer.egygz-footer .egygz-footer-bottom {
+  border-top: 1px solid rgba(250, 249, 246, 0.14);
+  padding-block: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 11.5px !important;
+  color: #B5B3AC !important;
+  letter-spacing: 0;
+}
+
+footer.egygz-footer .egygz-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+footer.egygz-footer .egygz-footer-legal a {
+  color: #B5B3AC !important;
+  transition: color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+footer.egygz-footer .egygz-footer-legal a:hover {
+  color: #FFFFFF !important;
+}
+
+@media (max-width: 960px) {
+  footer.egygz-footer .egygz-footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  footer.egygz-footer .egygz-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}

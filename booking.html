@@ -3,924 +3,922 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Book Studio Fitting &amp; Consultation — EGYGRILLZ Cairo</title>
-  <meta name="description" content="Schedule a private dental impression, custom grillz design consultation, follow-up fitting, or tooth gem appointment at EGYGRILLZ inside Smart Smile Clinics, Heliopolis, Cairo.">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#0D0D0D">
-  <link rel="canonical" href="https://egygrillz.com/booking">
+  <title>Schedule – EGYGRILLZ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;700&family=Alex+Brush&display=swap" rel="stylesheet">
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
-  <link rel="shortcut icon" href="/favicon.ico">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="EGYGRILLZ">
-  <meta property="og:title" content="Book Studio Fitting — EGYGRILLZ Cairo">
-  <meta property="og:description" content="Reserve your private custom grillz fitting inside Smart Smile Clinics, Heliopolis, Cairo.">
-  <meta property="og:url" content="https://egygrillz.com/booking">
-  <meta property="og:image" content="https://egygrillz.com/assets/optimized/og-image.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://egygrillz.com/assets/optimized/og-image.jpg">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebPage",
-        "name": "Book Studio Fitting — EGYGRILLZ",
-        "url": "https://egygrillz.com/booking",
-        "description": "Book an in-clinic dental impression, consultation, fitting, or tooth gem session in Heliopolis, Cairo."
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://egygrillz.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Book Fitting", "item": "https://egygrillz.com/booking" }
-        ]
-      }
-    ]
-  }
-  </script>
-
-  <style>
-    .booking-shell {
-      max-width: 880px;
-      margin-inline: auto;
-    }
-    .stepper {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 36px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 18px;
-    }
-    .stepper-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-    .stepper-dot {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 1px solid var(--border-strong);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-serif);
-      font-size: 0.95rem;
-      background: var(--surface);
-      transition: all 0.25s var(--ease);
-    }
-    .stepper-btn.is-active {
-      color: var(--ink);
-      font-weight: 600;
-    }
-    .stepper-btn.is-active .stepper-dot {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
-    .stepper-btn.is-done .stepper-dot {
-      background: var(--surface-alt);
-      border-color: var(--ink);
-      color: var(--ink);
-    }
-    .step-panel {
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: clamp(24px, 4vw, 48px);
-    }
-    .step-panel.is-active {
-      display: block;
-    }
-    .svc-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-block: 24px 28px;
-    }
-    .svc-card {
-      position: relative;
-      text-align: start;
-      padding: 22px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.2s var(--ease);
-      cursor: pointer;
-    }
-    .svc-card:hover {
-      border-color: var(--ink);
-      transform: translateY(-1px);
-    }
-    .svc-card.is-selected {
-      background: var(--ink);
-      color: #FAF9F6;
-      border-color: var(--ink);
-    }
-    .svc-card.is-selected .svc-desc,
-    .svc-card.is-selected .svc-fee {
-      color: rgba(250, 249, 246, 0.8);
-    }
-    .svc-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .svc-title {
-      font-family: var(--font-serif);
-      font-size: 1.38rem;
-      font-weight: 400;
-      line-height: 1.18;
-    }
-    .svc-check {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      border: 1px solid currentColor;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-    }
-    .svc-desc {
-      font-size: 0.84rem;
-      line-height: 1.6;
-      color: var(--muted);
-    }
-    .svc-fee {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--ink-2);
-      margin-top: auto;
-      padding-top: 6px;
-    }
-
-    /* Calendar */
-    .cal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-    .cal-month {
-      font-family: var(--font-serif);
-      font-size: 1.5rem;
-      font-weight: 400;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-    .cal-dow {
-      text-align: center;
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding-bottom: 8px;
-    }
-    .cal-day {
-      aspect-ratio: 1 / 1;
-      max-height: 50px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.88rem;
-      transition: all 0.18s var(--ease);
-    }
-    .cal-day:hover:not(:disabled) {
-      border-color: var(--ink);
-      background: var(--surface-alt);
-    }
-    .cal-day.is-selected {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-      font-weight: 600;
-    }
-    .cal-day.is-today:not(.is-selected) {
-      border-color: var(--ink);
-      font-weight: 600;
-    }
-    .cal-day:disabled {
-      opacity: 0.28;
-      cursor: not-allowed;
-      background: transparent;
-      border-color: transparent;
-    }
-    .cal-empty { aspect-ratio: 1 / 1; max-height: 50px; }
-
-    .slots-wrap {
-      margin-top: 26px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-    }
-    .slots-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 10px;
-      margin-top: 14px;
-    }
-    .slot-btn {
-      padding: 12px 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--bg);
-      font-size: 0.84rem;
-      font-weight: 500;
-      letter-spacing: 0.06em;
-      text-align: center;
-      transition: all 0.18s var(--ease);
-    }
-    .slot-btn:hover:not(:disabled) { border-color: var(--ink); }
-    .slot-btn.is-selected {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
-    .slot-btn:disabled {
-      opacity: 0.34;
-      text-decoration: line-through;
-      cursor: not-allowed;
-    }
-    .tz-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      color: var(--muted);
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      margin-bottom: 18px;
-    }
-
-    .step-actions {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 30px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-    }
-    .review-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      padding: 22px;
-      margin-block: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .review-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-    .review-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .review-key {
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
-    .terms-check {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 16px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      font-size: 0.84rem;
-      line-height: 1.6;
-      cursor: pointer;
-    }
-    .terms-check input {
-      margin-top: 3px;
-      width: 17px;
-      height: 17px;
-      accent-color: var(--ink);
-      flex-shrink: 0;
-    }
-    .success-card {
-      text-align: center;
-      padding-block: 20px;
-    }
-    .success-badge {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: var(--ink);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 20px;
-    }
-    .form-stack { display: flex; flex-direction: column; gap: 16px; margin-top: 22px; }
-    .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .mould-banner {
-      margin-top: 28px;
-      padding: 20px 24px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      font-size: 0.88rem;
-    }
-    @media (max-width: 680px) {
-      .svc-grid, .form-2 { grid-template-columns: 1fr; }
-      .stepper-label { display: none; }
-      .step-actions { flex-direction: column-reverse; align-items: stretch; }
-    }
-  </style>
-</head>
-<body>
-  <header id="site-header"></header>
-
-  <main id="main-content">
-    <section class="page-hero page-hero--center">
-      <div class="container">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/" data-i18n="nav.home">Home</a>
-          <span aria-hidden="true">/</span>
-          <span data-i18n="nav.booking">Book Fitting</span>
-        </nav>
-        <span class="eyebrow" data-en="Smart Smile Clinics · Heliopolis, Cairo" data-ar="عيادات سمارت سمايل · مصر الجديدة، القاهرة">Smart Smile Clinics · Heliopolis, Cairo</span>
-        <h1 class="display-lg" style="margin-top:10px;" data-en="Book Your Appointment" data-ar="احجز موعدك في العيادة">Book Your Appointment</h1>
-        <p class="lead page-hero-lead" data-en="Reserve a private session inside our licensed Cairo dental clinic. Select your service, pick an open slot in Cairo time, and receive instant confirmation." data-ar="احجز جلسة خاصة داخل عيادة الأسنان المرخصة بمصر الجديدة. اختر الخدمة والوقت المناسب بتوقيت القاهرة واستلم التأكيد فوراً.">Reserve a private session inside our licensed Cairo dental clinic. Select your service, pick an open slot in Cairo time, and receive instant confirmation.</p>
-      </div>
-    </section>
-
-    <section class="section section--tight">
-      <div class="container">
-        <div class="booking-shell">
-          <!-- Progress Stepper -->
-          <div class="stepper" id="stepper" role="tablist" aria-label="Booking steps">
-            <button type="button" class="stepper-btn is-active" data-step-ind="1">
-              <span class="stepper-dot">1</span>
-              <span class="stepper-label" data-en="Service" data-ar="الخدمة">Service</span>
-            </button>
-            <button type="button" class="stepper-btn" data-step-ind="2">
-              <span class="stepper-dot">2</span>
-              <span class="stepper-label" data-en="Date &amp; Time" data-ar="التاريخ والوقت">Date &amp; Time</span>
-            </button>
-            <button type="button" class="stepper-btn" data-step-ind="3">
-              <span class="stepper-dot">3</span>
-              <span class="stepper-label" data-en="Your Details" data-ar="بياناتك">Your Details</span>
-            </button>
-            <button type="button" class="stepper-btn" data-step-ind="4">
-              <span class="stepper-dot">4</span>
-              <span class="stepper-label" data-en="Confirm" data-ar="تأكيد">Confirm</span>
-            </button>
-          </div>
-
-          <!-- STEP 1: Services -->
-          <section class="step-panel is-active" id="step1">
-            <span class="eyebrow" data-en="Step 01 of 04" data-ar="الخطوة ١ من ٤">Step 01 of 04</span>
-            <h2 class="display-md" style="margin-top:6px;" data-en="Choose Your Service(s)" data-ar="اختر الخدمة المطلوبة">Choose Your Service(s)</h2>
-            <p class="muted" style="font-size:0.88rem;margin-top:6px;" data-en="You may select one or more services for the same visit." data-ar="يمكنك اختيار خدمة واحدة أو أكثر لنفس الزيارة.">You may select one or more services for the same visit.</p>
-
-            <div class="svc-grid" id="svc-grid">
-              <button type="button" class="svc-card" data-service="Dental Impression">
-                <div class="svc-top">
-                  <span class="svc-title" data-en="Dental Impression" data-ar="أخذ مقاس الأسنان">Dental Impression</span>
-                  <span class="svc-check" aria-hidden="true"></span>
-                </div>
-                <p class="svc-desc" data-en="Precise medical-grade mould taken inside our clinic — the essential first step to crafting your custom grillz." data-ar="طبعة طبية دقيقة داخل العيادة — الخطوة الأساسية لتصنيع الجريلز الخاصة بك.">Precise medical-grade mould taken inside our clinic — the essential first step to crafting your custom grillz.</p>
-                <div class="svc-fee" id="fee-impression" data-egp="200" data-price-suffix="/ arch" data-price-suffix-ar="/ فك">200 EGP / arch</div>
-              </button>
-
-              <button type="button" class="svc-card" data-service="Design Consultation">
-                <div class="svc-top">
-                  <span class="svc-title" data-en="Design Consultation" data-ar="استشارة تصميم خاصة">Design Consultation</span>
-                  <span class="svc-check" aria-hidden="true"></span>
-                </div>
-                <p class="svc-desc" data-en="One-on-one session with our specialist to plan style, metal purity, stone setting, engraving &amp; exact quotation." data-ar="جلسة فردية مع الطبيب لتحديد التصميم ونوع المعدن والترصيع والنقوش والتسعير الدقيق.">One-on-one session with our specialist to plan style, metal purity, stone setting, engraving &amp; exact quotation.</p>
-                <div class="svc-fee" id="fee-consultation" data-egp="1000" data-price-suffix="/ hour" data-price-suffix-ar="/ ساعة">1,000 EGP / hour</div>
-              </button>
-
-              <button type="button" class="svc-card" data-service="Try-On / Adjustment">
-                <div class="svc-top">
-                  <span class="svc-title" data-en="Fitting &amp; Adjustment" data-ar="بروفة وتعديل القطعة">Fitting &amp; Adjustment</span>
-                  <span class="svc-check" aria-hidden="true"></span>
-                </div>
-                <p class="svc-desc" data-en="Collect your finished custom set, check snap-on fit, or request a clinic polish &amp; fine adjustment." data-ar="استلام قطعتك الجاهزة والتأكد من المقاس والثبات أو التلميع والتعديل.">Collect your finished custom set, check snap-on fit, or request a clinic polish &amp; fine adjustment.</p>
-                <div class="svc-fee" data-en="Existing Orders" data-ar="للطلبات الحالية">Existing Orders</div>
-              </button>
-
-              <button type="button" class="svc-card" data-service="Tooth Gems">
-                <div class="svc-top">
-                  <span class="svc-title" data-en="Tooth Gems" data-ar="فصوص الأسنان (Tooth Gems)">Tooth Gems</span>
-                  <span class="svc-check" aria-hidden="true"></span>
-                </div>
-                <p class="svc-desc" data-en="Crystal or genuine diamond bonded directly to enamel — subtle, painless, and safely reversible." data-ar="كريستال أو ألماس طبيعي يُثبت بأمان تام على السن بدون ألم أو برد.">Crystal or genuine diamond bonded directly to enamel — subtle, painless, and safely reversible.</p>
-                <div class="svc-fee" id="fee-gems" data-egp="500" data-price-suffix="starting" data-price-suffix-ar="تبدأ من">500 EGP starting</div>
-              </button>
-            </div>
-
-            <div class="step-actions" style="justify-content:flex-end;">
-              <button type="button" class="btn btn--primary" id="step1-next" disabled data-en="Continue to Date &amp; Time →" data-ar="التالي: التاريخ والوقت ←">Continue to Date &amp; Time &rarr;</button>
-            </div>
-          </section>
-
-          <!-- STEP 2: Date & Time (Cairo Timezone!) -->
-          <section class="step-panel" id="step2">
-            <span class="eyebrow" data-en="Step 02 of 04" data-ar="الخطوة ٢ من ٤">Step 02 of 04</span>
-            <h2 class="display-md" style="margin-top:6px;margin-bottom:14px;" data-en="Select Date &amp; Time" data-ar="اختر التاريخ والوقت">Select Date &amp; Time</h2>
-            <div class="tz-pill">
-              <span data-en="All appointment times are shown in Cairo Time (Africa/Cairo · GMT+2/+3)" data-ar="جميع المواعيد معروضة بتوقيت القاهرة (Africa/Cairo)">All appointment times are shown in Cairo Time (Africa/Cairo &middot; GMT+2/+3)</span>
-            </div>
-
-            <div class="cal-head">
-              <button type="button" class="btn btn--subtle btn--sm" id="cal-prev" aria-label="Previous month">&larr;</button>
-              <div class="cal-month" id="cal-month-label"></div>
-              <button type="button" class="btn btn--subtle btn--sm" id="cal-next" aria-label="Next month">&rarr;</button>
-            </div>
-            <div class="cal-grid" id="cal-grid"></div>
-
-            <div class="slots-wrap" id="slots-wrap">
-              <div class="eyebrow" id="slots-heading" data-en="Select a date above to see available times" data-ar="اختر يوماً من التقويم لعرض الأوقات المتاحة">Select a date above to see available times</div>
-              <div class="slots-grid" id="slots-grid"></div>
-            </div>
-
-            <div class="step-actions">
-              <button type="button" class="btn btn--subtle" data-go-step="1" data-en="← Back" data-ar="→ رجوع">&larr; Back</button>
-              <button type="button" class="btn btn--primary" id="step2-next" disabled data-en="Continue to Details →" data-ar="التالي: بياناتك ←">Continue to Details &rarr;</button>
-            </div>
-          </section>
-
-          <!-- STEP 3: Client Details -->
-          <section class="step-panel" id="step3">
-            <span class="eyebrow" data-en="Step 03 of 04" data-ar="الخطوة ٣ من ٤">Step 03 of 04</span>
-            <h2 class="display-md" style="margin-top:6px;" data-en="Your Contact Details" data-ar="بيانات التواصل">Your Contact Details</h2>
-
-            <div class="form-stack">
-              <div class="form-2">
-                <div class="field">
-                  <label class="field-label" for="f-name" data-en="Full Name *" data-ar="الاسم الكامل *">Full Name *</label>
-                  <input class="input" type="text" id="f-name" required maxlength="100" autocomplete="name" placeholder="Your full name">
-                </div>
-                <div class="field">
-                  <label class="field-label" for="f-phone" data-en="WhatsApp Phone Number *" data-ar="رقم الواتساب / الهاتف *">WhatsApp Phone Number *</label>
-                  <input class="input" type="tel" id="f-phone" required maxlength="40" autocomplete="tel" placeholder="+20 100 000 0000" dir="ltr">
-                </div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="f-email" data-en="Email Address *" data-ar="البريد الإلكتروني *">Email Address *</label>
-                <input class="input" type="email" id="f-email" required maxlength="254" autocomplete="email" placeholder="you@example.com" dir="ltr">
-                <span class="field-hint" data-en="Used solely for your appointment confirmation email." data-ar="يُستخدم فقط لإرسال تأكيد الموعد.">Used solely for your appointment confirmation email.</span>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="f-notes" data-en="Design Reference / Notes (Optional)" data-ar="التصميم المطلوب / ملاحظات (اختياري)">Design Reference / Notes (Optional)</label>
-                <textarea class="textarea" id="f-notes" maxlength="600" rows="3" placeholder="Preferred metal (18K/21K gold, 925 silver), tooth placement, or saved piece names..."></textarea>
-              </div>
-            </div>
-
-            <div id="step3-error" class="alert alert--error" style="display:none;margin-top:16px;" role="alert"></div>
-
-            <div class="step-actions">
-              <button type="button" class="btn btn--subtle" data-go-step="2" data-en="← Back" data-ar="→ رجوع">&larr; Back</button>
-              <button type="button" class="btn btn--primary" id="step3-next" data-en="Review Booking →" data-ar="مراجعة الحجز ←">Review Booking &rarr;</button>
-            </div>
-          </section>
-
-          <!-- STEP 4: Review & Confirm -->
-          <section class="step-panel" id="step4">
-            <span class="eyebrow" data-en="Step 04 of 04" data-ar="الخطوة ٤ من ٤">Step 04 of 04</span>
-            <h2 class="display-md" style="margin-top:6px;" data-en="Review &amp; Confirm" data-ar="مراجعة وتأكيد الحجز">Review &amp; Confirm</h2>
-
-            <div class="review-box" id="review-card"></div>
-
-            <label class="terms-check" for="termsBox">
-              <input type="checkbox" id="termsBox">
-              <span>
-                <span data-en="I confirm my appointment time (Cairo Time) and agree to the EGYGRILLZ" data-ar="أؤكد موعدي (بتوقيت القاهرة) وأوافق على">I confirm my appointment time (Cairo Time) and agree to the EGYGRILLZ</span>
-                <a href="/terms" target="_blank" style="text-decoration:underline;font-weight:500;">Terms of Service</a>
-                &amp;
-                <a href="/privacy" target="_blank" style="text-decoration:underline;font-weight:500;">Privacy Policy</a>.
-                <span data-en="In-clinic visits are strictly by appointment inside Smart Smile Clinics, Heliopolis." data-ar="الزيارة بحجز مسبق داخل عيادات سمارت سمايل بمصر الجديدة.">In-clinic visits are strictly by appointment inside Smart Smile Clinics, Heliopolis.</span>
-              </span>
-            </label>
-
-            <div id="turnstile-booking" style="margin-top:16px;"></div>
-
-            <div class="step-actions">
-              <button type="button" class="btn btn--subtle" data-go-step="3" data-en="← Edit Details" data-ar="→ تعديل البيانات">&larr; Edit Details</button>
-              <button type="button" class="btn btn--primary" id="confirm-btn" disabled onclick="window.confirmBooking && window.confirmBooking()" data-en="Confirm Appointment" data-ar="تأكيد الحجز">Confirm Appointment</button>
-            </div>
-          </section>
-
-          <!-- STEP 5: Confirmed -->
-          <section class="step-panel" id="step5">
-            <div class="success-card">
-              <div class="success-badge" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 12.5 9.5 18 20 6"/></svg>
-              </div>
-              <span class="eyebrow" data-en="Appointment Reserved" data-ar="تم حجز موعدك">Appointment Reserved</span>
-              <h2 class="display-lg" style="margin-block:10px 14px;" data-en="See You in Heliopolis" data-ar="ننتظرك في مصر الجديدة">See You in Heliopolis</h2>
-              <p class="lead" style="max-width:520px;margin:0 auto 24px;" data-en="Your slot has been locked on our clinic calendar. Please arrive 10 minutes early with clean brushed teeth." data-ar="تم حجز موعدك بنجاح على جدول العيادة. يرجى الحضور قبل الموعد بـ ١٠ دقائق بعد تنظيف الأسنان جيداً.">Your slot has been locked on our clinic calendar. Please arrive 10 minutes early with clean brushed teeth.</p>
-
-              <div class="review-box" id="confirmed-summary" style="max-width:520px;margin:0 auto 22px;text-align:start;"></div>
-              <div id="booking-alert-result" class="muted" style="font-size:0.84rem;margin-bottom:24px;"></div>
-
-              <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-                <a href="https://maps.app.goo.gl/moxe6qaKtbhKfzFD8" target="_blank" rel="noopener noreferrer" class="btn btn--primary" data-en="Open Clinic Directions" data-ar="موقع العيادة على الخريطة">Open Clinic Directions</a>
-                <a href="/" class="btn btn--outline" data-en="Return Home" data-ar="العودة للرئيسية">Return Home</a>
-              </div>
-            </div>
-          </section>
-
-          <div class="mould-banner">
-            <div>
-              <strong data-en="Outside Cairo or Egypt?" data-ar="خارج القاهرة أو مصر؟">Outside Cairo or Egypt?</strong>
-              <span class="muted" data-en=" Order our couriered At-Home Dental Impression Kit instead." data-ar=" اطلب طقم المقاس المنزلي ليصلك أينما كنت."> Order our couriered At-Home Dental Impression Kit instead.</span>
-            </div>
-            <a href="/moulds" class="btn btn--outline btn--sm" data-i18n="hero.cta.moulds">Order Home Mould Kit</a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer id="site-footer"></footer>
-
+  <!-- Firebase Compat SDK -->
+  <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
+  <!-- EmailJS -->
   <script data-cfasync="false" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="/assets/egygz-notify.js"></script>
-  <script>
-    /* ── Shared globals expected by assets/booking-secure.js ── */
-    var db = null;
+
+  <script data-cfasync="false">
     var selectedServices = [];
-    var selectedDate = '';
-    var selectedTime = '';
+    var selectedDate = null;
+    var selectedTime = null;
+    var calYear = new Date().getFullYear();
+    var calMonth = new Date().getMonth();
     var takenSlots = {};
     var scheduleSettings = {
-      openDays: [0, 1, 2, 3, 4, 6], // Sat–Thu (Friday = 5 closed)
+      openDays: [0,1,2,3,4,6],
       openHour: 16,
       closeHour: 22,
       slotDuration: 60,
       holidays: []
     };
+    var currentStep = 1;
 
-    var SLOT_CACHE_KEY = 'egygz_slots_v1';
+    function toggleService(el, val) {
+      var idx = selectedServices.indexOf(val);
+      if (idx > -1) {
+        selectedServices.splice(idx, 1);
+        el.classList.remove('active');
+      } else {
+        selectedServices.push(val);
+        el.classList.add('active');
+      }
+      var btn = document.getElementById('step1-next');
+      if (btn) btn.disabled = selectedServices.length === 0;
+    }
+
+    function goStep(n) {
+      if (n === 2 && selectedServices.length === 0) return;
+      if (n === 3 && (!selectedDate || !selectedTime)) return;
+      if (n === 4 && (!selectedDate || !selectedTime)) return;
+      currentStep = n;
+      document.querySelectorAll('.step-panel').forEach(function(p) { p.classList.remove('active'); });
+      var panel = document.getElementById('step' + n);
+      if (panel) panel.classList.add('active');
+      updateStepIndicators(n);
+      if (n === 2) {
+        renderCalendar();
+        if (typeof window.loadTakenSlots === 'function') {
+          window.loadTakenSlots().then(function () {
+            if (selectedDate && currentStep === 2) renderTimeSlots(selectedDate);
+          }).catch(function () {});
+        }
+      }
+      if (n === 4) { renderReview(); if(window.EGYGZ && EGYGZ.notify) EGYGZ.notify.prepareBookingAlert(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function calPrev() {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    }
+    function calNext() {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function pickDate(dateStr) {
+      selectedDate = dateStr;
+      selectedTime = null;
+      var nextBtn = document.getElementById('step2-next');
+      if (nextBtn) nextBtn.disabled = true;
+      renderCalendar();
+      renderTimeSlots(dateStr);
+    }
+
+    function pickTime(t) {
+      selectedTime = t;
+      document.querySelectorAll('.time-slot').forEach(function(s) { s.classList.remove('active'); });
+      var all = document.querySelectorAll('.time-slot');
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].dataset.time === t) all[i].classList.add('active');
+      }
+      document.getElementById('step2-next').disabled = false;
+    }
+
+    function updateStepIndicators(n) {
+      document.querySelectorAll('.step-dot').forEach(function(d, i) {
+        d.classList.toggle('active', i + 1 === n);
+        d.classList.toggle('done', i + 1 < n);
+      });
+      document.querySelectorAll('.step-label-item').forEach(function(l, i) {
+        l.classList.toggle('active', i + 1 === n);
+        l.classList.toggle('done', i + 1 < n);
+      });
+    }
+
+    function toggleMenu() {
+      document.querySelector('.main-nav').classList.toggle('active');
+      document.body.classList.toggle('menu-open');
+    }
+
+    // ── HELPERS ──
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+    // Parse "YYYY-MM-DD" safely into a local Date (midnight local time)
+    // Avoids the UTC-shift bug from new Date("YYYY-MM-DD") which gives midnight UTC
+    function parseLocalDate(dateStr) {
+      var parts = dateStr.split('-');
+      return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    }
+
+    // Build a local Date for a specific date + hour
+    function makeSlotDate(dateStr, hour) {
+      var parts = dateStr.split('-');
+      return new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]), hour, 0, 0, 0);
+    }
+
+    function formatTime(h) {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      var h12 = h % 12 || 12;
+      return pad(h12) + ':00 ' + ampm;
+    }
+
+    // formatTimeHM: supports 30-min slots (e.g. "04:30 PM")
+    function formatTimeHM(h, min) {
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      var h12 = h % 12 || 12;
+      return pad(h12) + ':' + pad(min) + ' ' + ampm;
+    }
+  </script>
+
+  <style>
+    :root { --bg:#FAFAF9; --text:#1a1a1a; --muted:#888; --border:rgba(0,0,0,0.08); --gold:#9d9d9d; }
+    *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Arimo',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
+    body.menu-open { overflow:hidden; }
+    a { text-decoration:none; color:inherit; }
+    img,video { display:block; max-width:100%; pointer-events:none; }
+    ::selection { background:transparent; }
+
+    /* HEADER */
+    header { position:fixed; top:0; left:0; right:0; height:60px; background:var(--bg); border-bottom:1px solid var(--border); z-index:1000; display:flex; align-items:center; justify-content:space-between; padding:0 5%; transition:transform 0.4s cubic-bezier(0.4,0,0.2,1); }
+    header.hidden { transform:translateY(-100%); }
+    .floating-logo { position:fixed; top:20px; left:0; right:0; display:flex; align-items:center; justify-content:center; z-index:999; pointer-events:none; opacity:0; transform:translateY(-10px); transition:opacity 0.4s ease,transform 0.4s ease; }
+    .floating-logo.visible { opacity:1; transform:translateY(0); pointer-events:auto; }
+    .floating-logo a { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; letter-spacing:4px; color:#fff; text-shadow:0 1px 8px rgba(0,0,0,0.5); }
+    .logo-text { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; letter-spacing:2px; color:var(--text); }
+    .main-nav { display:flex; gap:20px; }
+    .main-nav a { color:var(--text); font-size:11px; text-transform:uppercase; letter-spacing:1px; transition:color 0.3s; }
+    .main-nav a:hover { color:#666; }
+    .nav-active { font-weight:900; border-bottom:1px solid var(--text); }
+    .menu-toggle { display:none; flex-direction:column; gap:6px; background:none; border:none; cursor:pointer; }
+    .menu-toggle span { width:25px; height:1.5px; background:var(--text); display:block; }
+    @media(max-width:980px) {
+      .menu-toggle { display:flex; }
+      .main-nav { position:fixed; top:60px; right:-100%; width:100%; background:var(--bg); flex-direction:column; padding:10px 5%; transition:0.4s cubic-bezier(0.4,0,0.2,1); box-shadow:0 5px 10px rgba(0,0,0,0.05); z-index:1100; }
+      .main-nav.active { right:0; }
+      .main-nav a { font-size:12px; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.06); width:100%; }
+    }
+
+    /* PAGE */
+    .container { max-width:760px; margin:0 auto; padding:100px 5% 100px; }
+
+    /* STEP PROGRESS */
+    .step-progress { display:flex; align-items:center; justify-content:center; gap:0; margin-bottom:50px; }
+    .step-label-item { font-size:9px; text-transform:uppercase; letter-spacing:2px; color:#ccc; transition:color 0.3s; padding:0 14px; text-align:center; cursor:default; }
+    .step-label-item.active { color:var(--text); font-weight:700; }
+    .step-label-item.done { color:#aaa; }
+    .step-sep { width:30px; height:1px; background:#ddd; flex-shrink:0; }
+    .step-dot { display:none; }
+
+    /* STEP PANELS */
+    .step-panel { display:none; }
+    .step-panel.active { display:block; }
+
+    /* PAGE HEADING */
+    .page-heading { font-family:'Playfair Display',serif; font-size:clamp(30px,7vw,52px); font-weight:400; letter-spacing:2px; text-transform:uppercase; margin-bottom:8px; text-align:center; }
+    .page-sub { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:1.5px; text-align:center; margin-bottom:40px; }
+
+    /* SERVICES */
+    .section-label { display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:2px; margin-bottom:14px; color:var(--text); margin-top:30px; }
+    .service-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:30px; }
+    .service-option { border:1px solid var(--border); padding:18px 22px; cursor:pointer; transition:0.2s; background:var(--bg); display:flex; justify-content:space-between; align-items:center; border-radius:2px; position:relative; }
+    .service-option:hover { border-color:var(--text); }
+    .service-option.active { background:var(--text); color:var(--bg); border-color:var(--text); }
+    .service-option.active .service-meta, .service-option.active .service-desc { color:rgba(250,250,249,0.45); }
+    .service-check { width:18px; height:18px; border:1px solid currentColor; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-right:16px; transition:0.2s; }
+    .service-option.active .service-check { background:#fff; border-color:#fff; color:var(--text); }
+    .service-check i { font-size:9px; opacity:0; transition:0.2s; }
+    .service-option.active .service-check i { opacity:1; }
+    .service-left { display:flex; align-items:center; }
+    .service-info { display:flex; flex-direction:column; }
+    .service-name { font-size:12px; text-transform:uppercase; letter-spacing:1px; font-weight:700; }
+    .service-meta { font-size:10px; color:var(--muted); margin-top:2px; }
+    .service-desc { font-size:11px; color:#aaa; margin-top:5px; line-height:1.5; font-style:italic; max-width:380px; }
+    .service-price { font-size:12px; font-weight:700; white-space:nowrap; margin-left:16px; flex-shrink:0; }
+
+    /* CALENDAR */
+    .cal-wrap { background:#fff; border:1px solid var(--border); border-radius:2px; overflow:hidden; margin-bottom:24px; }
+    .cal-header { display:flex; align-items:center; justify-content:space-between; padding:18px 22px; border-bottom:1px solid var(--border); }
+    .cal-month-label { font-family:'Playfair Display',serif; font-size:18px; letter-spacing:2px; text-transform:uppercase; }
+    .cal-nav { background:none; border:1px solid var(--border); width:34px; height:34px; cursor:pointer; font-size:13px; transition:0.2s; display:flex; align-items:center; justify-content:center; border-radius:2px; }
+    .cal-nav:hover { background:var(--text); color:#fff; border-color:var(--text); }
+    .cal-days-header { display:grid; grid-template-columns:repeat(7,1fr); border-bottom:1px solid var(--border); }
+    .cal-day-name { text-align:center; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--muted); padding:10px 0; }
+    .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); }
+    .cal-cell { aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:13px; cursor:pointer; transition:0.15s; border:1px solid transparent; margin:2px; border-radius:2px; position:relative; }
+    .cal-cell:hover:not(.disabled):not(.empty) { border-color:var(--text); }
+    .cal-cell.disabled { color:#ccc; cursor:default; }
+    .cal-cell.empty { cursor:default; }
+    .cal-cell.today { font-weight:700; }
+    .cal-cell.today::after { content:''; position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:4px; height:4px; background:var(--text); border-radius:50%; }
+    .cal-cell.selected { background:var(--text); color:#fff; border-color:var(--text); }
+    .cal-cell.selected::after { background:#fff; }
+
+    /* TIME SLOTS */
+    .slots-wrap { margin-bottom:24px; }
+    .slots-count { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin-bottom:12px; }
+    .time-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; }
+    .time-slot { border:1px solid var(--border); padding:10px 6px; text-align:center; font-size:12px; font-weight:700; letter-spacing:0.5px; cursor:pointer; transition:0.15s; border-radius:2px; background:#fff; }
+    .time-slot:hover { border-color:var(--text); }
+    .time-slot.active { background:var(--text); color:#fff; border-color:var(--text); }
+    .no-slots { font-size:13px; color:var(--muted); text-align:center; padding:30px; border:1px dashed var(--border); }
+
+    /* FORM */
+    .booking-form { max-width:600px; }
+    .form-group { margin-bottom:26px; }
+    label.field-label { display:block; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:8px; color:var(--muted); }
+    input[type="text"],input[type="tel"],input[type="email"],textarea {
+      width:100%; padding:12px 0; border:none; border-bottom:1px solid #eee;
+      font-family:inherit; font-size:15px; outline:none; transition:0.3s; background:transparent;
+    }
+    input:focus,textarea:focus { border-bottom-color:var(--text); }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+    @media(max-width:600px) { .row { grid-template-columns:1fr; gap:0; } }
+
+    /* REVIEW */
+    .review-card { background:#fff; border:1px solid var(--border); border-radius:2px; padding:28px; margin-bottom:24px; }
+    .review-card h3 { font-family:'Playfair Display',serif; font-size:16px; text-transform:uppercase; letter-spacing:2px; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+    .review-row { display:flex; justify-content:space-between; align-items:baseline; padding:8px 0; border-bottom:1px solid #f5f5f5; font-size:13px; }
+    .review-row:last-child { border-bottom:none; }
+    .review-key { font-size:9px; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); flex-shrink:0; margin-right:20px; }
+    .review-val { font-weight:700; text-align:right; }
+
+    /* BUTTONS */
+    .btn-primary { display:inline-block; padding:16px 40px; background:var(--text); color:var(--bg); border:1px solid var(--text); font-family:inherit; text-transform:uppercase; letter-spacing:3px; font-size:10px; font-weight:700; cursor:pointer; transition:0.25s; border-radius:2px; }
+    .btn-primary:hover:not(:disabled) { background:transparent; color:var(--text); }
+    .btn-primary:disabled { opacity:0.4; cursor:default; }
+    .btn-ghost { display:inline-block; padding:16px 30px; background:transparent; color:var(--text); border:1px solid var(--border); font-family:inherit; text-transform:uppercase; letter-spacing:2px; font-size:10px; font-weight:700; cursor:pointer; transition:0.25s; border-radius:2px; margin-right:10px; }
+    .btn-ghost:hover { border-color:var(--text); }
+    .btn-row { margin-top:30px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+    /* TERMS */
+    .terms-container { margin:28px 0; display:flex; align-items:center; gap:14px; padding:14px; background:#fff; border:1px solid var(--border); border-radius:2px; }
+    #termsBox { width:18px; height:18px; cursor:pointer; accent-color:var(--text); flex-shrink:0; }
+    .terms-text { color:var(--muted); font-size:11px; line-height:1.4; cursor:pointer; }
+    .terms-text a { color:var(--text); text-decoration:underline; font-weight:700; }
+
+    /* SUCCESS */
+    .success-wrap { text-align:center; padding:60px 20px; }
+    .success-wrap .check-circle { width:64px; height:64px; border:2px solid var(--text); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 24px; font-size:24px; }
+    .success-wrap h2 { font-family:'Playfair Display',serif; font-size:32px; text-transform:uppercase; letter-spacing:3px; font-weight:400; margin-bottom:14px; }
+    .success-wrap p { font-size:13px; color:var(--muted); max-width:440px; margin:0 auto; line-height:1.8; }
+
+    /* SPINNER */
+    .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,0.3); border-top-color:#fff; border-radius:50%; animation:spin 0.7s linear infinite; vertical-align:middle; margin-right:8px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* CTA BAND */
+    .cta-band { background:#fff; text-align:center; padding:90px 5%; }
+    .cta-band .eyebrow { font-size:9px; letter-spacing:5px; text-transform:uppercase; color:#aaa; margin-bottom:12px; }
+    .cta-band h2 { font-family:'Playfair Display',serif; font-weight:400; font-size:clamp(22px,3.5vw,42px); letter-spacing:3px; text-transform:uppercase; margin-bottom:14px; }
+    .cta-band p { font-size:13px; color:#999; max-width:480px; margin:0 auto 40px; line-height:1.75; }
+    .cta-btns { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .cta-btn-dark { display:inline-block; font-size:10px; letter-spacing:3px; text-transform:uppercase; border:1px solid #aaa; padding:15px 38px; color:#666; transition:0.25s; }
+    .cta-btn-dark:hover { background:#666; color:#fff; border-color:#666; }
+    .cta-btn-outline { display:inline-block; font-size:10px; letter-spacing:3px; text-transform:uppercase; border:1px solid #ddd; padding:15px 38px; color:#aaa; transition:0.25s; }
+    .cta-btn-outline:hover { border-color:#aaa; color:#666; }
+
+    /* FOOTER */
+    footer { background:#fff; color:var(--text); padding:50px 5% 20px; }
+    .footer-main { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:40px; padding-bottom:40px; border-bottom:1px solid #eee; }
+    .footer-col h4 { font-size:11px; text-transform:uppercase; letter-spacing:2px; margin-bottom:20px; color:#999; }
+    .footer-col p { font-size:13px; color:#888; max-width:300px; line-height:1.6; }
+    .footer-col a { display:block; color:#333; font-size:12px; margin-bottom:8px; transition:0.3s; }
+    .footer-col a:hover { color:#000; }
+    .footer-bottom { padding-top:25px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
+    .footer-logo-img { height:40px; width:auto; filter:brightness(0); }
+    .ceo-wrap { display:flex; align-items:center; gap:8px; }
+    .ceo-label { font-size:7px; color:#aaa; text-transform:uppercase; letter-spacing:1px; }
+    .ceo-name { font-family:'Alex Brush'; font-size:14px; color:#666; }
+    .legal-text { font-size:9px; color:#aaa; text-transform:uppercase; }
+    .footer-icons a { color:#333; margin-right:14px; font-size:16px; transition:0.3s; }
+    .footer-icons a:hover { color:#000; }
+    @media(max-width:768px) { .footer-main { grid-template-columns:1fr; text-align:center; gap:30px; } .footer-col { display:flex; flex-direction:column; align-items:center; } .footer-bottom { flex-direction:column; text-align:center; } }
+  </style>
+  <link rel="canonical" href="https://egygrillz.com/booking">
+  <link rel="stylesheet" href="/assets/site-footer.css">
+</head>
+<body>
+
+  <div class="floating-logo" id="floating-logo"><a href="/">EGYGRILLZ</a></div>
+
+  <header id="site-header">
+    <a href="/" class="logo-text">EGYGRILLZ</a>
+    <button class="menu-toggle" aria-label="Menu" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="latest-designs">Latest</a>
+      <a href="booking" class="nav-active">Schedule</a>
+      <a href="grillz-gallery">Gallery</a>
+      <a href="golds">Golds</a>
+      <a href="diamonds">Diamonds</a>
+      <a href="silvers">Silvers</a>
+      <a href="about">About</a>
+      <a href="contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- STEP PROGRESS -->
+    <div class="step-progress">
+      <span class="step-label-item active" id="sl1">Services</span>
+      <div class="step-sep"></div>
+      <span class="step-label-item" id="sl2">Date &amp; Time</span>
+      <div class="step-sep"></div>
+      <span class="step-label-item" id="sl3">Details</span>
+      <div class="step-sep"></div>
+      <span class="step-label-item" id="sl4">Review</span>
+    </div>
+
+    <!-- STEP 1 -->
+    <div class="step-panel active" id="step1">
+      <h1 class="page-heading">Schedule</h1>
+      <p class="page-sub">Studio Hours: 4:00 PM – 10:00 PM (Sat–Thu)</p>
+      <span class="section-label">Select Service(s)</span>
+      <div class="service-grid">
+        <div class="service-option" onclick="toggleService(this,'Impression')">
+          <div class="service-left">
+            <div class="service-check"><i class="fas fa-check"></i></div>
+            <div class="service-info">
+              <span class="service-name">Impression</span>
+              <span class="service-meta"><span data-cfg="impressionMinutes">30</span> min</span>
+              <span class="service-desc">We take a precise mold of your teeth — the essential first step to crafting your custom grillz.</span>
+            </div>
+          </div>
+          <span class="service-price"><span data-cfg="impressionPrice">200</span> <span data-cfg="currency">EGP</span> / Arch</span>
+        </div>
+        <div class="service-option" onclick="toggleService(this,'Consultation')">
+          <div class="service-left">
+            <div class="service-check"><i class="fas fa-check"></i></div>
+            <div class="service-info">
+              <span class="service-name">Consultation</span>
+              <span class="service-meta"><span data-cfg="consultMinutes">60</span> min</span>
+              <span class="service-desc">Design your perfect set with our specialist — style, metal choice, stones, and fit, all planned together.</span>
+            </div>
+          </div>
+          <span class="service-price"><span data-cfg="consultPrice">1000</span> <span data-cfg="currency">EGP</span> / hr</span>
+        </div>
+        <div class="service-option" onclick="toggleService(this,'Pickup')">
+          <div class="service-left">
+            <div class="service-check"><i class="fas fa-check"></i></div>
+            <div class="service-info">
+              <span class="service-name">Pickup</span>
+              <span class="service-meta"><span data-cfg="pickupMinutes">10</span> min</span>
+              <span class="service-desc">Your piece is finished and ready. Come in to collect and try on your grillz in person.</span>
+            </div>
+          </div>
+          <span class="service-price">Free</span>
+        </div>
+        <div class="service-option" onclick="toggleService(this,'Toothgem Application')">
+          <div class="service-left">
+            <div class="service-check"><i class="fas fa-check"></i></div>
+            <div class="service-info">
+              <span class="service-name">Gem Applying</span>
+              <span class="service-meta">30 min</span>
+              <span class="service-desc">A single crystal or diamond bonded directly to your tooth — subtle, elegant, and completely painless.</span>
+            </div>
+          </div>
+          <span class="service-price">From <span data-cfg="gemFromPrice">500</span> <span data-cfg="currency">EGP</span></span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="step1-next" onclick="goStep(2)" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-panel" id="step2">
+      <h1 class="page-heading">Date &amp; Time</h1>
+      <p class="page-sub">Select an available appointment slot</p>
+      <div class="cal-wrap">
+        <div class="cal-header">
+          <button class="cal-nav" onclick="calPrev()"><i class="fas fa-chevron-left"></i></button>
+          <span class="cal-month-label" id="cal-month-label"></span>
+          <button class="cal-nav" onclick="calNext()"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="cal-days-header">
+          <div class="cal-day-name">Sun</div>
+          <div class="cal-day-name">Mon</div>
+          <div class="cal-day-name">Tue</div>
+          <div class="cal-day-name">Wed</div>
+          <div class="cal-day-name">Thu</div>
+          <div class="cal-day-name">Fri</div>
+          <div class="cal-day-name">Sat</div>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="slots-wrap" id="slots-wrap" style="display:none;">
+        <div class="slots-count" id="slots-count"></div>
+        <div class="time-grid" id="time-grid"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="goStep(1)">← Back</button>
+        <button class="btn-primary" id="step2-next" onclick="goStep(3)" disabled>Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-panel" id="step3">
+      <h1 class="page-heading">Your Details</h1>
+      <p class="page-sub">Personal information for your appointment</p>
+      <div class="booking-form">
+        <div class="form-group">
+          <label class="field-label">Full Name *</label>
+          <input type="text" id="f-name" placeholder="Enter your name" oninput="checkStep3()">
+        </div>
+        <div class="row">
+          <div class="form-group">
+            <label class="field-label">Phone *</label>
+            <input type="tel" id="f-phone" placeholder="+20..." oninput="checkStep3()">
+          </div>
+          <div class="form-group">
+            <label class="field-label">Email *</label>
+            <input type="email" id="f-email" placeholder="your@email.com" oninput="checkStep3()">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Additional Notes</label>
+          <textarea id="f-notes" rows="2" placeholder="Any special requests?"></textarea>
+        </div>
+        <div class="terms-container">
+          <input type="checkbox" id="termsBox" onchange="checkStep3()">
+          <label for="termsBox" class="terms-text">
+            I agree to the <a href="terms" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a>. I understand a 50% deposit is required to confirm the appointment.
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn-ghost" onclick="goStep(2)">← Back</button>
+          <button class="btn-primary" id="step3-next" onclick="goStep(4)" disabled>Review →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4 -->
+    <div class="step-panel" id="step4">
+      <h1 class="page-heading">Review</h1>
+      <p class="page-sub">Confirm your appointment details</p>
+      <div class="review-card" id="review-card"></div><p id="booking-alert-note" role="status"></p><div id="booking-alert-widget"></div>
+      <div class="btn-row">
+        <button class="btn-ghost" onclick="goStep(3)">← Back</button>
+        <button class="btn-primary" id="confirm-btn" onclick="submitBooking()">Confirm Appointment</button>
+      </div>
+    </div>
+
+    <!-- STEP 5 -->
+    <div class="step-panel" id="step5">
+      <div class="success-wrap">
+        <div class="check-circle"><i class="fas fa-check"></i></div>
+        <h2>Request Received</h2>
+        <p>Thank you for choosing EGYGRILLZ.<br>We will contact you shortly to confirm your appointment.</p><p id="booking-alert-result" role="status"></p>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="cta-band">
+    <div class="eyebrow">Begin Your Journey</div>
+    <h2>Book Your Appointment</h2>
+    <p>Ready for a set that's uniquely yours? Schedule a fitting or reach out — we serve clients across Egypt and ship worldwide.</p>
+    <div class="cta-btns">
+      <a href="booking" class="cta-btn-dark">Schedule Appointment</a>
+      <a href="contact" class="cta-btn-outline">Contact Us</a>
+    </div>
+  </div>
+
+  <footer class="egygz-footer" id="site-footer">
+  <div class="egygz-footer-container">
+    <div class="egygz-footer-grid">
+      <div>
+        <a href="/" class="egygz-footer-brand-row" aria-label="EGYGRILLZ Home">
+          <img src="/assets/optimized/logo_white-600.png" alt="EGYGRILLZ" width="49" height="30" loading="lazy">
+          <span class="egygz-footer-wordmark">EGYGRILLZ</span>
+        </a>
+        <p class="egygz-footer-tagline">Egypt’s first custom dental jewelry house operating inside a licensed dental clinic. Hallmarked 18K &amp; 21K gold, 925 sterling silver, titanium, and VVS diamonds — handcrafted in Cairo since 2021.</p>
+        <div class="egygz-footer-socials">
+          <a class="egygz-social-btn" href="https://instagram.com/egygrillz" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://www.tiktok.com/@egygrillz" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.8 4.8 0 0 1 15 2.5h-3.1v12.8a2.7 2.7 0 1 1-2.7-2.8c.3 0 .6 0 .8.1V9.4a5.8 5.8 0 1 0 5 5.8V8.8a7.8 7.8 0 0 0 4.5 1.4V7.1a4.7 4.7 0 0 1-2.9-1.3z"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://www.facebook.com/egygrillz" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21h3.3z"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://wa.me/201000353839" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.48 15l-1.1 4 4.1-1.08A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.44.64.65-2.37-.2-.31a8.2 8.2 0 1 1 6.47 3.36zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.16.25-.63.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25-.02-.38.1-.5.12-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.83-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29z"/></svg>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h2 class="egygz-footer-heading">Collections</h2>
+        <ul class="egygz-footer-list">
+          <li><a href="/golds">Golds</a></li>
+          <li><a href="/silvers">Silvers</a></li>
+          <li><a href="/diamonds">Diamonds</a></li>
+          <li><a href="/latest-designs">Latest Designs</a></li>
+          <li><a href="/grillz-gallery">Gallery</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="egygz-footer-heading">Atelier</h2>
+        <ul class="egygz-footer-list">
+          <li><a href="/booking">Book Fitting</a></li>
+          <li><a href="/moulds">Mould Kits</a></li>
+          <li><a href="/about">Our Story</a></li>
+          <li><a href="/shipping">Care &amp; Shipping</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="egygz-footer-heading">Visit Studio</h2>
+        <ul class="egygz-footer-list">
+          <li>
+            <a href="https://maps.app.goo.gl/moxe6qaKtbhKfzFD8" target="_blank" rel="noopener noreferrer" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+              <span>Inside Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Floor 5, Apt 504, Heliopolis, Cairo</span>
+            </a>
+          </li>
+          <li>
+            <span class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Sat – Thu · 4:00 PM – 10:00 PM (Cairo Time)</span>
+            </span>
+          </li>
+          <li>
+            <a href="tel:+201000353839" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.8 21 3 14.2 3 6a2 2 0 0 1 2-2z"/></svg>
+              <span dir="ltr">+20 100 035 3839</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:egygrillz@gmail.com" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><polyline points="3.5 6 12 13 20.5 6"/></svg>
+              <span>egygrillz@gmail.com</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="egygz-footer-bottom">
+      <span>&copy; 2026 EGYGRILLZ. All rights reserved.</span>
+      <div class="egygz-footer-legal">
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy Policy</a>
+        <span>Handcrafted in Cairo · Licensed Dental Clinic</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  <script data-cfasync="false">
+    // ── FIREBASE INIT ──
+    var db;
+    try {
+      firebase.initializeApp({
+        apiKey: "AIzaSyDg8i3Bk1LVvScITFL1rDd5NSa0B5TjBZk",
+        authDomain: "egygrillz-studio.firebaseapp.com",
+        projectId: "egygrillz-studio",
+        storageBucket: "egygrillz-studio.firebasestorage.app",
+        messagingSenderId: "1022362401463",
+        appId: "1:1022362401463:web:fec76b9c73e24d9cfeeb32"
+      });
+      firebase.appCheck().activate('6LcUCdQtAAAAAFgAXGJeXAb2GrIWzM1B1Dm1ZGUj', true);
+    db = firebase.firestore();
+    } catch(e) { console.error('Firebase init failed:', e); }
+
+    /* EmailJS is an optional extra confirmation mail. Ad-blockers and some
+       networks block its CDN, so it must never break the rest of the page. */
+    try {
+      if (typeof emailjs !== 'undefined' && emailjs && emailjs.init) emailjs.init('rvcNsK9pAj-jhd9RE');
+    } catch (e) { console.warn('[booking] emailjs unavailable', e && e.message); }
+
+    // ── HEADER SCROLL ──
+    (function(){
+      var header = document.getElementById('site-header');
+      var floatLogo = document.getElementById('floating-logo');
+      var lastY = window.scrollY;
+      window.addEventListener('scroll', function() {
+        var y = window.scrollY;
+        var hiding = y > lastY && y > 80;
+        header.classList.toggle('hidden', hiding);
+        floatLogo.classList.toggle('visible', hiding);
+        lastY = y;
+      }, { passive: true });
+    })();
+
+
+    // ── LOAD SETTINGS (15-min localStorage cache + stale fallback to protect Firestore quota) ──
     var SCHED_CACHE_KEY = 'egygz_schedule_v1';
-    var CACHE_TTL_MS = 5 * 60 * 1000;
+    var SCHED_CACHE_MS  = 30 * 60 * 1000;
+
+    function applyScheduleData(d) {
+      if (!d || typeof d !== 'object') return;
+      if (Array.isArray(d.openDays) && d.openDays.length) scheduleSettings.openDays = d.openDays;
+      if (typeof d.openHour !== 'undefined') scheduleSettings.openHour = parseInt(d.openHour, 10);
+      if (typeof d.closeHour !== 'undefined') scheduleSettings.closeHour = parseInt(d.closeHour, 10);
+      if (typeof d.slotDuration !== 'undefined') scheduleSettings.slotDuration = parseInt(d.slotDuration, 10) || 60;
+      if (Array.isArray(d.holidays)) {
+        scheduleSettings.holidays = d.holidays.map(function(h) {
+          return typeof h === 'string' ? h : (h && h.date ? h.date : '');
+        }).filter(Boolean);
+      }
+    }
+
+    function readScheduleCache(allowStale) {
+      try {
+        var raw = localStorage.getItem(SCHED_CACHE_KEY);
+        if (!raw) return null;
+        var c = JSON.parse(raw);
+        if (!c || !c.at || !c.data) return null;
+        if (!allowStale && (Date.now() - c.at) > SCHED_CACHE_MS) return null;
+        return c.data;
+      } catch (e) { return null; }
+    }
+
+    async function loadSettings() {
+      var cached = readScheduleCache(false);
+      if (cached) { applyScheduleData(cached); return; }
+      var stale = readScheduleCache(true);
+      if (stale) applyScheduleData(stale);
+      if (!db) return;
+      try {
+        var quotaUntil = Number(localStorage.getItem('egygz_fs_quota_until_v1') || 0);
+        if (quotaUntil > Date.now()) return;
+      } catch (e) {}
+      try {
+        var snap = await db.collection('settings').doc('schedule').get();
+        if (snap.exists) {
+          var d = snap.data() || {};
+          applyScheduleData(d);
+          try {
+            localStorage.setItem(SCHED_CACHE_KEY, JSON.stringify({
+              at: Date.now(),
+              data: {
+                openDays: scheduleSettings.openDays,
+                openHour: scheduleSettings.openHour,
+                closeHour: scheduleSettings.closeHour,
+                slotDuration: scheduleSettings.slotDuration,
+                holidays: scheduleSettings.holidays
+              }
+            }));
+          } catch (e) {}
+        }
+      } catch(e) { console.warn('Could not load settings:', e); }
+    }
+
+    // ── LOAD TAKEN SLOTS ──
+    // Read lightweight upcoming `slots` collection with a 3-min local cache to minimize Firestore reads.
+    var SLOT_CACHE_KEY = 'egygz_taken_v1';
+    var SLOT_CACHE_MS  = 3 * 60 * 1000;
 
     function readSlotCache() {
       try {
-        var o = JSON.parse(localStorage.getItem(SLOT_CACHE_KEY) || 'null');
-        if (o && o.at && (Date.now() - o.at < CACHE_TTL_MS) && o.data) return o.data;
-      } catch (_) {}
-      return null;
+        var raw = localStorage.getItem(SLOT_CACHE_KEY);
+        if (!raw) return null;
+        var c = JSON.parse(raw);
+        if (!c || !c.at || (Date.now() - c.at) > SLOT_CACHE_MS) return null;
+        return c.map || null;
+      } catch (e) { return null; }
     }
     function writeSlotCache(map) {
-      try { localStorage.setItem(SLOT_CACHE_KEY, JSON.stringify({ data: map, at: Date.now() })); } catch (_) {}
+      try {
+        localStorage.setItem(SLOT_CACHE_KEY, JSON.stringify({ at: Date.now(), map: map }));
+        localStorage.setItem(SLOT_CACHE_KEY + '_last', JSON.stringify({ at: Date.now(), map: map }));
+      } catch (e) {}
     }
 
-    /* ── Accurate Africa/Cairo date & time helper (fixes cross-timezone bugs) ── */
-    function cairoNow() {
+    async function loadTakenSlots() {
+      if (!db) return;
+      /* Check short-lived cache first */
+      var cached = readSlotCache();
+      if (cached) { takenSlots = cached; return; }
+
+      try {
+        var snap = await db.collection('slots').get();
+        var map = {};
+        snap.forEach(function(doc) {
+          var d = doc.data() || {};
+          if (d.date && d.time) {
+            if (!map[d.date]) map[d.date] = [];
+            map[d.date].push(d.time);
+          }
+        });
+        takenSlots = map;
+        writeSlotCache(map);
+      } catch (e) {
+        console.warn('Could not load taken slots:', e);
+        /* On error, fall back to last cached snapshot rather than treating all slots as open */
+        var old = null;
+        try { var raw = localStorage.getItem(SLOT_CACHE_KEY + '_last'); old = raw ? JSON.parse(raw).map : null; } catch (_) {}
+        takenSlots = old || readSlotCache() || {};
+        if (!old) window.__egygzSlotsUnknown = true;
+      }
+    }
+
+    // ── CALENDAR ──
+    var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+    function initCal() {
       var now = new Date();
+      calYear = now.getFullYear();
+      calMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    function getCairoNow() {
+      var d = new Date();
       try {
         var parts = new Intl.DateTimeFormat('en-GB', {
           timeZone: 'Africa/Cairo',
           year: 'numeric', month: '2-digit', day: '2-digit',
           hour: '2-digit', minute: '2-digit', hour12: false
-        }).formatToParts(now);
-        var get = function (t) {
-          var p = parts.find(function (x) { return x.type === t; });
-          return p ? Number(p.value) : 0;
-        };
-        var h = get('hour');
-        if (h === 24) h = 0;
-        return { year: get('year'), month: get('month'), day: get('day'), hour: h, minute: get('minute') };
-      } catch (_) {
-        return { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate(), hour: now.getHours(), minute: now.getMinutes() };
-      }
-    }
-    function pad2(n) { return String(n).padStart(2, '0'); }
-    function toIsoDate(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
-    function formatSlotTime(mins) {
-      var h24 = Math.floor(mins / 60);
-      var m = mins % 60;
-      var suffix = h24 >= 12 ? 'PM' : 'AM';
-      var h12 = h24 % 12 || 12;
-      return h12 + ':' + pad2(m) + ' ' + suffix;
-    }
-
-    /* ── Firebase + EmailJS initialization ── */
-    try {
-      if (typeof emailjs !== 'undefined' && emailjs && emailjs.init) emailjs.init('rvcNsK9pAj-jhd9RE');
-    } catch (_) {}
-    try {
-      if (window.firebase) {
-        if (!firebase.apps.length) {
-          firebase.initializeApp({
-            apiKey: 'AIzaSyDg8i3Bk1LVvScITFL1rDd5NSa0B5TjBZk',
-            authDomain: 'egygrillz-studio.firebaseapp.com',
-            projectId: 'egygrillz-studio',
-            storageBucket: 'egygrillz-studio.firebasestorage.app',
-            messagingSenderId: '899416346251',
-            appId: '1:899416346251:web:1a4e42f19bf49674e8a4ad'
-          });
-        }
-        db = firebase.firestore();
-      }
-    } catch (e) { console.warn('Firebase init note:', e); }
-
-    var cn = cairoNow();
-    var viewYear = cn.year;
-    var viewMonth = cn.month; // 1-based
-
-    function goStep(n) {
-      for (var i = 1; i <= 5; i++) {
-        var panel = document.getElementById('step' + i);
-        if (panel) panel.classList.toggle('is-active', i === n);
-      }
-      document.querySelectorAll('[data-step-ind]').forEach(function (btn) {
-        var s = Number(btn.getAttribute('data-step-ind'));
-        btn.classList.toggle('is-active', s === n);
-        btn.classList.toggle('is-done', s < n || n === 5);
-      });
-      if (n === 2) renderCalendar();
-      if (n === 4) renderReview();
-      if (n === 5) renderConfirmed();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function escH(s) {
-      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function renderReviewHtml() {
-      var name = (document.getElementById('f-name').value || '').trim();
-      var phone = (document.getElementById('f-phone').value || '').trim();
-      var email = (document.getElementById('f-email').value || '').trim();
-      var notes = (document.getElementById('f-notes').value || '').trim();
-      return (
-        '<div class="review-row"><span class="review-key">Service</span><span>' + escH(selectedServices.join(', ')) + '</span></div>' +
-        '<div class="review-row"><span class="review-key">Date</span><span>' + escH(selectedDate) + '</span></div>' +
-        '<div class="review-row"><span class="review-key">Time</span><span>' + escH(selectedTime) + ' (Cairo Time)</span></div>' +
-        '<div class="review-row"><span class="review-key">Location</span><span>Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Heliopolis</span></div>' +
-        '<div class="review-row"><span class="review-key">Client</span><span>' + escH(name) + '</span></div>' +
-        '<div class="review-row"><span class="review-key">WhatsApp</span><span dir="ltr">' + escH(phone) + '</span></div>' +
-        '<div class="review-row"><span class="review-key">Email</span><span dir="ltr">' + escH(email) + '</span></div>' +
-        (notes ? '<div class="review-row"><span class="review-key">Notes</span><span>' + escH(notes) + '</span></div>' : '')
-      );
-    }
-
-    function renderReview() {
-      var card = document.getElementById('review-card');
-      if (card) card.innerHTML = renderReviewHtml();
-    }
-
-    function renderConfirmed() {
-      var sum = document.getElementById('confirmed-summary');
-      if (sum) sum.innerHTML = renderReviewHtml();
+        }).formatToParts(d);
+        var get = function(t) { var p = parts.find(function(x){ return x.type === t; }); return p ? parseInt(p.value, 10) : 0; };
+        var h = get('hour'); if (h === 24) h = 0;
+        return new Date(get('year'), get('month') - 1, get('day'), h, get('minute'), 0, 0);
+      } catch (_) { return d; }
     }
 
     function renderCalendar() {
+      document.getElementById('cal-month-label').textContent = MONTHS[calMonth] + ' ' + calYear;
       var grid = document.getElementById('cal-grid');
-      var lbl = document.getElementById('cal-month-label');
-      if (!grid || !lbl) return;
+      var now = getCairoNow();
 
-      var monthName = new Date(Date.UTC(viewYear, viewMonth - 1, 1)).toLocaleString('en-US', {
-        month: 'long', year: 'numeric', timeZone: 'UTC'
-      });
-      lbl.textContent = monthName;
+      // Today as YYYY-MM-DD using local time (no UTC shift)
+      var todayStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
 
-      var today = cairoNow();
-      var todayIso = toIsoDate(today.year, today.month, today.day);
-      var firstDow = new Date(Date.UTC(viewYear, viewMonth - 1, 1)).getUTCDay();
-      var daysInMonth = new Date(Date.UTC(viewYear, viewMonth, 0)).getUTCDate();
-      var openDays = (scheduleSettings.openDays || [0, 1, 2, 3, 4, 6]).map(Number);
-      var holidays = scheduleSettings.holidays || [];
+      // Allow booking up to 60 days ahead
+      var maxDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 60);
 
-      var dows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      var html = dows.map(function (d) { return '<div class="cal-dow">' + d + '</div>'; }).join('');
-      for (var b = 0; b < firstDow; b++) html += '<div class="cal-empty"></div>';
+      var firstDay = new Date(calYear, calMonth, 1).getDay();
+      var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      var html = '';
 
-      for (var day = 1; day <= daysInMonth; day++) {
-        var iso = toIsoDate(viewYear, viewMonth - 1 + 1, day);
-        var dow = new Date(Date.UTC(viewYear, viewMonth - 1, day)).getUTCDay();
-        var isPast = iso < todayIso;
-        var isClosed = openDays.indexOf(dow) === -1 || holidays.indexOf(iso) !== -1;
-        var disabled = isPast || isClosed;
-        var cls = 'cal-day' + (iso === selectedDate ? ' is-selected' : '') + (iso === todayIso ? ' is-today' : '');
-        html += '<button type="button" class="' + cls + '" data-cal-date="' + iso + '"' + (disabled ? ' disabled' : '') + '>' + day + '</button>';
+      for (var i = 0; i < firstDay; i++) html += '<div class="cal-cell empty"></div>';
+
+      for (var d = 1; d <= daysInMonth; d++) {
+        var dateStr = calYear + '-' + pad(calMonth + 1) + '-' + pad(d);
+
+        // Use local midnight comparison — avoids UTC timezone shift bug
+        var cellDate = new Date(calYear, calMonth, d);
+        var todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+        var dow = cellDate.getDay();
+        var isPast = cellDate < todayMidnight;
+        var isTooFar = cellDate > maxDate;
+        var isClosedDay = scheduleSettings.openDays.map(Number).indexOf(dow) === -1;
+        var isHoliday = scheduleSettings.holidays.indexOf(dateStr) > -1;
+        var isDisabled = isPast || isTooFar || isClosedDay || isHoliday;
+
+        var cls = 'cal-cell';
+        if (dateStr === todayStr) cls += ' today';
+        if (dateStr === selectedDate) cls += ' selected';
+        if (isDisabled) cls += ' disabled';
+
+        var onclick = isDisabled ? '' : 'onclick="pickDate(\'' + dateStr + '\')"';
+        html += '<div class="' + cls + '" ' + onclick + '>' + d + '</div>';
       }
       grid.innerHTML = html;
-      if (selectedDate) renderSlots(selectedDate);
     }
 
-    function renderSlots(dateStr) {
-      var grid = document.getElementById('slots-grid');
-      var head = document.getElementById('slots-heading');
-      if (!grid) return;
-      if (head) head.textContent = 'Available Times · ' + dateStr + ' (Cairo Time)';
+    // ── TIME SLOTS ──
+    // Respects slotDuration from admin (30/60/90/120 min).
+    // Uses local-time date construction to avoid UTC timezone bugs.
+    function renderTimeSlots(dateStr) {
+      var wrap = document.getElementById('slots-wrap');
+      var grid = document.getElementById('time-grid');
+      var countEl = document.getElementById('slots-count');
+      wrap.style.display = 'block';
+
+      var now = getCairoNow();
+      var todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var selectedMidnight = parseLocalDate(dateStr);
+      var isToday = selectedMidnight.getTime() === todayMidnight.getTime();
 
       var taken = takenSlots[dateStr] || [];
-      var stepMins = parseInt(scheduleSettings.slotDuration, 10) || 60;
-      var openMins = (parseInt(scheduleSettings.openHour, 10) || 16) * 60;
-      var closeMins = (parseInt(scheduleSettings.closeHour, 10) || 22) * 60;
-      var today = cairoNow();
-      var isToday = dateStr === toIsoDate(today.year, today.month, today.day);
-      var nowMins = today.hour * 60 + today.minute + 30; // 30 min buffer
+      var slots = [];
+      var stepMins = scheduleSettings.slotDuration || 60;
+      var openMins  = parseInt(scheduleSettings.openHour) * 60;
+      var closeHourFixed = parseInt(scheduleSettings.closeHour);
+      if (closeHourFixed === 0) closeHourFixed = 24; // midnight = end of day
+      var closeMins = closeHourFixed * 60;
 
-      var html = '';
       for (var m = openMins; m < closeMins; m += stepMins) {
-        var label = formatSlotTime(m);
-        var isTaken = taken.indexOf(label) !== -1;
-        var isPassed = isToday && m <= nowMins;
-        var dis = isTaken || isPassed;
-        html += '<button type="button" class="slot-btn' + (selectedTime === label && !dis ? ' is-selected' : '') + '" data-slot-time="' + label + '"' + (dis ? ' disabled' : '') + '>' + label + '</button>';
-      }
-      grid.innerHTML = html || '<p class="muted">No available slots for this day.</p>';
-      var next2 = document.getElementById('step2-next');
-      if (next2) next2.disabled = !(selectedDate && selectedTime);
-    }
+        var slotH = Math.floor(m / 60);
+        var slotM = m % 60;
 
-    async function loadScheduleAndSlots() {
-      // Schedule cache
-      try {
-        var sc = JSON.parse(localStorage.getItem(SCHED_CACHE_KEY) || 'null');
-        if (sc && sc.data && (Date.now() - sc.at < 30 * 60 * 1000)) {
-          Object.assign(scheduleSettings, sc.data);
+        // For today: require at least 1 hour notice
+        if (isToday) {
+          var parts = dateStr.split('-');
+          var slotDate = new Date(parseInt(parts[0]), parseInt(parts[1])-1, parseInt(parts[2]), slotH, slotM, 0, 0);
+          if (slotDate.getTime() <= now.getTime() + 3600000) continue;
         }
-      } catch (_) {}
 
-      var cachedSlots = readSlotCache();
-      if (cachedSlots) takenSlots = cachedSlots;
-
-      if (!db) { renderCalendar(); return; }
-
-      try {
-        var schedSnap = await db.collection('settings').doc('schedule').get();
-        if (schedSnap.exists) {
-          var d = schedSnap.data() || {};
-          if (Array.isArray(d.openDays) && d.openDays.length) scheduleSettings.openDays = d.openDays;
-          if (typeof d.openHour !== 'undefined') scheduleSettings.openHour = parseInt(d.openHour, 10);
-          if (typeof d.closeHour !== 'undefined') scheduleSettings.closeHour = parseInt(d.closeHour, 10);
-          if (typeof d.slotDuration !== 'undefined') scheduleSettings.slotDuration = parseInt(d.slotDuration, 10) || 60;
-          if (Array.isArray(d.holidays)) {
-            scheduleSettings.holidays = d.holidays.map(function (h) { return typeof h === 'string' ? h : (h && h.date ? h.date : ''); }).filter(Boolean);
-          }
-          try { localStorage.setItem(SCHED_CACHE_KEY, JSON.stringify({ data: scheduleSettings, at: Date.now() })); } catch (_) {}
-        }
-      } catch (_) {}
-
-      try {
-        var today = cairoNow();
-        var todayIso = toIsoDate(today.year, today.month, today.day);
-        var snap = await db.collection('slots').where('date', '>=', todayIso).get();
-        var map = {};
-        snap.forEach(function (doc) {
-          var sd = doc.data() || {};
-          if (!sd.date || !sd.time) return;
-          if (!map[sd.date]) map[sd.date] = [];
-          if (map[sd.date].indexOf(sd.time) === -1) map[sd.date].push(sd.time);
-        });
-        takenSlots = map;
-        writeSlotCache(map);
-      } catch (_) {}
-
-      renderCalendar();
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-      // Pre-fill notes from ?design= query param
-      try {
-        var params = new URLSearchParams(location.search);
-        var design = (params.get('design') || '').trim();
-        var notesEl = document.getElementById('f-notes');
-        if (design && notesEl && !notesEl.value) {
-          notesEl.value = 'Interested in: ' + design;
-        }
-      } catch (_) {}
-
-      // Step 1 service toggle
-      var svcGrid = document.getElementById('svc-grid');
-      var next1 = document.getElementById('step1-next');
-      svcGrid.addEventListener('click', function (e) {
-        var card = e.target.closest('.svc-card');
-        if (!card) return;
-        var name = card.getAttribute('data-service');
-        var idx = selectedServices.indexOf(name);
-        if (idx >= 0) selectedServices.splice(idx, 1);
-        else selectedServices.push(name);
-        card.classList.toggle('is-selected', idx < 0);
-        card.querySelector('.svc-check').textContent = idx < 0 ? '✓' : '';
-        next1.disabled = selectedServices.length === 0;
-      });
-      next1.addEventListener('click', function () { goStep(2); });
-
-      // Step 2 calendar navigation & selection
-      document.getElementById('cal-prev').addEventListener('click', function () {
-        var today = cairoNow();
-        if (viewYear === today.year && viewMonth === today.month) return;
-        viewMonth--;
-        if (viewMonth < 1) { viewMonth = 12; viewYear--; }
-        renderCalendar();
-      });
-      document.getElementById('cal-next').addEventListener('click', function () {
-        viewMonth++;
-        if (viewMonth > 12) { viewMonth = 1; viewYear++; }
-        renderCalendar();
-      });
-      document.getElementById('cal-grid').addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-cal-date]');
-        if (!btn || btn.disabled) return;
-        selectedDate = btn.getAttribute('data-cal-date');
-        selectedTime = '';
-        renderCalendar();
-      });
-      document.getElementById('slots-grid').addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-slot-time]');
-        if (!btn || btn.disabled) return;
-        selectedTime = btn.getAttribute('data-slot-time');
-        renderSlots(selectedDate);
-      });
-      document.getElementById('step2-next').addEventListener('click', function () {
-        if (selectedDate && selectedTime) goStep(3);
-      });
-
-      // Step 3 validation
-      document.getElementById('step3-next').addEventListener('click', function () {
-        var name = (document.getElementById('f-name').value || '').trim();
-        var phone = (document.getElementById('f-phone').value || '').replace(/[^\d+]/g, '');
-        var email = (document.getElementById('f-email').value || '').trim();
-        var err = document.getElementById('step3-error');
-        if (name.length < 2) { err.textContent = 'Please enter your full name.'; err.style.display = 'block'; return; }
-        if (phone.length < 8) { err.textContent = 'Please enter a valid WhatsApp phone number.'; err.style.display = 'block'; return; }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Please enter a valid email address.'; err.style.display = 'block'; return; }
-        err.style.display = 'none';
-        goStep(4);
-      });
-
-      // Terms checkbox enables Confirm button
-      var termsBox = document.getElementById('termsBox');
-      var confirmBtn = document.getElementById('confirm-btn');
-      termsBox.addEventListener('change', function () {
-        confirmBtn.disabled = !termsBox.checked;
-      });
-
-      // Back buttons & stepper navigation
-      document.querySelectorAll('[data-go-step]').forEach(function (b) {
-        b.addEventListener('click', function () { goStep(Number(b.getAttribute('data-go-step'))); });
-      });
-
-      // Render Turnstile widget only if configured on page/env
-      if (window.egygzNotify && typeof window.egygzNotify.mountTurnstile === 'function') {
-        try { window.egygzNotify.mountTurnstile('#turnstile-booking'); } catch (_) {}
+        var timeStr = formatTimeHM(slotH, slotM);
+        if (taken.indexOf(timeStr) > -1) continue;
+        slots.push(timeStr);
       }
 
-      loadScheduleAndSlots();
+      if (!slots.length) {
+        var msg = isToday
+          ? 'No more slots available today. Please select a different date.'
+          : 'No available slots for this date.';
+        grid.innerHTML = '<div class="no-slots">' + msg + '</div>';
+        countEl.textContent = '0 SLOTS AVAILABLE';
+        document.getElementById('step2-next').disabled = true;
+        return;
+      }
+
+      countEl.textContent = slots.length + ' SLOT' + (slots.length !== 1 ? 'S' : '') + ' AVAILABLE';
+      grid.innerHTML = slots.map(function(t) {
+        return '<div class="time-slot' + (t === selectedTime ? ' active' : '') + '" data-time="' + t + '" onclick="pickTime(\'' + t + '\')">' + t + '</div>';
+      }).join('');
+    }
+
+    // ── STEP 3 VALIDATION ──
+    function checkStep3() {
+      var name = (document.getElementById('f-name').value || '').trim();
+      var phone = (document.getElementById('f-phone').value || '').trim();
+      var email = (document.getElementById('f-email').value || '').trim();
+      var terms = document.getElementById('termsBox').checked;
+      document.getElementById('step3-next').disabled = !(name && phone && email && terms);
+    }
+
+    // ── REVIEW ──
+    function renderReview() {
+      var card = document.getElementById('review-card');
+      var name = document.getElementById('f-name').value.trim();
+      var phone = document.getElementById('f-phone').value.trim();
+      var email = document.getElementById('f-email').value.trim();
+      var notes = document.getElementById('f-notes').value.trim();
+      card.innerHTML =
+        '<h3>Appointment Summary</h3>' +
+        row('Service', selectedServices.join(', ')) +
+        row('Date', selectedDate) +
+        row('Time', selectedTime) +
+        row('Name', name) +
+        row('Phone', phone) +
+        row('Email', email) +
+        (notes ? row('Notes', notes) : '');
+    }
+
+    function escBookingHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function row(k, v) {
+      return '<div class="review-row"><span class="review-key">' + escBookingHtml(k) + '</span><span class="review-val">' + escBookingHtml(v) + '</span></div>';
+    }
+
+    // Only booking-secure.js submits: the slot and appointment must be one transaction.
+    function submitBooking() {
+      alert('Booking is not ready. Reload the page or contact the studio.');
+    }
+
+    // ── INIT (slots load lazily when the visitor moves to Step 2) ──
+    initCal();
+    loadSettings().then(function() {
+      if (currentStep === 2) renderCalendar();
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var nav = document.querySelector('.main-nav');
+        if (nav) nav.classList.remove('active');
+        document.body.classList.remove('menu-open');
+      }
     });
   </script>
-  <script src="/assets/booking-secure.js"></script>
-  <script src="/assets/catalog.js" defer></script>
-  <script src="/assets/site-ui.js" defer></script>
+
+  <script src="/assets/booking-secure.js?v=5"></script>
+  <script src="/assets/egygz-notify.js?v=4" defer></script>
+  <script src="/assets/calc-engine.js?v=12"></script>
+<script src="/assets/rates.js?v=7"></script>
+  <script data-cfasync="false">
+  /* Site settings: reads cached settings/site via REST and fills every [data-cfg] element. */
+  (function () {
+    try {
+      if (!window.SiteConfig) return;
+      window.SiteConfig.apply(document);
+      window.SiteConfig.load(null).then(function () {
+        window.SiteConfig.apply(document);
+      }).catch(function () {});
+    } catch (e) { /* never break the page */ }
+  })();
+  </script>
 </body>
 </html>

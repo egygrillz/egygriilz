@@ -4,16 +4,14 @@
  *  stale-while-revalidate for JS/CSS, cache-first for immutable images/icons.
  *  Never caches internal staff tools, auth endpoints, or POST requests.
  * ═══════════════════════════════════════════════════════════════════════════ */
-const CACHE_NAME = 'egygz-static-v1';
+const CACHE_NAME = 'egygz-static-v2';
 const IMAGE_CACHE = 'egygz-media-v1';
 const MAX_MEDIA_ENTRIES = 120;
 
 const PRECACHE_URLS = [
   '/',
-  '/assets/site.css',
-  '/assets/site-ui.js',
+  '/assets/site-footer.css',
   '/assets/catalog.js',
-  '/assets/catalog-page.js',
   '/assets/images/catalog.json',
   '/assets/optimized/logo_white-600.png',
   '/assets/optimized/logo_black-600.png',

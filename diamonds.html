@@ -3,117 +3,617 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Diamond &amp; VVS Grillz Collection — EGYGRILLZ Cairo</title>
-  <meta name="description" content="Hand-set VVS natural diamonds, lab-grown diamonds, moissanite &amp; gemstone custom grillz crafted in Cairo by EGYGRILLZ. Micro-pavé, honeycomb, dust, starburst &amp; bespoke iced sets.">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0D0D0D">
+  <title>Diamonds – EGYGRILLZ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;700&family=Alex+Brush&display=swap" rel="stylesheet">
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root { --bg:#FAFAF9; --text:#1a1a1a; --muted:#888; --border:rgba(0,0,0,0.08); }
+    body { font-family:'Arimo',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
+    body.menu-open, body.modal-open { overflow:hidden; }
+
+    header { position:fixed; top:0; left:0; right:0; height:60px; background:var(--bg); border-bottom:1px solid var(--border); z-index:1000; display:flex; align-items:center; justify-content:space-between; padding:0 5%; transition:transform 0.4s cubic-bezier(0.4,0,0.2,1); }
+    header.hidden { transform:translateY(-100%); }
+    .floating-logo { position:fixed; top:20px; left:0; right:0; display:flex; align-items:center; justify-content:center; z-index:999; pointer-events:none; opacity:0; transform:translateY(-10px); transition:opacity 0.4s ease,transform 0.4s ease; }
+    .floating-logo.visible { opacity:1; transform:translateY(0); pointer-events:auto; }
+    .floating-logo a { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; letter-spacing:4px; color:#fff; text-decoration:none; text-shadow:0 1px 8px rgba(0,0,0,0.5); }
+    .logo-text { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; letter-spacing:2px; text-decoration:none; color:var(--text); }
+    .main-nav { display:flex; gap:20px; }
+    .main-nav a { text-decoration:none; color:var(--text); font-size:11px; text-transform:uppercase; letter-spacing:1px; transition:color 0.3s; }
+    .main-nav a:hover { color:#666; }
+    .nav-active { font-weight:900; border-bottom:1px solid var(--text); }
+    .menu-toggle { display:none; flex-direction:column; gap:6px; background:none; border:none; cursor:pointer; }
+    .menu-toggle span { width:25px; height:1.5px; background:var(--text); }
+    @media(max-width:980px) {
+      .menu-toggle { display:flex; }
+      .main-nav { position:fixed; top:60px; right:-100%; width:100%; background:var(--bg); flex-direction:column; padding:10px 5%; transition:0.4s cubic-bezier(0.4,0,0.2,1); box-shadow:0 5px 10px rgba(0,0,0,0.05); z-index:1100; }
+      .main-nav.active { right:0; }
+      .main-nav a { font-size:12px; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.06); width:100%; }
+    }
+
+    /* ── PAGE HEADER — Gallery style ── */
+    .page-header { padding:100px 5% 50px; text-align:center; }
+    .page-header .eyebrow { font-size:9px; letter-spacing:5px; text-transform:uppercase; color:var(--muted); margin-bottom:12px; }
+    .page-header h1 { font-family:'Playfair Display',serif; font-weight:400; font-size:clamp(26px,5vw,52px); letter-spacing:2px; text-transform:uppercase; line-height:1.1; margin-bottom:14px; }
+    .page-header p { font-size:13px; color:var(--muted); max-width:440px; margin:0 auto; line-height:1.7; }
+    .page-header .rule { width:32px; height:1px; background:var(--text); margin:18px auto 0; }
+    .search-wrap { margin:24px auto 0; max-width:380px; position:relative; }
+    .search-wrap input { width:100%; padding:11px 40px 11px 16px; font-family:'Arimo',sans-serif; font-size:13px; color:var(--text); background:#fff; border:1px solid rgba(0,0,0,0.14); border-radius:2px; outline:none; transition:border-color 0.2s; }
+    .search-wrap input::placeholder { color:#bbb; }
+    .search-wrap input:focus { border-color:rgba(0,0,0,0.35); }
+    .search-wrap svg { position:absolute; right:13px; top:50%; transform:translateY(-50%); width:15px; height:15px; color:#aaa; pointer-events:none; }
+    .no-results { text-align:center; padding:60px 0; font-size:13px; color:var(--muted); display:none; }
+    @media(max-width:680px) { .page-header { padding-top:80px; } .search-wrap { max-width:100%; } }
+
+    .container { max-width:1600px; margin:0 auto; padding:0 4% 120px; }
+
+    .row-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:24px; margin-bottom:24px; }
+    .row-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; margin-bottom:24px; }
+
+    .set-card { cursor:pointer; background:transparent; display:flex; flex-direction:column; }
+    .set-card:hover .card-btn { opacity:1; transform:scale(1); }
+    .set-card:hover .card-img img.active { transform:scale(1.03); }
+    .card-img { position:relative; width:100%; aspect-ratio:1/1; overflow:hidden; background:#f0f0f0; border-radius:2px; }
+    .row-2 .card-img { aspect-ratio:4/5; }
+    .card-img img { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 0.45s ease,transform 0.7s ease; pointer-events:none; -webkit-user-drag:none; }
+    /* First image stays visible immediately without awaiting rotation */
+    .card-img img.active { opacity:1; }
+    .modal-slide { background-size:cover; background-position:center; background-color:#f0f0f0; }
+    .modal-slide img { opacity:1; }
+    .page-hero { position:relative; width:100%; height:52vh; min-height:320px; overflow:hidden; background:#1f1f1f; margin-top:60px; }
+    .page-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.84; }
+    .card-name-overlay { position:absolute; bottom:0; left:0; right:0; padding:28px 12px 12px; background:linear-gradient(to top,rgba(0,0,0,0.52) 0%,transparent 100%); z-index:3; pointer-events:none; }
+    .card-name-overlay .name-on-img { font-family:'Playfair Display',serif; font-weight:400; font-size:13px; letter-spacing:0.5px; color:#fff; line-height:1.3; }
+    .card-dots { position:absolute; bottom:10px; left:0; right:0; display:flex; justify-content:center; gap:5px; pointer-events:none; z-index:4; }
+    .card-dot-pip { width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,0.4); transition:background 0.3s; }
+    .card-dot-pip.active { background:rgba(255,255,255,0.9); }
+    .card-btn { position:absolute; bottom:12px; right:12px; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,0.92); border:1px solid rgba(0,0,0,0.1); cursor:pointer; display:flex; align-items:center; justify-content:center; color:var(--text); opacity:0; transform:scale(0.85); transition:opacity 0.25s,transform 0.25s; box-shadow:0 1px 6px rgba(0,0,0,0.1); z-index:5; }
+    .card-btn svg { width:15px; height:15px; pointer-events:none; }
+    @media(max-width:900px) { .card-btn { opacity:1; transform:scale(1); } }
+    .card-body { padding:10px 2px 0; }
+    .card-body .card-desc { font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:5px; letter-spacing:0.2px; }
+    .card-body .price { font-size:13px; color:var(--text); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+
+    @media(max-width:680px) {
+      #diamonds-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; }
+      .row-3, .row-2 { display:contents; }
+      .set-card { break-inside:avoid; }
+      .set-card.mob-full { grid-column:1/-1; }
+      .set-card.mob-full .card-img { aspect-ratio:4/3 !important; }
+      .card-img { aspect-ratio:1/1 !important; }
+      .card-body { padding:8px 3px 6px; }
+      .card-body .card-desc { font-size:10px; }
+      .card-body .price { font-size:12px; }
+      .card-name-overlay .name-on-img { font-size:11px; }
+    }
+
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9000; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity 0.3s; padding:20px; }
+    .modal-bg.open { opacity:1; pointer-events:all; }
+    .modal { background:var(--bg); width:100%; max-width:900px; max-height:90vh; display:flex; flex-direction:row; transform:translateY(28px); transition:transform 0.38s cubic-bezier(0.22,1,0.36,1); overflow:hidden; border-radius:3px; }
+    .modal-bg.open .modal { transform:translateY(0); }
+    .modal-left { position:relative; flex:0 0 52%; overflow:hidden; background:#f0f0f0; }
+    .modal-slides { position:relative; width:100%; height:100%; min-height:440px; }
+    .modal-slide { position:absolute; inset:0; opacity:0; transition:opacity 0.5s; }
+    .modal-slide.active { opacity:1; }
+    .modal-slide img { width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none; }
+    .modal-arrow { position:absolute; top:50%; transform:translateY(-50%); background:rgb(242,242,242,0.85); border:none; width:36px; height:36px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:10; font-size:13px; color:var(--text); transition:background 0.2s; border-radius:50%; }
+    .modal-arrow:hover { background:var(--bg); }
+    .modal-prev { left:14px; } .modal-next { right:14px; }
+    .modal-dots { position:absolute; bottom:14px; left:0; right:0; display:flex; justify-content:center; gap:7px; }
+    .modal-dot { width:5px; height:5px; border-radius:50%; background:rgba(0,0,0,0.2); border:none; cursor:pointer; transition:background 0.2s; padding:0; }
+    .modal-dot.active { background:var(--text); }
+    .modal-right { flex:1; display:flex; flex-direction:column; padding:40px 36px 36px; overflow-y:auto; }
+    .modal-close { align-self:flex-end; background:none; border:none; font-size:18px; cursor:pointer; color:var(--text); margin-bottom:24px; padding:4px; line-height:1; transition:color 0.2s; }
+    .modal-close:hover { color:#666; }
+    .modal-eyebrow { font-size:9px; letter-spacing:4px; text-transform:uppercase; color:var(--muted); margin-bottom:10px; }
+    .modal-name { font-family:'Playfair Display',serif; font-weight:400; font-size:clamp(18px,2.4vw,26px); letter-spacing:0.5px; color:var(--text); line-height:1.3; margin-bottom:20px; }
+    .modal-rule { width:32px; height:1px; background:var(--border); margin-bottom:18px; }
+    .modal-desc { font-size:13px; color:var(--muted); line-height:1.85; margin-bottom:20px; flex:1; }
+    .modal-price { font-size:15px; font-weight:400; color:var(--text); letter-spacing:0.5px; padding-top:18px; border-top:1px solid var(--border); margin-bottom:20px; }
+    .modal-actions { display:flex; flex-direction:column; gap:10px; }
+    .modal-cta-primary { display:block; width:100%; text-align:center; background:var(--text); color:var(--bg); text-decoration:none; font-family:'Arimo',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; padding:15px 20px; border:1px solid var(--text); transition:background 0.25s,color 0.25s; border-radius:2px; }
+    .modal-cta-primary:hover { background:transparent; color:var(--text); }
+    .modal-cta-secondary { display:block; width:100%; text-align:center; background:transparent; color:var(--text); text-decoration:none; font-family:'Arimo',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; padding:14px 20px; border:1px solid var(--border); transition:background 0.25s,color 0.25s; border-radius:2px; }
+    .modal-cta-secondary:hover { background:var(--text); color:var(--bg); }
+    .modal-counter { font-size:9px; letter-spacing:2px; color:var(--muted); margin-top:14px; text-transform:uppercase; }
+    @media(max-width:680px) {
+      .modal-bg { padding:0; align-items:flex-end; }
+      .modal { flex-direction:column; max-height:94dvh; max-width:100%; transform:translateY(60px); border-radius:12px 12px 0 0; }
+      .modal-bg.open .modal { transform:translateY(0); }
+      .modal-slides { min-height:55vw; }
+      .modal-right { padding:20px 18px 30px; }
+      .modal-actions { flex-direction:row; }
+      .modal-cta-primary, .modal-cta-secondary { flex:1; font-size:9px; padding:13px 8px; letter-spacing:2px; }
+    }
+
+    .see-more-wrap { text-align:center; padding:48px 0 20px; }
+    .see-more-btn { display:inline-block; font-family:'Arimo',sans-serif; font-size:10px; letter-spacing:3px; text-transform:uppercase; border:1px solid var(--text); padding:14px 48px; color:var(--text); background:transparent; cursor:pointer; transition:background 0.25s,color 0.25s; }
+    .see-more-btn:hover { background:var(--text); color:#fff; }
+
+    .cta-band { background:#fff; color:var(--text); text-align:center; padding:90px 5%; }
+    .cta-band .eyebrow { font-size:9px; letter-spacing:5px; text-transform:uppercase; color:#aaa; margin-bottom:12px; }
+    .cta-band h2 { font-family:'Playfair Display',serif; font-weight:400; font-size:clamp(22px,3.5vw,42px); letter-spacing:3px; text-transform:uppercase; line-height:1.2; margin-bottom:14px; color:var(--text); }
+    .cta-band p { font-size:13px; color:#999; max-width:480px; margin:0 auto 40px; line-height:1.75; }
+    .cta-btns { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .cta-btn-dark { display:inline-block; font-size:10px; letter-spacing:3px; text-transform:uppercase; border:1px solid #aaa; padding:15px 38px; color:#666; text-decoration:none; transition:background 0.25s,color 0.25s,border-color 0.25s; }
+    .cta-btn-dark:hover { background:#666; color:#fff; border-color:#666; }
+    .cta-btn-outline { display:inline-block; font-size:10px; letter-spacing:3px; text-transform:uppercase; border:1px solid #ddd; padding:15px 38px; color:#aaa; text-decoration:none; transition:border-color 0.25s,color 0.25s; }
+    .cta-btn-outline:hover { border-color:#aaa; color:#666; }
+    @media(max-width:480px) { .cta-band { padding:60px 5%; } .cta-btns { flex-direction:column; align-items:center; } .cta-btn-dark, .cta-btn-outline { width:100%; max-width:280px; text-align:center; } }
+
+    footer { background:#fff; color:#000; padding:50px 5% 20px; }
+    .footer-main { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:40px; padding-bottom:40px; border-bottom:1px solid #eee; }
+    .footer-col h4 { font-size:11px; text-transform:uppercase; letter-spacing:2px; margin-bottom:20px; color:#999; }
+    .footer-col p { font-size:13px; color:#888; max-width:300px; line-height:1.6; }
+    .footer-col a { display:block; color:#333; font-size:12px; margin-bottom:8px; transition:0.3s; }
+    .footer-col a:hover { color:#000; }
+    .footer-bottom { padding-top:25px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
+    .footer-logo-img { height:40px; width:auto; filter:brightness(0); }
+    .ceo-wrap { display:flex; align-items:center; gap:8px; }
+    .ceo-label { font-size:7px; color:#aaa; text-transform:uppercase; letter-spacing:1px; }
+    .ceo-name { font-family:'Alex Brush'; font-size:14px; color:#666; }
+    .legal-text { font-size:9px; color:#aaa; text-transform:uppercase; }
+    .footer-icons a { color:#333; margin-right:14px; font-size:16px; transition:0.3s; }
+    .footer-icons a:hover { color:#000; }
+    @media(max-width:768px) { .footer-main { grid-template-columns:1fr; text-align:center; gap:30px; } .footer-col { display:flex; flex-direction:column; align-items:center; } .footer-bottom { flex-direction:column; text-align:center; } }
+    .empty { text-align:center; padding:80px 0; font-size:14px; color:var(--muted); }
+  
+    
+    .modal-price-link { display:inline-block; cursor:pointer; text-decoration:underline;
+      text-underline-offset:3px; transition:opacity .2s; }
+    .modal-price-link:hover { opacity:.6; }
+</style>
   <link rel="canonical" href="https://egygrillz.com/diamonds">
-
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
-  <link rel="shortcut icon" href="/favicon.ico">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
-
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="EGYGRILLZ">
-  <meta property="og:title" content="Diamond &amp; VVS Grillz Collection — EGYGRILLZ">
-  <meta property="og:description" content="VVS natural, lab-grown &amp; moissanite iced-out custom grillz set under magnification in Cairo.">
-  <meta property="og:url" content="https://egygrillz.com/diamonds">
-  <meta property="og:image" content="https://egygrillz.com/assets/optimized/og-image.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Diamond Grillz Collection — EGYGRILLZ">
-  <meta name="twitter:image" content="https://egygrillz.com/assets/optimized/og-image.jpg">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "name": "Diamond Grillz Collection — EGYGRILLZ",
-        "url": "https://egygrillz.com/diamonds",
-        "description": "VVS natural, lab-grown and moissanite custom diamond grillz handcrafted in Cairo."
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://egygrillz.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Diamonds", "item": "https://egygrillz.com/diamonds" }
-        ]
-      }
-    ]
-  }
-  </script>
+  <script src="/assets/set-visibility.js?v=3"></script>
+  <script src="/assets/catalog.js?v=6"></script>
+  <script src="/assets/crops.js?v=3"></script>
+  <link rel="stylesheet" href="/assets/site-footer.css">
 </head>
 <body>
-  <header id="site-header"></header>
 
-  <main id="main-content">
-    <section class="page-hero">
-      <div class="container">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/" data-i18n="nav.home">Home</a>
-          <span aria-hidden="true">/</span>
-          <span data-i18n="nav.diamonds">Diamonds</span>
-        </nav>
-        <span class="eyebrow" data-en="Natural VVS · Lab-Grown · Moissanite · Precious Gemstones" data-ar="ألماس طبيعي VVS · ألماس صناعي · مويسانايت · أحجار كريمة">Natural VVS · Lab-Grown · Moissanite · Precious Gemstones</span>
-        <h1 class="display-lg" style="margin-top:10px;" data-i18n="home.diamonds.title">Diamond Collection</h1>
-        <p class="lead page-hero-lead" data-en="Every stone is hand-set under microscope in solid gold or sterling silver — from subtle single-tooth accents and honeycomb micro-pavé to full iced-out masterpieces." data-ar="يُرصع كل حجر يدوياً تحت الميكروسكوب على الذهب أو الفضة — من لمسات دقيقة على سن واحد وحتى الأطقم المرصعة بالكامل.">Every stone is hand-set under microscope in solid gold or sterling silver — from subtle single-tooth accents and honeycomb micro-pavé to full iced-out masterpieces.</p>
+  <div class="floating-logo" id="floating-logo"><a href="/">EGYGRILLZ</a></div>
+
+  <header id="site-header">
+    <a href="/" class="logo-text">EGYGRILLZ</a>
+    <button class="menu-toggle" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="latest-designs">Latest</a>
+      <a href="booking">Schedule</a>
+      <a href="grillz-gallery">Gallery</a>
+      <a href="golds">Golds</a>
+      <a href="diamonds" class="nav-active">Diamonds</a>
+      <a href="silvers">Silvers</a>
+      <a href="about">About</a>
+      <a href="contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="page-header">
+    <div class="eyebrow">Collection</div>
+    <h1>Diamond Grillz</h1>
+    <p>VVS-grade iced-out grillz for those who demand only the finest — each stone hand-set for maximum brilliance, encrusting your smile in flawless diamond light.</p>
+    <div class="rule"></div>
+    <div class="search-wrap">
+      <input type="text" id="search-input" placeholder="Search by name…" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+    </div>
+  </div>
+
+  <div class="container">
+    <div id="diamonds-grid"></div>
+    <div class="no-results" id="no-results">No results found for your search.</div>
+    <div class="see-more-wrap" id="see-more-wrap" style="display:none;"><button class="see-more-btn" id="see-more-btn">See More</button></div>
+  </div>
+
+  <div class="modal-bg" id="modal-bg">
+    <div class="modal">
+      <div class="modal-left">
+        <div class="modal-slides" id="modal-slides"></div>
+        <button class="modal-arrow modal-prev" id="modal-prev">&#8592;</button>
+        <button class="modal-arrow modal-next" id="modal-next">&#8594;</button>
+        <div class="modal-dots" id="modal-dots"></div>
       </div>
-    </section>
-
-    <section class="section section--tight">
-      <div class="container">
-        <div class="catalog-toolbar">
-          <div class="filter-pills" id="catalog-filters"></div>
-          <div class="catalog-toolbar-right">
-            <span class="catalog-count" id="catalog-count"></span>
-            <select class="catalog-sort" id="catalog-sort" aria-label="Sort pieces">
-              <option value="featured" data-i18n="sort.featured">Sort: Featured</option>
-              <option value="name" data-i18n="sort.name">Sort: A – Z</option>
-              <option value="priceAsc" data-i18n="sort.priceAsc">Price: Low to High</option>
-              <option value="priceDesc" data-i18n="sort.priceDesc">Price: High to Low</option>
-            </select>
-          </div>
+      <div class="modal-right">
+        <button class="modal-close" id="modal-close">&#x2715;</button>
+        <div class="modal-eyebrow">Diamond Collection</div>
+        <div class="modal-name" id="modal-name"></div>
+        <div class="modal-rule"></div>
+        <div class="modal-desc" id="modal-desc"></div>
+        <div class="modal-price" id="modal-price" style="display:none"></div>
+        <div class="modal-actions">
+          <a href="booking" class="modal-cta-primary">Schedule an Appointment</a>
+          <a href="contact" class="modal-cta-secondary">Contact Us</a>
         </div>
-
-        <div class="catalog-grid" id="catalog-grid"></div>
-        <p class="currency-note" data-currency-note data-i18n="currency.note" hidden></p>
+        <div class="modal-counter" id="modal-counter"></div>
       </div>
-    </section>
+    </div>
+  </div>
 
-    <section class="section section--alt section--tight" style="border-top:1px solid var(--border);text-align:center;">
-      <div class="container container--narrow">
-        <span class="eyebrow" data-en="Private Diamond Consultation" data-ar="استشارة ألماس خاصة">Private Diamond Consultation</span>
-        <h2 class="display-md" style="margin-block:10px 14px;" data-en="Compare stone cuts, clarity &amp; setting styles in person." data-ar="قارن أنواع الفصوص والترصيع على الطبيعة.">Compare stone cuts, clarity &amp; setting styles in person.</h2>
-        <p class="lead" style="margin-bottom:26px;" data-en="Every iced set is quoted individually based on exact tooth surface area, stone type, and setting density." data-ar="يُحتسب سعر كل طقم مرصع بدقة بناءً على مساحة الأسنان الفعلية ونوع الأحجار وكثافة الترصيع.">Every iced set is quoted individually based on exact tooth surface area, stone type, and setting density.</p>
-        <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-          <a href="/booking" class="btn btn--primary" data-i18n="hero.cta.book">Book Studio Fitting</a>
-          <a href="https://wa.me/201000353839?text=Hi%20EGYGRILLZ!%20I%20would%20like%20a%20quote%20for%20a%20diamond%20grillz%20set." target="_blank" rel="noopener noreferrer" class="btn btn--outline" data-i18n="modal.whatsapp">Inquire on WhatsApp</a>
+  <div class="cta-band">
+    <div class="eyebrow">Begin Your Journey</div>
+    <h2>Book Your Appointment</h2>
+    <p>Ready for a set that's uniquely yours? Schedule a fitting or reach out — we serve clients across Egypt and ship worldwide.</p>
+    <div class="cta-btns">
+      <a href="booking" class="cta-btn-dark">Schedule Appointment</a>
+      <a href="contact" class="cta-btn-outline">Contact Us</a>
+    </div>
+  </div>
+
+  <footer class="egygz-footer" id="site-footer">
+  <div class="egygz-footer-container">
+    <div class="egygz-footer-grid">
+      <div>
+        <a href="/" class="egygz-footer-brand-row" aria-label="EGYGRILLZ Home">
+          <img src="/assets/optimized/logo_white-600.png" alt="EGYGRILLZ" width="49" height="30" loading="lazy">
+          <span class="egygz-footer-wordmark">EGYGRILLZ</span>
+        </a>
+        <p class="egygz-footer-tagline">Egypt’s first custom dental jewelry house operating inside a licensed dental clinic. Hallmarked 18K &amp; 21K gold, 925 sterling silver, titanium, and VVS diamonds — handcrafted in Cairo since 2021.</p>
+        <div class="egygz-footer-socials">
+          <a class="egygz-social-btn" href="https://instagram.com/egygrillz" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://www.tiktok.com/@egygrillz" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.8 4.8 0 0 1 15 2.5h-3.1v12.8a2.7 2.7 0 1 1-2.7-2.8c.3 0 .6 0 .8.1V9.4a5.8 5.8 0 1 0 5 5.8V8.8a7.8 7.8 0 0 0 4.5 1.4V7.1a4.7 4.7 0 0 1-2.9-1.3z"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://www.facebook.com/egygrillz" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21h3.3z"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://wa.me/201000353839" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.48 15l-1.1 4 4.1-1.08A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.44.64.65-2.37-.2-.31a8.2 8.2 0 1 1 6.47 3.36zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.16.25-.63.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25-.02-.38.1-.5.12-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.83-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29z"/></svg>
+          </a>
         </div>
       </div>
-    </section>
-  </main>
+      <div>
+        <h2 class="egygz-footer-heading">Collections</h2>
+        <ul class="egygz-footer-list">
+          <li><a href="/golds">Golds</a></li>
+          <li><a href="/silvers">Silvers</a></li>
+          <li><a href="/diamonds">Diamonds</a></li>
+          <li><a href="/latest-designs">Latest Designs</a></li>
+          <li><a href="/grillz-gallery">Gallery</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="egygz-footer-heading">Atelier</h2>
+        <ul class="egygz-footer-list">
+          <li><a href="/booking">Book Fitting</a></li>
+          <li><a href="/moulds">Mould Kits</a></li>
+          <li><a href="/about">Our Story</a></li>
+          <li><a href="/shipping">Care &amp; Shipping</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="egygz-footer-heading">Visit Studio</h2>
+        <ul class="egygz-footer-list">
+          <li>
+            <a href="https://maps.app.goo.gl/moxe6qaKtbhKfzFD8" target="_blank" rel="noopener noreferrer" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+              <span>Inside Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Floor 5, Apt 504, Heliopolis, Cairo</span>
+            </a>
+          </li>
+          <li>
+            <span class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Sat – Thu · 4:00 PM – 10:00 PM (Cairo Time)</span>
+            </span>
+          </li>
+          <li>
+            <a href="tel:+201000353839" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.8 21 3 14.2 3 6a2 2 0 0 1 2-2z"/></svg>
+              <span dir="ltr">+20 100 035 3839</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:egygrillz@gmail.com" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><polyline points="3.5 6 12 13 20.5 6"/></svg>
+              <span>egygrillz@gmail.com</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="egygz-footer-bottom">
+      <span>&copy; 2026 EGYGRILLZ. All rights reserved.</span>
+      <div class="egygz-footer-legal">
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy Policy</a>
+        <span>Handcrafted in Cairo · Licensed Dental Clinic</span>
+      </div>
+    </div>
+  </div>
+</footer>
 
-  <footer id="site-footer"></footer>
-
-  <script src="/assets/set-visibility.js" defer></script>
-  <script src="/assets/catalog.js" defer></script>
-  <script src="/assets/crops.js" defer></script>
-  <script src="/assets/site-ui.js" defer></script>
-  <script src="/assets/catalog-page.js" defer></script>
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      window.EGYCatalogPage.init({ page: 'diamonds', eyebrow: 'VVS Diamond Collection', skeletons: 6 });
+  (function(){
+    'use strict';
+    const PAGE_KEY = 'diamonds';
+    const GRID_ID = 'diamonds-grid';
+    const EMPTY_MSG = 'No diamonds yet — check back soon.';
+
+    const header=document.getElementById('site-header'), floatLogo=document.getElementById('floating-logo');
+    let lastY=window.scrollY;
+    window.addEventListener('scroll',()=>{ const y=window.scrollY; const hiding=y>lastY&&y>80; header.classList.toggle('hidden',hiding); floatLogo.classList.toggle('visible',hiding); lastY=y; },{passive:true});
+    document.querySelector('.menu-toggle').addEventListener('click',()=>{ document.querySelector('.main-nav').classList.toggle('active'); document.body.classList.toggle('menu-open'); });
+
+    function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+    /* Catalogue.onPage understands designs that live on several pages at
+       once (`pages: []`), so moving a design in /editx is reflected here
+       immediately — including when it is removed from this page. */
+    function onThisPage(x){
+      if (window.Catalog && typeof window.Catalog.onPage === 'function') return window.Catalog.onPage(x, PAGE_KEY);
+      const p = x && (Array.isArray(x.pages) ? x.pages[0] : (Object.prototype.hasOwnProperty.call(x,'page') ? x.page : x.category));
+      return p === PAGE_KEY;
+    }
+    function mediaPath(item,file){ return (window.Catalog&&window.Catalog.mediaPath)?window.Catalog.mediaPath(item,file):('assets/images/'+(item.category||'sets')+'/'+(item.folder||item.id)+'/'+file); }
+    function isVideoName(n){ return /\.(mp4|mov|webm|ogg)$/i.test(String(n||'')); }
+
+    const visSet = new WeakSet();
+    const cardVisObs = ('IntersectionObserver' in window)
+      ? new IntersectionObserver(entries => entries.forEach(e => e.isIntersecting ? visSet.add(e.target) : visSet.delete(e.target)), { rootMargin:'100px 0px' })
+      : null;
+    let activeTimers = [];
+    function clearTimers(){ activeTimers.forEach(clearInterval); activeTimers = []; }
+
+    const modalBg=document.getElementById('modal-bg'), modalSlides=document.getElementById('modal-slides'),
+          modalDots=document.getElementById('modal-dots'), modalName=document.getElementById('modal-name'),
+          modalDesc=document.getElementById('modal-desc'), modalCtr=document.getElementById('modal-counter'),
+          modalPrev=document.getElementById('modal-prev'), modalNext=document.getElementById('modal-next');
+    let mCur=0, mTot=0, mImages=[];
+    const _warmed = new Set();
+    function warmUrl(u){ if(!u||_warmed.has(u)||isVideoName(u))return; _warmed.add(u); const im=new Image(); im.decoding='async'; im.src=u; }
+
+    const modalPrice = document.getElementById('modal-price');
+    function getPriceInfo(item){
+      if (window.Catalog && typeof window.Catalog.priceInfo === 'function') {
+        return window.Catalog.priceInfo(item, { fallbackQuote: true });
+      }
+      const href = '/contact' + (item && item.name ? ('?design=' + encodeURIComponent(item.name)) : '');
+      if (!item || item.showPrice === false) return { show:false, isQuote:true, text:'Contact for Quotation', href };
+      return { show:!!item.price, isQuote:!item.price, text:item.price || 'Contact for Quotation', href };
+    }
+
+    function openModal(item){
+      const {name,desc,images} = item || {};
+      const list = Array.isArray(images) ? images.filter(Boolean) : [];
+      if (!list.length) return;
+      mImages = list;
+      modalName.textContent = name || '';
+      modalDesc.textContent = desc || '';
+      if (modalPrice) {
+        const pi = getPriceInfo(item);
+        if (pi.show) { modalPrice.textContent = pi.text; modalPrice.style.display = ''; }
+        else if (pi.isQuote) { modalPrice.innerHTML = '<a class="modal-price-link" href="' + esc(pi.href) + '">' + esc(pi.text) + '</a>'; modalPrice.style.display = ''; }
+        else { modalPrice.style.display = 'none'; }
+      }
+      modalSlides.innerHTML = '';
+      modalDots.innerHTML = '';
+      mCur = 0; mTot = list.length;
+      if (list[1]) warmUrl(list[1]);
+      list.forEach((src, i) => {
+        const s = document.createElement('div');
+        s.className = 'modal-slide' + (i === 0 ? ' active' : '');
+        if (isVideoName(src)) {
+          s.innerHTML = '<video src="'+esc(src)+'" '+(i===0?'autoplay ':'')+'loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover"></video>';
+        } else {
+          s.innerHTML = '<img src="'+esc(src)+'" alt="'+esc(name||'Handcrafted custom grillz by EGYGRILLZ')+'" '+(i===0?'loading="eager"':'loading="lazy"')+' decoding="async">';
+        }
+        modalSlides.appendChild(s);
+        if (mTot > 1) {
+          const d = document.createElement('button');
+          d.type = 'button';
+          d.className = 'modal-dot' + (i === 0 ? ' active' : '');
+          d.setAttribute('aria-label', 'Slide ' + (i + 1));
+          d.addEventListener('click', () => goTo(i));
+          modalDots.appendChild(d);
+        }
+      });
+      modalPrev.style.display = mTot > 1 ? '' : 'none';
+      modalNext.style.display = mTot > 1 ? '' : 'none';
+      updateCtr();
+      modalBg.classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+
+    function goTo(idx){
+      if (mTot <= 1) return;
+      const slides = modalSlides.querySelectorAll('.modal-slide');
+      const dots = modalDots.querySelectorAll('.modal-dot');
+      if (!slides[mCur]) return;
+      const oldVid = slides[mCur].querySelector('video');
+      if (oldVid) { try { oldVid.pause(); } catch(e){} }
+      slides[mCur].classList.remove('active');
+      if (dots[mCur]) dots[mCur].classList.remove('active');
+      mCur = (idx + mTot) % mTot;
+      slides[mCur].classList.add('active');
+      if (dots[mCur]) dots[mCur].classList.add('active');
+      const newVid = slides[mCur].querySelector('video');
+      if (newVid) { newVid.play().catch(()=>{}); }
+      warmUrl(mImages[(mCur + 1) % mTot]);
+      updateCtr();
+    }
+
+    function updateCtr(){ modalCtr.textContent = mTot > 1 ? `${mCur+1} / ${mTot}` : ''; }
+    function closeModal(){
+      modalSlides.querySelectorAll('video').forEach(v => { try { v.pause(); v.removeAttribute('src'); } catch(e){} });
+      modalBg.classList.remove('open');
+      document.body.classList.remove('modal-open');
+      modalSlides.innerHTML = '';
+      modalDots.innerHTML = '';
+      mTot = 0; mCur = 0;
+    }
+
+    modalPrev.addEventListener('click',()=>goTo(mCur-1));
+    modalNext.addEventListener('click',()=>goTo(mCur+1));
+    document.getElementById('modal-close').addEventListener('click',closeModal);
+    modalBg.addEventListener('click',e=>{ if(e.target===modalBg)closeModal(); });
+    document.addEventListener('keydown',e=>{
+      if (modalBg.classList.contains('open')) {
+        if(e.key==='Escape') closeModal();
+        else if(e.key==='ArrowLeft') goTo(mCur-1);
+        else if(e.key==='ArrowRight') goTo(mCur+1);
+      } else if (e.key==='Escape') {
+        document.querySelector('.main-nav').classList.remove('active');
+        document.body.classList.remove('menu-open');
+      }
     });
+
+    const container = document.getElementById(GRID_ID);
+    const seeMoreWrap = document.getElementById('see-more-wrap');
+    const seeMoreBtn = document.getElementById('see-more-btn');
+    const noResults = document.getElementById('no-results');
+    const PAGE = 10;
+    let allItems = [], currentList = [], shown = 0;
+
+    function getRowType(globalIdx){ return (globalIdx % 5) < 3 ? 3 : 2; }
+
+    function renderNext(){
+      const batch = currentList.slice(shown, shown + PAGE);
+      let batchIdx = 0;
+      while (batchIdx < batch.length) {
+        const globalI = shown + batchIdx;
+        const count = getRowType(globalI);
+        const chunk = batch.slice(batchIdx, batchIdx + count);
+        if (!chunk.length) break;
+        const row = document.createElement('div');
+        row.className = count === 3 ? 'row-3' : 'row-2';
+        chunk.forEach((item, idx) => {
+          const globalIdx = globalI + idx;
+          const card = buildCard(item, globalIdx);
+          if ((globalIdx + 1) % 5 === 0) card.classList.add('mob-full');
+          row.appendChild(card);
+        });
+        container.appendChild(row);
+        batchIdx += chunk.length;
+      }
+      shown += batch.length;
+      seeMoreWrap.style.display = shown < currentList.length ? 'block' : 'none';
+    }
+
+    function applySearch(q){
+      clearTimers();
+      container.innerHTML = '';
+      shown = 0;
+      const query = String(q || '').trim().toLowerCase();
+      currentList = query
+        ? allItems.filter(it => (it.name || '').toLowerCase().includes(query) || (it.desc || '').toLowerCase().includes(query))
+        : allItems;
+      noResults.style.display = (query && currentList.length === 0) ? 'block' : 'none';
+      if (!currentList.length) { seeMoreWrap.style.display = 'none'; return; }
+      renderNext();
+    }
+
+    seeMoreBtn.addEventListener('click', renderNext);
+    let sTimer = null;
+    document.getElementById('search-input').addEventListener('input', function(){
+      const val = this.value;
+      clearTimeout(sTimer);
+      sTimer = setTimeout(() => applySearch(val), 120);
+    });
+
+    function buildCard(item, globalIdx){
+      const {name,desc,images,folder} = item;
+      const card = document.createElement('div');
+      card.className = 'set-card';
+      const photoImgs = images.filter(s => !isVideoName(s));
+      const firstVid = !photoImgs.length ? images.find(isVideoName) : '';
+      const isTopRow = globalIdx < 3;
+
+      let dotsHtml = '';
+      if (photoImgs.length > 1) {
+        dotsHtml = '<div class="card-dots">' + photoImgs.map((_,i) => '<span class="card-dot-pip'+(i===0?' active':'')+'"></span>').join('') + '</div>';
+      }
+
+      let mediaHtml = '';
+      if (photoImgs.length) {
+        photoImgs.forEach((s, i) => {
+          const loadAttr = (i === 0 && isTopRow)
+            ? ('loading="eager"' + (globalIdx === 0 ? ' fetchpriority="high"' : ''))
+            : 'loading="lazy"';
+          mediaHtml += '<img src="'+esc(s)+'" class="'+(i===0?'active':'')+'" '+loadAttr+' decoding="async" alt="'+esc(name||'Handcrafted custom grillz by EGYGRILLZ')+'">';
+        });
+      } else if (firstVid) {
+        mediaHtml = '<video src="'+esc(firstVid)+'" muted loop playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></video>';
+      }
+
+      const cardImg = document.createElement('div');
+      cardImg.className = 'card-img';
+      cardImg.innerHTML = mediaHtml
+        + '<div class="card-name-overlay"><div class="name-on-img"></div></div>'
+        + dotsHtml
+        + '<button type="button" class="card-btn" aria-label="View item">'
+        + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'
+        + '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>'
+        + '</svg></button>';
+      cardImg.querySelector('.name-on-img').textContent = name || folder;
+      card.appendChild(cardImg);
+
+      const cardBody = document.createElement('div');
+      cardBody.className = 'card-body';
+      if (desc) { const de = document.createElement('div'); de.className = 'card-desc'; de.textContent = desc; cardBody.appendChild(de); }
+      const pi = getPriceInfo(item);
+      if (pi.show) {
+        const pe = document.createElement('div'); pe.className = 'price'; pe.textContent = pi.text; cardBody.appendChild(pe);
+      } else if (pi.isQuote) {
+        const qa = document.createElement('a'); qa.className = 'price'; qa.href = pi.href; qa.textContent = pi.text;
+        qa.style.cssText = 'display:inline-block;cursor:pointer;'; qa.addEventListener('click', e => e.stopPropagation()); cardBody.appendChild(qa);
+      }
+      card.appendChild(cardBody);
+
+      const imgs = card.querySelectorAll('.card-img img');
+      const pips = card.querySelectorAll('.card-dot-pip');
+      if (imgs.length > 1) {
+        if (cardVisObs) cardVisObs.observe(card);
+        let c = 0;
+        const tid = setInterval(() => {
+          if (document.hidden) return;
+          if (cardVisObs && !visSet.has(card)) return;
+          imgs[c].classList.remove('active');
+          if (pips[c]) pips[c].classList.remove('active');
+          c = (c + 1) % imgs.length;
+          imgs[c].classList.add('active');
+          if (pips[c]) pips[c].classList.add('active');
+        }, 3800);
+        activeTimers.push(tid);
+      }
+      card.addEventListener('click', () => openModal(item));
+      return card;
+    }
+
+    window.Catalog.load()
+      .then(all => {
+        allItems = (all || [])
+          .filter(onThisPage)
+          .sort((a,b) => (a.order||999) - (b.order||999))
+          .map(item => ({
+            id: item.id,
+            name: item.name || item.id,
+            desc: item.description || '',
+            price: item.price || '',
+            showPrice: item.showPrice,
+            images: (item.images || []).concat(item.videos || []).map(f => mediaPath(item, f)).filter(Boolean),
+            folder: item.folder || item.id
+          }))
+          .filter(it => it.images.length);
+        if (!allItems.length) { container.innerHTML = '<p class="empty">' + esc(EMPTY_MSG) + '</p>'; return; }
+        currentList = allItems;
+        renderNext();
+        try {
+          const want = new URLSearchParams(location.search).get('item');
+          if (want) {
+            const hit = allItems.find(v => v.folder === want || v.id === want);
+            if (hit) setTimeout(() => openModal(hit), 60);
+          }
+        } catch(e){}
+      })
+      .catch(e => {
+        console.error(e);
+        container.innerHTML = '<p class="empty">Could not load designs right now — please refresh.</p>';
+      });
+  })();
   </script>
+
 </body>
 </html>
