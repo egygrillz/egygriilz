@@ -147,6 +147,9 @@
 /terms
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
+/care
+  Content-Type: text/html; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
 /shipping
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate

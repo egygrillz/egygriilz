@@ -126,7 +126,6 @@ Google Maps: <https://maps.app.goo.gl/moxe6qaKtbhKfzFD8>
 |----------------|-------------------------------------------------|
 |Website         |<https://egygrillz.com>                          |
 |Email           |[egygrillz@gmail.com](mailto:egygrillz@gmail.com)|
-|WhatsApp / Phone|+20 10 67044228                                  |
 |Instagram       |<https://instagram.com/egygrillz>                |
 |Facebook        |<https://facebook.com/egygrillz>                 |
 |TikTok          |<https://tiktok.com/@egygrillz>                  |

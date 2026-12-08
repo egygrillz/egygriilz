@@ -4,7 +4,7 @@
  *  stale-while-revalidate for JS/CSS, cache-first for immutable images/icons.
  *  Never caches internal staff tools, auth endpoints, or POST requests.
  * ═══════════════════════════════════════════════════════════════════════════ */
-const CACHE_NAME = 'egygz-static-v2';
+const CACHE_NAME = 'egygz-static-v3';
 const IMAGE_CACHE = 'egygz-media-v1';
 const MAX_MEDIA_ENTRIES = 120;
 

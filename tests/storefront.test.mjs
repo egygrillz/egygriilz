@@ -18,6 +18,7 @@ const PUBLIC_PAGES = [
   'moulds.html',
   'about.html',
   'contact.html',
+  'care.html',
   'shipping.html',
   'terms.html',
   'privacy.html',
@@ -67,8 +68,10 @@ test('Catalog.mediaPath resolves 100% of catalog.json images + WebP siblings (ze
   assert.deepEqual(missingWebp, [], `Missing WebP/thumb siblings: ${missingWebp.slice(0, 10).join(', ')}`);
 });
 
-test('All 14 public HTML pages include the shared obsidian footer & scoped stylesheet', () => {
+test('All 15 public HTML pages include the shared obsidian footer, /care & /shipping links, and zero phone numbers', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'assets/site-footer.css')), 'assets/site-footer.css must exist');
+
+  const PHONE_PATTERNS = [/201000353839/, /100\s*035\s*3839/, /67044228/, /href="tel:\+20/i, /wa\.me\/20/i];
 
   for (const file of PUBLIC_PAGES) {
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -77,29 +80,74 @@ test('All 14 public HTML pages include the shared obsidian footer & scoped style
     assert.equal(footers.length, 1, `${file}: expected exactly 1 .egygz-footer, found ${footers.length}`);
     assert.match(html, /Smart Smile Clinics, 38 Abou Bakr El-Sedeek/i, `${file}: footer missing clinic address`);
     assert.match(html, /href="\/moulds"/i, `${file}: footer missing /moulds link`);
+    assert.match(html, /href="\/care"/i, `${file}: footer missing /care link`);
+    assert.match(html, /href="\/shipping"/i, `${file}: footer missing /shipping link`);
     assert.match(html, /href="\/privacy"/i, `${file}: footer missing /privacy link`);
     assert.match(html, /href="\/terms"/i, `${file}: footer missing /terms link`);
+    for (const re of PHONE_PATTERNS) {
+      assert.doesNotMatch(html, re, `${file}: leaked studio phone number matching ${re}`);
+    }
+  }
+
+  for (const file of ['structured-data.json', 'index.md', 'cloudflare-worker.js', 'worker.js', 'llms.txt']) {
+    const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    for (const re of PHONE_PATTERNS) {
+      assert.doesNotMatch(text, re, `${file}: leaked studio phone number matching ${re}`);
+    }
   }
 });
 
-test('Legal pages preserve every numbered rule verbatim', () => {
+test('Separated Care (15) & Shipping (15) plus Terms (33) & Privacy (30) preserve every rule verbatim', () => {
+  const care = fs.readFileSync(path.join(ROOT, 'care.html'), 'utf8');
   const ship = fs.readFileSync(path.join(ROOT, 'shipping.html'), 'utf8');
   const terms = fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8');
   const privacy = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
 
-  assert.equal((ship.match(/class="rule-num"/g) || []).length, 30, 'shipping.html must keep all 30 care/shipping rules');
+  assert.equal((care.match(/class="rule-num"/g) || []).length, 15, 'care.html must keep all 15 care rules');
+  assert.equal((ship.match(/class="rule-num"/g) || []).length, 15, 'shipping.html must keep all 15 shipping rules');
+  assert.match(care, /Rinse After Every Wear/);
+  assert.match(care, /No Harsh Heat Exposure/);
+  assert.match(ship, /Official Carrier: FedEx/);
+  assert.match(ship, /Lost Package Investigation/);
   assert.equal((terms.match(/class="term-num"/g) || []).length, 33, 'terms.html must keep all 33 terms');
   assert.equal((privacy.match(/class="point"/g) || []).length, 30, 'privacy.html must keep all 30 privacy clauses');
+});
+
+test('Homepage includes accessible FAQ accordion & valid FAQPage JSON-LD; editx.html loads Efferd glass UI cleanly', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  assert.match(indexHtml, /id="faq"/, 'index.html missing #faq section');
+  assert.equal((indexHtml.match(/class="lv-faq-item"/g) || []).length, 8, 'index.html should render 8 FAQ items');
+  const ldMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+  assert.ok(ldMatch, 'index.html missing JSON-LD');
+  const ld = JSON.parse(ldMatch[1]);
+  const faqNode = (ld['@graph'] || []).find((n) => n['@type'] === 'FAQPage');
+  assert.ok(faqNode && faqNode.mainEntity.length === 8, 'FAQPage JSON-LD must contain 8 questions');
+
+  const sd = JSON.parse(fs.readFileSync(path.join(ROOT, 'structured-data.json'), 'utf8'));
+  assert.ok(!JSON.stringify(sd).includes('telephone'), 'structured-data.json must not include telephone');
+
+  assert.ok(fs.existsSync(path.join(ROOT, 'assets/editx-glass.css')), 'assets/editx-glass.css must exist');
+  const editx = fs.readFileSync(path.join(ROOT, 'editx.html'), 'utf8');
+  assert.match(editx, /href="\/assets\/editx-glass\.css"/, 'editx.html must link editx-glass.css');
+  for (const id of ['st-today', 'st-week', 'st-month', 'st-total', 'st-showed', 'st-noshow', 'st-unread', 'st-clients', 'sidebar', 'topbar-title', 'panel-overview', 'mould-pending-badge', 'unread-badge', 'pw-input', 'login-btn', 'upcoming-tbody', 'cal-grid', 'gx-cmd-overlay']) {
+    assert.match(editx, new RegExp(`id="${id}"`), `editx.html missing #${id}`);
+  }
+  assert.match(editx, /selectPage\('care','care\.html'/, 'editx.html Pages Editor missing care.html card');
+  assert.match(editx, /class="gx-shell"/, 'editx.html missing gx-shell wrapper');
+  assert.match(editx, /<!-- \/gx-shell -->/, 'editx.html missing closing /gx-shell wrapper');
 });
 
 test('Config integrity: no dead /atelier, synced staff-panel, synced worker.js, valid PWA manifest', () => {
   for (const cfg of ['sitemap.xml', '_headers', 'llms.txt']) {
     const text = fs.readFileSync(path.join(ROOT, cfg), 'utf8');
     assert.doesNotMatch(text, /\/atelier\b/, `${cfg}: still references dead /atelier route`);
+    assert.match(text, /\/care\b/, `${cfg}: missing /care route`);
+    assert.match(text, /\/shipping\b/, `${cfg}: missing /shipping route`);
   }
 
   const redirects = fs.readFileSync(path.join(ROOT, '_redirects'), 'utf8');
   assert.match(redirects, /^\/atelier\s+\/booking\s+301/m, '_redirects should 301 legacy /atelier to /booking');
+  assert.match(redirects, /^\/care\.html\s+\/care\s+301/m, '_redirects should 301 /care.html to /care');
 
   const spA = fs.readFileSync(path.join(ROOT, 'staff-panel-x7k2.html'), 'utf8');
   const spB = fs.readFileSync(path.join(ROOT, 'staff-panel-x7k2/index.html'), 'utf8');
