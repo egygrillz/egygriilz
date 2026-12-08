@@ -102,6 +102,76 @@
         "name": "EGYGRILLZ",
         "description": "Egypt's First Custom Grillz — Gold, Silver & Diamond dental jewelry handcrafted in Cairo.",
         "publisher": { "@id": "https://egygrillz.com/#business" }
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://egygrillz.com/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I order custom grillz from EGYGRILLZ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can book an in-person fitting appointment at our Cairo studio inside Smart Smile Clinics in Heliopolis, or order an at-home impression mould kit if you are outside Cairo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What metals and stones do you work with?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We handcraft pieces using hallmarked 18K and 21K gold, 925 sterling silver, biocompatible titanium, and certified VVS diamonds, custom-selected during your consultation."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are custom grillz safe for my teeth?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. EGYGRILLZ operates inside a licensed dental clinic in Heliopolis, Cairo. Every piece is individually moulded to snap securely onto your natural teeth with zero enamel drilling and is designed to be removable."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I order if I live outside Cairo or Egypt?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Order a self-impression mould kit online to capture your dental mould at home, and we ship finished custom pieces across Egypt and worldwide via tracked FedEx delivery."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How long does shipping take?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Domestic FedEx delivery within Egypt takes 2 to 4 business days from dispatch. International rates and transit times depend on destination and order value, and all fragile pieces are triple-boxed with full tracking."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I clean and care for my grillz?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Rinse with cold water after every wear, clean gently with a soft-bristle toothbrush (never abrasive toothpaste on gold-plated pieces), pat dry with a microfiber cloth, and store inside your EGYGRILLZ protective case. Always remove before eating, smoking, or sleeping."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is your studio located and what are your hours?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We are located inside Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Floor 5, Apt 504, Heliopolis, Cairo. We welcome confirmed appointments Saturday through Thursday, 4:00 PM to 10:00 PM Cairo time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I contact EGYGRILLZ for a custom quote?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Reach out through our Contact page, email us at egygrillz@gmail.com, or message @egygrillz on Instagram. We aim to reply within 12 hours on business days."
+            }
+          }
+        ]
       }
     ]
   }
@@ -357,6 +427,141 @@
     .footer-icons a:hover { color:#000; }
     @media(max-width:768px) { .footer-main { grid-template-columns:1fr; text-align:center; gap:30px; } .footer-col { display:flex; flex-direction:column; align-items:center; } .footer-bottom { flex-direction:column; text-align:center; } }
 
+    /* ── FAQ SECTION ── */
+    .lv-faq {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 100px 5% 88px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+    .lv-faq-head {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+    .lv-faq-head .eyebrow {
+      display: block;
+      font-size: 9px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: #aaa;
+      margin-bottom: 14px;
+    }
+    .lv-faq-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 400;
+      font-size: clamp(24px, 3.8vw, 42px);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      line-height: 1.2;
+      color: #1a1a1a;
+      margin-bottom: 14px;
+    }
+    .lv-faq-head p {
+      font-size: 13px;
+      color: #888;
+      font-style: italic;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.75;
+    }
+    .lv-faq-list {
+      border-top: 1px solid rgba(0,0,0,0.1);
+    }
+    .lv-faq-item {
+      border-bottom: 1px solid rgba(0,0,0,0.1);
+    }
+    .lv-faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 22px 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.2s ease;
+    }
+    .lv-faq-item summary::-webkit-details-marker { display: none; }
+    .lv-faq-item summary:hover { opacity: 0.72; }
+    .lv-faq-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: #b5b5b5;
+      min-width: 24px;
+    }
+    .lv-faq-q {
+      flex: 1;
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(16px, 2vw, 19px);
+      font-weight: 400;
+      letter-spacing: 0.4px;
+      color: #1a1a1a;
+      line-height: 1.4;
+    }
+    .lv-faq-icon {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .lv-faq-icon::before,
+    .lv-faq-icon::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 100%;
+      height: 1px;
+      background: #1a1a1a;
+      transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.28s ease;
+    }
+    .lv-faq-icon::after {
+      transform: rotate(90deg);
+    }
+    .lv-faq-item[open] .lv-faq-icon::after {
+      transform: rotate(0deg);
+      opacity: 0;
+    }
+    .lv-faq-a {
+      padding: 0 36px 24px 48px;
+      font-size: 13.5px;
+      color: #555;
+      line-height: 1.85;
+    }
+    .lv-faq-a a {
+      color: #1a1a1a;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(0,0,0,0.3);
+      padding-bottom: 1px;
+      transition: border-color 0.2s;
+    }
+    .lv-faq-a a:hover { border-color: #1a1a1a; }
+    .lv-faq-foot {
+      text-align: center;
+      margin-top: 38px;
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .lv-faq-foot a {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #555;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(0,0,0,0.2);
+      padding-bottom: 4px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .lv-faq-foot a:hover { color: #000; border-color: #000; }
+    @media(max-width:600px) {
+      .lv-faq { padding: 72px 5% 64px; }
+      .lv-faq-item summary { gap: 14px; padding: 18px 2px; }
+      .lv-faq-a { padding: 0 8px 20px 38px; font-size: 13px; }
+    }
+
     /* REVEAL */
     .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.85s ease,transform 0.85s ease; }
     .reveal.visible { opacity:1; transform:translateY(0); }
@@ -580,6 +785,111 @@
     </div>
   </div>
 
+  <!-- FAQ -->
+  <section class="lv-faq reveal" id="faq" aria-labelledby="faq-heading">
+    <div class="lv-faq-head">
+      <span class="eyebrow">Information</span>
+      <h2 id="faq-heading">Frequently Asked Questions</h2>
+      <p>Everything you need to know about ordering, fitting, caring for, and receiving your custom EGYGRILLZ piece.</p>
+    </div>
+
+    <div class="lv-faq-list">
+      <details class="lv-faq-item" name="egygz-faq" open>
+        <summary>
+          <span class="lv-faq-num">01</span>
+          <span class="lv-faq-q">How do I order custom grillz from EGYGRILLZ?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          Book a private in-person fitting through our <a href="/booking">Schedule page</a> to visit our Cairo studio inside Smart Smile Clinics, Heliopolis — or order a self-impression <a href="/moulds">Mould Kit</a> if you cannot visit in person.
+        </div>
+      </details>
+
+      <details class="lv-faq-item" name="egygz-faq">
+        <summary>
+          <span class="lv-faq-num">02</span>
+          <span class="lv-faq-q">What metals and stones do you work with?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          Every set is handcrafted using hallmarked 18K and 21K gold, 925 sterling silver, biocompatible titanium, and certified VVS diamonds. Explore our <a href="/golds">Golds</a>, <a href="/silvers">Silvers</a>, and <a href="/diamonds">Diamonds</a> collections for reference designs.
+        </div>
+      </details>
+
+      <details class="lv-faq-item" name="egygz-faq">
+        <summary>
+          <span class="lv-faq-num">03</span>
+          <span class="lv-faq-q">Are custom grillz safe for my teeth?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          Yes. EGYGRILLZ is Egypt’s first custom dental jewelry house operating inside a licensed dental clinic. Each piece is custom-moulded to snap precisely onto your natural teeth with zero enamel drilling and is designed to be completely removable.
+        </div>
+      </details>
+
+      <details class="lv-faq-item" name="egygz-faq">
+        <summary>
+          <span class="lv-faq-num">04</span>
+          <span class="lv-faq-q">Can I order if I live outside Cairo or Egypt?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          Yes. Order a <a href="/moulds">Mould Kit</a> online to capture an accurate dental impression from home, then send it back so our studio can craft your exact fit. We deliver finished sets across Egypt and worldwide.
+        </div>
+      </details>
+
+      <details class="lv-faq-item" name="egygz-faq">
+        <summary>
+          <span class="lv-faq-num">05</span>
+          <span class="lv-faq-q">How long does shipping take?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          Our official carrier is FedEx with full tracking from dispatch to delivery. Domestic transit within Egypt takes 2–4 business days from dispatch; international timelines and rates vary by destination. Every fragile piece is triple-boxed. View the full <a href="/shipping">Shipping Policy</a>.
+        </div>
+      </details>
+
+      <details class="lv-faq-item" name="egygz-faq">
+        <summary>
+          <span class="lv-faq-num">06</span>
+          <span class="lv-faq-q">How do I clean and care for my grillz?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          Rinse with cold water after every wear, brush gently with a soft-bristle toothbrush (never abrasive toothpaste on gold-plated pieces), pat dry with a microfiber cloth, and store inside your EGYGRILLZ case. Always remove before eating, smoking, or sleeping. Read all 15 rules in our <a href="/care">Care Guide</a>.
+        </div>
+      </details>
+
+      <details class="lv-faq-item" name="egygz-faq">
+        <summary>
+          <span class="lv-faq-num">07</span>
+          <span class="lv-faq-q">Where is your studio located and what are your hours?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          We are inside Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Floor 5, Apt 504, Heliopolis, Cairo. In-person fittings and collections are by confirmed appointment only, Saturday through Thursday from 4:00 PM to 10:00 PM (Cairo time).
+        </div>
+      </details>
+
+      <details class="lv-faq-item" name="egygz-faq">
+        <summary>
+          <span class="lv-faq-num">08</span>
+          <span class="lv-faq-q">How can I contact EGYGRILLZ for a custom quote?</span>
+          <span class="lv-faq-icon" aria-hidden="true"></span>
+        </summary>
+        <div class="lv-faq-a">
+          Send us a message through our <a href="/contact">Contact page</a>, email <a href="mailto:egygrillz@gmail.com">egygrillz@gmail.com</a>, or DM <a href="https://instagram.com/egygrillz" target="_blank" rel="noopener noreferrer">@egygrillz</a> on Instagram. We aim to respond within 12 hours on business days.
+        </div>
+      </details>
+    </div>
+
+    <div class="lv-faq-foot">
+      <a href="/care">Care Guide</a>
+      <a href="/shipping">Shipping Policy</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+    </div>
+  </section>
+
   <div class="lv-cta-band reveal">
     <div class="eyebrow">Begin Your Journey</div>
     <h2>Book Your Appointment</h2>
@@ -609,9 +919,6 @@
           <a class="egygz-social-btn" href="https://www.facebook.com/egygrillz" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21h3.3z"/></svg>
           </a>
-          <a class="egygz-social-btn" href="https://wa.me/201000353839" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.48 15l-1.1 4 4.1-1.08A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.44.64.65-2.37-.2-.31a8.2 8.2 0 1 1 6.47 3.36zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.16.25-.63.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25-.02-.38.1-.5.12-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.83-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29z"/></svg>
-          </a>
         </div>
       </div>
       <div>
@@ -630,7 +937,8 @@
           <li><a href="/booking">Book Fitting</a></li>
           <li><a href="/moulds">Mould Kits</a></li>
           <li><a href="/about">Our Story</a></li>
-          <li><a href="/shipping">Care &amp; Shipping</a></li>
+          <li><a href="/care">Care Guide</a></li>
+          <li><a href="/shipping">Shipping</a></li>
           <li><a href="/contact">Contact</a></li>
         </ul>
       </div>
@@ -648,12 +956,6 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span>Sat – Thu · 4:00 PM – 10:00 PM (Cairo Time)</span>
             </span>
-          </li>
-          <li>
-            <a href="tel:+201000353839" class="egygz-footer-meta-line">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.8 21 3 14.2 3 6a2 2 0 0 1 2-2z"/></svg>
-              <span dir="ltr">+20 100 035 3839</span>
-            </a>
           </li>
           <li>
             <a href="mailto:egygrillz@gmail.com" class="egygz-footer-meta-line">

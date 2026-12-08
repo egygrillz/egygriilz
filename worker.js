@@ -5756,7 +5756,7 @@ function formatClientConfirmation(data) {
     `Time:    ${data.time || '—'}`,
     ``,
     `Address & directions: https://egygrillz.com/contact`,
-    `Questions? WhatsApp us: https://wa.me/201000353839`,
+    `Questions? Email egygrillz@gmail.com or DM @egygrillz on Instagram`,
     ``,
     `See you soon `,
     `EGYGRILLZ`,
@@ -5894,7 +5894,7 @@ feel free to reach out &mdash; we're always happy to help.
 <p style="margin: 0 0 12px; font-family: 'Georgia',serif; font-size: 18px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: #1a1a1a;">EGYGRILLZ</p>
 <p style="margin: 0 0 16px; font-family: 'Arial',sans-serif; font-size: 10px; color: #aaaaaa; letter-spacing: 1px;">Handcrafted Dental Jewelry &middot; Cairo, Egypt</p>
 <a style="font-family: 'Arial',sans-serif; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #1a1a1a; text-decoration: none; border-bottom: 1px solid #1a1a1a; padding-bottom: 2px;" href="https://instagram.com/egygrillz">@egygrillz</a>
-<p style="margin: 14px 0 0; font-family: 'Arial',sans-serif; font-size: 12px; color: #555555;">Need help? Call us at <a style="color: #1a1a1a; font-weight: bold; text-decoration: none;" href="https://wa.me/201000353839">+20 100 035 3839</a></p>
+<p style="margin: 14px 0 0; font-family: 'Arial',sans-serif; font-size: 12px; color: #555555;">Need help? Email us at <a style="color: #1a1a1a; font-weight: bold; text-decoration: none;" href="mailto:egygrillz@gmail.com">egygrillz@gmail.com</a></p>
 <p style="margin: 20px 0 0; font-family: 'Arial',sans-serif; font-size: 9px; color: #cccccc; text-transform: uppercase; letter-spacing: 2px;">&copy; 2026 EGYGRILLZ &middot; All Rights Reserved</p>
 </td>
 </tr>

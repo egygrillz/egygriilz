@@ -880,6 +880,7 @@
     .banner-file{display:none;}
 </style>
   <link rel="canonical" href="https://egygrillz.com/editx">
+  <link rel="stylesheet" href="/assets/editx-glass.css">
 </head>
 <body data-studio-access="locked">
 
@@ -887,17 +888,31 @@
 
 <!-- LOGIN -->
 <div id="login-screen">
-  <div class="login-wrap">
-    <h1 class="login-heading">Access</h1>
-    <p class="login-sub">Restricted</p>
+  <div class="login-wrap gx-framed">
+    <span class="gx-cross tl" aria-hidden="true"></span>
+    <span class="gx-cross tr" aria-hidden="true"></span>
+    <span class="gx-cross bl" aria-hidden="true"></span>
+    <span class="gx-cross br" aria-hidden="true"></span>
+    <div class="login-top-row">
+      <div class="login-brand-mark" aria-hidden="true">
+        <img src="/logo/logo_black.png" alt="">
+      </div>
+      <button type="button" class="gx-icon-btn" onclick="gxToggleTheme()" title="Toggle light / dark glass" aria-label="Toggle light or dark glass"><i class="fas fa-circle-half-stroke"></i></button>
+    </div>
+    <h1 class="login-heading">Welcome back</h1>
+    <p class="login-sub">Sign in to the EGYGRILLZ Cairo studio workspace.</p>
     <div class="lockout-msg" id="lockout-msg"></div>
     <div class="form-group">
-      <label class="form-label">Password</label>
+      <label class="form-label" for="pw-input">Studio password</label>
       <input type="password" class="form-input" id="pw-input" placeholder="••••••••••••••••" autocomplete="current-password">
     </div>
     <div class="err-msg" id="pw-err" role="status" aria-live="polite"></div>
     <div id="access-actions" hidden><button class="btn-muted2" id="verify-access" hidden>Send verification email</button> <button class="btn-black" id="retry-access">Retry access</button> <button class="btn-muted2" onclick="logout()">Sign out</button></div>
-    <button class="btn-black" style="width:100%;" id="login-btn" onclick="doLogin()">Enter</button>
+    <button class="btn-black" style="width:100%;padding:11px 16px;" id="login-btn" onclick="doLogin()">Enter workspace</button>
+    <div class="login-foot-note">
+      <span>EGYGRILLZ · Restricted</span>
+      <a href="/">&larr; Live site</a>
+    </div>
   </div>
 </div>
 
@@ -905,49 +920,226 @@
 <div id="app">
   <div class="app-layout">
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-logo"><a href="/">EGYGRILLZ</a></div>
-      <nav class="sidebar-nav">
-        <div class="nav-section">Dashboard</div>
-        <button class="nav-item active" data-page="overview" onclick="showPage('overview')"><i class="fas fa-chart-bar"></i> Overview</button>
-        <button class="nav-item" data-page="appointments" onclick="showPage('appointments')"><i class="fas fa-calendar-check"></i> Appointments</button>
-        <button class="nav-item" data-page="clients" onclick="showPage('clients')"><i class="fas fa-users"></i> Clients</button>
-        <a class="nav-item" href="/order-sheet.html"><i class="fas fa-clipboard-list"></i> Order Sheet</a>
-        <button class="nav-item" data-page="invoices" onclick="showPage('invoices')"><i class="fas fa-receipt"></i> Invoices</button>
-        <button class="nav-item" data-page="messages" onclick="showPage('messages')"><i class="fas fa-envelope"></i> Messages <span class="badge" id="unread-badge" style="display:none">0</span></button>
-        <button class="nav-item" data-page="moulds" onclick="showPage('moulds')"><i class="fas fa-tooth"></i> Moulds <span class="badge" id="mould-pending-badge" style="display:none">0</span></button>
-        <button class="nav-item" data-page="schedule" onclick="showPage('schedule')"><i class="fas fa-clock"></i> Schedule Settings</button>
-        <button class="nav-item" data-page="settings" onclick="showPage('settings')"><i class="fas fa-sliders"></i> Site Settings</button>
-        <button class="nav-item" data-page="banners" onclick="showPage('banners')"><i class="fas fa-panorama"></i> Home Banners</button>
-        <div class="nav-section">Inventory</div>
-        <button class="nav-item" data-page="inventory" onclick="showPage('inventory')"><i class="fas fa-layer-group"></i> Inventory</button>
-        <div class="nav-section">Site</div>
-        <button class="nav-item" data-page="pages" onclick="showPage('pages')"><i class="fas fa-file-alt"></i> Pages Editor</button>
-        <button class="nav-item" data-page="backup" onclick="showPage('backup')"><i class="fas fa-save"></i> Backup</button>
-        <button class="nav-item" onclick="openDbCheck()"><i class="fas fa-plug-circle-check"></i> Connection Check</button>
-        <button class="nav-item" data-page="setup" onclick="showPage('setup')"><i class="fas fa-cog"></i> GitHub Setup</button>
+      <div class="sidebar-logo">
+        <a href="/" class="gx-org-btn" title="EGYGRILLZ Cairo Studio">
+          <span class="gx-org-avatar" aria-hidden="true">EG</span>
+          <span class="gx-org-meta">
+            <span class="gx-org-name">EGYGRILLZ</span>
+            <span class="gx-org-sub">Cairo Studio</span>
+          </span>
+        </a>
+      </div>
+      <button type="button" class="gx-cmd-trigger" onclick="gxOpenCmd()" title="Quick jump (⌘K)" aria-label="Open quick command search">
+        <span class="gx-cmd-left"><i class="fas fa-magnifying-glass"></i><span class="gx-cmd-label">Search…</span></span>
+        <span class="gx-kbd">⌘K</span>
+      </button>
+      <nav class="sidebar-nav" aria-label="Studio navigation">
+        <div class="nav-section">Studio</div>
+        <button class="nav-item active" data-page="overview" title="Overview" onclick="showPage('overview')"><i class="fas fa-chart-line"></i><span class="nav-label">Overview</span></button>
+        <button class="nav-item" data-page="appointments" title="Appointments" onclick="showPage('appointments')"><i class="fas fa-calendar-check"></i><span class="nav-label">Appointments</span></button>
+        <button class="nav-item" data-page="clients" title="Clients" onclick="showPage('clients')"><i class="fas fa-users"></i><span class="nav-label">Clients</span></button>
+
+        <div class="nav-section">Orders &amp; Inbox</div>
+        <a class="nav-item" href="/order-sheet.html" title="Order Sheet"><i class="fas fa-clipboard-list"></i><span class="nav-label">Order Sheet</span></a>
+        <button class="nav-item" data-page="invoices" title="Invoices" onclick="showPage('invoices')"><i class="fas fa-receipt"></i><span class="nav-label">Invoices</span></button>
+        <button class="nav-item" data-page="moulds" title="Moulds" onclick="showPage('moulds')"><i class="fas fa-tooth"></i><span class="nav-label">Moulds</span><span class="badge" id="mould-pending-badge" style="display:none">0</span></button>
+        <button class="nav-item" data-page="messages" title="Messages" onclick="showPage('messages')"><i class="fas fa-envelope"></i><span class="nav-label">Messages</span><span class="badge" id="unread-badge" style="display:none">0</span></button>
+
+        <div class="nav-section">Storefront</div>
+        <button class="nav-item" data-page="inventory" title="Inventory" onclick="showPage('inventory')"><i class="fas fa-layer-group"></i><span class="nav-label">Inventory</span></button>
+        <button class="nav-item" data-page="banners" title="Home Banners" onclick="showPage('banners')"><i class="fas fa-panorama"></i><span class="nav-label">Home Banners</span></button>
+        <button class="nav-item" data-page="pages" title="Pages Editor" onclick="showPage('pages')"><i class="fas fa-file-lines"></i><span class="nav-label">Pages Editor</span></button>
+
+        <div class="nav-section">Configuration</div>
+        <button class="nav-item" data-page="schedule" title="Schedule Settings" onclick="showPage('schedule')"><i class="fas fa-clock"></i><span class="nav-label">Schedule</span></button>
+        <button class="nav-item" data-page="settings" title="Site Settings" onclick="showPage('settings')"><i class="fas fa-sliders"></i><span class="nav-label">Settings</span></button>
+
+        <div class="nav-section">System</div>
+        <button class="nav-item" data-page="backup" title="Backup" onclick="showPage('backup')"><i class="fas fa-database"></i><span class="nav-label">Backup</span></button>
+        <button class="nav-item" title="Connection Check" onclick="openDbCheck()"><i class="fas fa-plug-circle-check"></i><span class="nav-label">Health Check</span></button>
+        <button class="nav-item" data-page="setup" title="GitHub Setup" onclick="showPage('setup')"><i class="fas fa-code-branch"></i><span class="nav-label">GitHub Setup</span></button>
       </nav>
-      <div class="sidebar-footer"><button class="logout-btn" onclick="logout()">Logout</button></div>
+      <div class="sidebar-footer">
+        <a href="/" target="_blank" rel="noopener noreferrer" class="sidebar-ext-link" title="Open Live Site"><i class="fas fa-arrow-up-right-from-square"></i><span>Live Site</span></a>
+        <button class="logout-btn" onclick="logout()" title="Sign out"><i class="fas fa-right-from-bracket"></i><span>Sign out</span></button>
+      </div>
     </aside>
 
     <div class="main-area">
+      <div class="gx-shell">
       <div class="topbar">
-        <button class="hamburger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
-        <span class="topbar-title" id="topbar-title">Overview</span>
+        <div class="gx-bar-left">
+          <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+          <button type="button" class="gx-icon-btn" id="gx-rail-btn" onclick="gxToggleRail()" title="Toggle sidebar (⌘B)" aria-label="Collapse or expand sidebar"><i class="fas fa-table-columns"></i></button>
+          <span class="gx-bar-sep topbar-hide-sm" aria-hidden="true"></span>
+          <div class="gx-crumb">
+            <span class="gx-crumb-root">Studio</span>
+            <span class="gx-crumb-slash">/</span>
+            <span class="topbar-title" id="topbar-title">Overview</span>
+          </div>
+        </div>
+        <div class="topbar-meta">
+          <span class="topbar-chip topbar-hide-sm" id="gx-cairo-date"><span class="topbar-dot" aria-hidden="true"></span> Cairo Studio</span>
+          <button type="button" class="topbar-chip topbar-hide-sm" onclick="gxOpenCmd()" title="Quick jump (⌘K)"><i class="fas fa-terminal" style="font-size:10px;opacity:.65;"></i><span>⌘K</span></button>
+          <button type="button" class="gx-icon-btn" id="gx-theme-btn" onclick="gxToggleTheme()" title="Switch light / dark frosted glass" aria-label="Switch light or dark glass theme"><i class="fas fa-moon"></i></button>
+          <a href="/" target="_blank" rel="noopener noreferrer" class="topbar-chip topbar-hide-sm"><i class="fas fa-arrow-up-right-from-square" style="font-size:10px;opacity:.65;"></i> View site</a>
+        </div>
       </div>
 
       <div class="content"><p id="data-status" role="alert" hidden></p>
 
         <!-- OVERVIEW -->
         <div class="panel active" id="panel-overview">
-          <div class="stat-grid" id="stat-grid">
-            <div class="stat-card stat-highlight"><div class="stat-label">Today</div><div class="stat-val" id="st-today">—</div></div>
-            <div class="stat-card"><div class="stat-label">This Week</div><div class="stat-val" id="st-week">—</div></div>
-            <div class="stat-card"><div class="stat-label">This Month</div><div class="stat-val" id="st-month">—</div></div>
-            <div class="stat-card"><div class="stat-label">Total Appts</div><div class="stat-val" id="st-total">—</div></div>
-            <div class="stat-card"><div class="stat-label">Showed Up</div><div class="stat-val" id="st-showed">—</div></div>
-            <div class="stat-card"><div class="stat-label">No Shows</div><div class="stat-val" id="st-noshow">—</div></div>
-            <div class="stat-card"><div class="stat-label">Unread Msgs</div><div class="stat-val" id="st-unread">—</div></div>
-            <div class="stat-card"><div class="stat-label">Total Clients</div><div class="stat-val" id="st-clients">—</div></div>
+          <!-- Efferd Welcome Header Toolbar -->
+          <div class="gx-welcome">
+            <div>
+              <h1 id="gx-greeting">Welcome back</h1>
+              <p>Cairo atelier snapshot &mdash; let’s get things done.</p>
+            </div>
+            <div class="gx-welcome-actions">
+              <button type="button" class="gx-btn-ghost" onclick="showPage('invoices')"><i class="fas fa-receipt"></i> New invoice</button>
+              <button type="button" class="gx-btn-primary" onclick="openApptModal()"><i class="fas fa-plus"></i> New appointment</button>
+            </div>
+          </div>
+
+          <!-- Efferd Joined 4×2 Architectural Hairline KPI Matrix -->
+          <div class="gx-kpi-frame gx-framed">
+            <span class="gx-cross tl" aria-hidden="true"></span>
+            <span class="gx-cross tr" aria-hidden="true"></span>
+            <span class="gx-cross bl" aria-hidden="true"></span>
+            <span class="gx-cross br" aria-hidden="true"></span>
+            <div class="stat-grid" id="stat-grid">
+              <div class="stat-card stat-highlight">
+                <div class="gx-stat-top"><span class="stat-label">Today</span><span class="gx-stat-ico"><i class="fas fa-calendar-day"></i></span></div>
+                <div class="stat-val" id="st-today">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta" id="gx-meta-today">Live queue</span><span>Cairo time</span></div>
+              </div>
+              <div class="stat-card">
+                <div class="gx-stat-top"><span class="stat-label">This Week</span><span class="gx-stat-ico"><i class="fas fa-calendar-week"></i></span></div>
+                <div class="stat-val" id="st-week">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta">7 days</span><span>scheduled</span></div>
+              </div>
+              <div class="stat-card">
+                <div class="gx-stat-top"><span class="stat-label">This Month</span><span class="gx-stat-ico"><i class="fas fa-calendar"></i></span></div>
+                <div class="stat-val" id="st-month">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta">30 days</span><span>active month</span></div>
+              </div>
+              <div class="stat-card">
+                <div class="gx-stat-top"><span class="stat-label">Total Appts</span><span class="gx-stat-ico"><i class="fas fa-list-check"></i></span></div>
+                <div class="stat-val" id="st-total">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta">All-time</span><span>bookings</span></div>
+              </div>
+              <div class="stat-card">
+                <div class="gx-stat-top"><span class="stat-label">Showed Up</span><span class="gx-stat-ico"><i class="fas fa-user-check"></i></span></div>
+                <div class="stat-val" id="st-showed">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta is-ok" id="gx-meta-showed">—%</span><span>attendance</span></div>
+              </div>
+              <div class="stat-card">
+                <div class="gx-stat-top"><span class="stat-label">No Shows</span><span class="gx-stat-ico"><i class="fas fa-user-xmark"></i></span></div>
+                <div class="stat-val" id="st-noshow">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta" id="gx-meta-noshow">—%</span><span>missed rate</span></div>
+              </div>
+              <div class="stat-card">
+                <div class="gx-stat-top"><span class="stat-label">Unread Msgs</span><span class="gx-stat-ico"><i class="fas fa-envelope-open-text"></i></span></div>
+                <div class="stat-val" id="st-unread">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta" id="gx-meta-unread">Inbox</span><span>client inquiries</span></div>
+              </div>
+              <div class="stat-card">
+                <div class="gx-stat-top"><span class="stat-label">Total Clients</span><span class="gx-stat-ico"><i class="fas fa-users"></i></span></div>
+                <div class="stat-val" id="st-clients">—</div>
+                <div class="gx-stat-foot"><span class="gx-pill-meta">CRM</span><span>unique profiles</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Efferd Studio Health + Needs Attention Split Row -->
+          <div class="gx-insights-row">
+            <div class="section-card" style="margin-bottom:0 !important;">
+              <div class="section-card-header">
+                <span class="section-card-title"><i class="fas fa-heart-pulse"></i> Attendance health</span>
+                <button type="button" class="gx-card-link" onclick="showPage('appointments')">View all &rarr;</button>
+              </div>
+              <div class="gx-health-body">
+                <div class="gx-health-top">
+                  <span class="gx-health-rate" id="gx-health-pct">—</span>
+                  <span class="gx-pill-meta is-ok" id="gx-health-badge">Live snapshot</span>
+                </div>
+                <p class="gx-health-desc" id="gx-health-note">Attendance ratio computed live from marked fittings.</p>
+                <div class="gx-ratio-bar" aria-hidden="true">
+                  <div class="gx-ratio-seg-show" id="gx-bar-show" style="width:0%"></div>
+                  <div class="gx-ratio-seg-no" id="gx-bar-no" style="width:0%"></div>
+                </div>
+                <div class="gx-ratio-legend">
+                  <div class="gx-legend-items">
+                    <span><i class="gx-dot-sm ok"></i>Showed <strong id="gx-leg-show">0</strong></span>
+                    <span><i class="gx-dot-sm bad"></i>No-show <strong id="gx-leg-no">0</strong></span>
+                  </div>
+                  <span id="gx-leg-total" style="font-family:var(--gx-font-mono);font-size:10.5px;">0 recorded</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card" style="margin-bottom:0 !important;">
+              <div class="section-card-header">
+                <span class="section-card-title"><i class="fas fa-bolt"></i> Needs attention</span>
+                <span class="gx-pill-meta is-ok" id="gx-attn-status">All clear</span>
+              </div>
+              <div class="gx-attn-list">
+                <button type="button" class="gx-attn-item" onclick="showPage('appointments')">
+                  <span class="gx-attn-left">
+                    <span class="gx-attn-ico"><i class="fas fa-calendar-day"></i></span>
+                    <span><span class="gx-attn-title">Today’s fittings</span><span class="gx-attn-sub" style="display:block;">Confirmed Cairo studio slots</span></span>
+                  </span>
+                  <span class="gx-attn-count" id="gx-attn-today">0</span>
+                </button>
+                <button type="button" class="gx-attn-item" onclick="showPage('moulds')">
+                  <span class="gx-attn-left">
+                    <span class="gx-attn-ico"><i class="fas fa-tooth"></i></span>
+                    <span><span class="gx-attn-title">Pending mould kits</span><span class="gx-attn-sub" style="display:block;">At-home impression orders waiting approval</span></span>
+                  </span>
+                  <span class="gx-attn-count" id="gx-attn-moulds">0</span>
+                </button>
+                <button type="button" class="gx-attn-item" onclick="showPage('messages')">
+                  <span class="gx-attn-left">
+                    <span class="gx-attn-ico"><i class="fas fa-envelope"></i></span>
+                    <span><span class="gx-attn-title">Unread messages</span><span class="gx-attn-sub" style="display:block;">Client inquiries awaiting reply</span></span>
+                  </span>
+                  <span class="gx-attn-count" id="gx-attn-msgs">0</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Efferd Quick Actions 4-Column Hairline Strip -->
+          <div class="gx-quick-grid">
+            <button type="button" class="gx-quick-tile" onclick="showPage('inventory')">
+              <div>
+                <div class="gx-quick-title"><i class="fas fa-gem"></i> Manage inventory</div>
+                <div class="gx-quick-sub">Add or reorder grillz sets.</div>
+              </div>
+              <span class="gx-quick-arrow" aria-hidden="true">&#8599;</span>
+            </button>
+            <button type="button" class="gx-quick-tile" onclick="showPage('invoices')">
+              <div>
+                <div class="gx-quick-title"><i class="fas fa-file-invoice"></i> Create invoice</div>
+                <div class="gx-quick-sub">Draft &amp; export client PDFs.</div>
+              </div>
+              <span class="gx-quick-arrow" aria-hidden="true">&#8599;</span>
+            </button>
+            <a class="gx-quick-tile" href="/order-sheet.html">
+              <div>
+                <div class="gx-quick-title"><i class="fas fa-clipboard-list"></i> Order sheet</div>
+                <div class="gx-quick-sub">Open production tracking.</div>
+              </div>
+              <span class="gx-quick-arrow" aria-hidden="true">&#8599;</span>
+            </a>
+            <button type="button" class="gx-quick-tile" onclick="showPage('backup')">
+              <div>
+                <div class="gx-quick-title"><i class="fas fa-download"></i> Export backup</div>
+                <div class="gx-quick-sub">Download JSON snapshot.</div>
+              </div>
+              <span class="gx-quick-arrow" aria-hidden="true">&#8599;</span>
+            </button>
           </div>
 
           <div class="overview-row-2">
@@ -1004,10 +1196,10 @@
               </div>
               <div class="search-box"><i class="fas fa-search"></i><input placeholder="Search…" oninput="filterAppts(this.value)"></div>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-              <button class="btn-black" style="width:auto;padding:9px 18px;font-size:10px;" id="telegram-reminder" onclick="sendTomorrowToTelegram()"><i class="fas fa-paper-plane"></i> Tomorrow → Studio Telegram</button>
+            <div class="gx-appt-toolbar">
+              <button class="btn-black" style="width:auto;padding:8px 14px;" id="telegram-reminder" onclick="sendTomorrowToTelegram()"><i class="fas fa-paper-plane"></i> Tomorrow → Studio Telegram</button>
               <button class="btn-muted2" onclick="sendAllTomorrow()">Open client Gmail reminders</button><span id="telegram-reminder-status" role="status"></span>
-              <button class="btn-muted2" onclick="loadAppointments()"><i class="fas fa-rotate"></i> Refresh</button>
+              <button class="btn-muted2" style="margin-left:auto;" onclick="loadAppointments()"><i class="fas fa-rotate"></i> Refresh</button>
             </div>
             <div class="table-wrap"><table><thead><tr><th>Date</th><th>Time</th><th>Name / Phone</th><th>Service</th><th>Showed Up</th><th>Status</th><th>Reminder</th><th>Actions</th></tr></thead><tbody id="appt-tbody"></tbody></table></div>
           </div>
@@ -1603,7 +1795,8 @@
             <div class="pages-grid">
               <div class="page-card" onclick="selectPage('terms','terms.html','Terms of Service')"><i class="fas fa-file-contract"></i><div><div class="page-card-name">Terms of Service</div><div class="page-card-sub">terms.html</div></div></div>
               <div class="page-card" onclick="selectPage('privacy','privacy.html','Privacy Policy')"><i class="fas fa-shield-alt"></i><div><div class="page-card-name">Privacy Policy</div><div class="page-card-sub">privacy.html</div></div></div>
-              <div class="page-card" onclick="selectPage('shipping','shipping.html','Care & Shipping')"><i class="fas fa-box"></i><div><div class="page-card-name">Care &amp; Shipping</div><div class="page-card-sub">shipping.html</div></div></div>
+              <div class="page-card" onclick="selectPage('care','care.html','Care Guide')"><i class="fas fa-sparkles"></i><div><div class="page-card-name">Care Guide</div><div class="page-card-sub">care.html</div></div></div>
+              <div class="page-card" onclick="selectPage('shipping','shipping.html','Shipping')"><i class="fas fa-box"></i><div><div class="page-card-name">Shipping</div><div class="page-card-sub">shipping.html</div></div></div>
             </div>
           </div>
           <div style="margin-bottom:22px;display:none;" id="custom-pages-section"><p style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:#bbb;margin-bottom:12px;">Custom Pages</p><div class="pages-grid" id="custom-pages-grid"></div></div>
@@ -1634,6 +1827,7 @@
         </div>
 
       </div><!-- /content -->
+      </div><!-- /gx-shell -->
     </div><!-- /main-area -->
   </div><!-- /app-layout -->
 </div><!-- /app -->
@@ -7658,8 +7852,272 @@
       });
       closeSidebar();
     });
+    const cairoEl = document.getElementById('gx-cairo-date');
+    const greetEl = document.getElementById('gx-greeting');
+    const renderCairo = () => {
+      try {
+        const now = new Date();
+        if (cairoEl) {
+          const fmt = new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Cairo',
+            weekday: 'short', day: 'numeric', month: 'short',
+            hour: '2-digit', minute: '2-digit'
+          }).format(now);
+          cairoEl.innerHTML = '<span class="topbar-dot" aria-hidden="true"></span> Cairo · ' + fmt;
+        }
+        if (greetEl) {
+          const hr = Number(new Intl.DateTimeFormat('en-GB', {
+            timeZone: 'Africa/Cairo', hour: '2-digit', hour12: false
+          }).format(now));
+          greetEl.textContent = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+        }
+      } catch (e) {}
+    };
+    renderCairo();
+    setInterval(renderCairo, 30000);
+
+    // ── Efferd-inspired Theme Toggle (Light Frost / Dark Obsidian Glass) ──
+    const applyTheme = (mode) => {
+      if (mode === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+      else document.documentElement.removeAttribute('data-theme');
+      const btn = document.getElementById('gx-theme-btn');
+      if (btn) btn.innerHTML = mode === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    };
+    try {
+      const savedTheme = localStorage.getItem('egygz_editx_theme');
+      if (savedTheme === 'dark') applyTheme('dark');
+      if (localStorage.getItem('egygz_editx_rail') === '1' && window.innerWidth > 900) {
+        document.body.classList.add('gx-collapsed');
+      }
+    } catch (e) {}
+    window.gxToggleTheme = function () {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('egygz_editx_theme', next); } catch (e) {}
+    };
+    window.gxToggleRail = function () {
+      document.body.classList.toggle('gx-collapsed');
+      try { localStorage.setItem('egygz_editx_rail', document.body.classList.contains('gx-collapsed') ? '1' : '0'); } catch (e) {}
+    };
+
+    // ── Read-only live KPI ratio & Needs Attention sync ──
+    const parseIntSafe = (id) => {
+      const el = document.getElementById(id);
+      if (!el) return 0;
+      const n = parseInt(String(el.textContent || '').replace(/[^\d]/g, ''), 10);
+      return Number.isFinite(n) ? n : 0;
+    };
+    const syncOverviewInsights = () => {
+      const today = parseIntSafe('st-today');
+      const showed = parseIntSafe('st-showed');
+      const noshow = parseIntSafe('st-noshow');
+      const unread = parseIntSafe('st-unread');
+      const mouldsBadge = document.getElementById('mould-pending-badge');
+      const moulds = mouldsBadge && mouldsBadge.style.display !== 'none' ? parseIntSafe('mould-pending-badge') : 0;
+      const recorded = showed + noshow;
+      const showPct = recorded > 0 ? Math.round((showed / recorded) * 100) : 0;
+      const noPct = recorded > 0 ? Math.round((noshow / recorded) * 100) : 0;
+
+      const elMetaShow = document.getElementById('gx-meta-showed');
+      const elMetaNo = document.getElementById('gx-meta-noshow');
+      const elMetaUnread = document.getElementById('gx-meta-unread');
+      const elMetaToday = document.getElementById('gx-meta-today');
+      if (elMetaShow) elMetaShow.textContent = recorded > 0 ? showPct + '%' : '—%';
+      if (elMetaNo) {
+        elMetaNo.textContent = recorded > 0 ? noPct + '%' : '—%';
+        elMetaNo.className = 'gx-pill-meta' + (noPct >= 20 ? ' is-bad' : noPct > 0 ? ' is-warn' : '');
+      }
+      if (elMetaUnread) {
+        elMetaUnread.textContent = unread > 0 ? unread + ' open' : 'All read';
+        elMetaUnread.className = 'gx-pill-meta ' + (unread > 0 ? 'is-warn' : 'is-ok');
+      }
+      if (elMetaToday) {
+        elMetaToday.textContent = today > 0 ? today + ' today' : 'Clear day';
+        elMetaToday.className = 'gx-pill-meta ' + (today > 0 ? 'is-ok' : '');
+      }
+
+      const elHealthPct = document.getElementById('gx-health-pct');
+      const elHealthBadge = document.getElementById('gx-health-badge');
+      const elHealthNote = document.getElementById('gx-health-note');
+      const elBarShow = document.getElementById('gx-bar-show');
+      const elBarNo = document.getElementById('gx-bar-no');
+      const elLegShow = document.getElementById('gx-leg-show');
+      const elLegNo = document.getElementById('gx-leg-no');
+      const elLegTotal = document.getElementById('gx-leg-total');
+      if (elHealthPct) elHealthPct.textContent = recorded > 0 ? showPct + '%' : '—';
+      if (elBarShow) elBarShow.style.width = (recorded > 0 ? showPct : 0) + '%';
+      if (elBarNo) elBarNo.style.width = (recorded > 0 ? 100 - showPct : 0) + '%';
+      if (elLegShow) elLegShow.textContent = String(showed);
+      if (elLegNo) elLegNo.textContent = String(noshow);
+      if (elLegTotal) elLegTotal.textContent = recorded + ' recorded';
+      if (elHealthBadge && elHealthNote) {
+        if (recorded === 0) {
+          elHealthBadge.textContent = 'Waiting data';
+          elHealthBadge.className = 'gx-pill-meta';
+          elHealthNote.textContent = 'Mark appointments as showed up or no-show to track studio attendance.';
+        } else if (showPct >= 80) {
+          elHealthBadge.textContent = 'Healthy';
+          elHealthBadge.className = 'gx-pill-meta is-ok';
+          elHealthNote.textContent = showPct + '% of recorded clients arrived for their Cairo studio fitting.';
+        } else {
+          elHealthBadge.textContent = 'Watch reminders';
+          elHealthBadge.className = 'gx-pill-meta is-warn';
+          elHealthNote.textContent = 'Consider sending tomorrow reminders to reduce missed appointments.';
+        }
+      }
+
+      const setAttn = (id, count) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(count);
+        el.classList.toggle('has-items', count > 0);
+      };
+      setAttn('gx-attn-today', today);
+      setAttn('gx-attn-moulds', moulds);
+      setAttn('gx-attn-msgs', unread);
+      const totalOpen = today + moulds + unread;
+      const attnStatus = document.getElementById('gx-attn-status');
+      if (attnStatus) {
+        attnStatus.textContent = totalOpen > 0 ? totalOpen + ' open' : 'All clear';
+        attnStatus.className = 'gx-pill-meta ' + (totalOpen > 0 ? 'is-warn' : 'is-ok');
+      }
+    };
+    const obsTargets = ['st-today','st-showed','st-noshow','st-unread','mould-pending-badge']
+      .map((id) => document.getElementById(id)).filter(Boolean);
+    if (typeof MutationObserver !== 'undefined' && obsTargets.length) {
+      const mo = new MutationObserver(syncOverviewInsights);
+      obsTargets.forEach((node) => mo.observe(node, { childList: true, characterData: true, subtree: true, attributes: true }));
+    }
+    syncOverviewInsights();
+
+    // ── Efferd ⌘K Command Palette ──
+    const CMD_ITEMS = [
+      { group: 'Navigate', label: 'Overview', icon: 'fa-chart-line', hint: 'Studio', run: () => showPage('overview') },
+      { group: 'Navigate', label: 'Appointments', icon: 'fa-calendar-check', hint: 'Studio', run: () => showPage('appointments') },
+      { group: 'Navigate', label: 'Clients', icon: 'fa-users', hint: 'Studio', run: () => showPage('clients') },
+      { group: 'Navigate', label: 'Invoices', icon: 'fa-receipt', hint: 'Orders', run: () => showPage('invoices') },
+      { group: 'Navigate', label: 'Moulds', icon: 'fa-tooth', hint: 'Orders', run: () => showPage('moulds') },
+      { group: 'Navigate', label: 'Messages', icon: 'fa-envelope', hint: 'Inbox', run: () => showPage('messages') },
+      { group: 'Navigate', label: 'Inventory', icon: 'fa-layer-group', hint: 'Storefront', run: () => showPage('inventory') },
+      { group: 'Navigate', label: 'Home Banners', icon: 'fa-panorama', hint: 'Storefront', run: () => showPage('banners') },
+      { group: 'Navigate', label: 'Pages Editor', icon: 'fa-file-lines', hint: 'Storefront', run: () => showPage('pages') },
+      { group: 'Navigate', label: 'Schedule Settings', icon: 'fa-clock', hint: 'Config', run: () => showPage('schedule') },
+      { group: 'Navigate', label: 'Site Settings', icon: 'fa-sliders', hint: 'Config', run: () => showPage('settings') },
+      { group: 'Navigate', label: 'Backup', icon: 'fa-database', hint: 'System', run: () => showPage('backup') },
+      { group: 'Navigate', label: 'GitHub Setup', icon: 'fa-code-branch', hint: 'System', run: () => showPage('setup') },
+      { group: 'Actions', label: 'New appointment', icon: 'fa-plus', hint: 'Action', run: () => { if (typeof openApptModal === 'function') openApptModal(); } },
+      { group: 'Actions', label: 'Open Order Sheet', icon: 'fa-clipboard-list', hint: 'Page', run: () => { window.location.href = '/order-sheet.html'; } },
+      { group: 'Actions', label: 'Run Connection Check', icon: 'fa-plug-circle-check', hint: 'System', run: () => { if (typeof openDbCheck === 'function') openDbCheck(); } },
+      { group: 'Actions', label: 'Toggle Light / Dark Glass', icon: 'fa-circle-half-stroke', hint: 'Theme', run: () => window.gxToggleTheme() },
+      { group: 'Actions', label: 'Toggle Sidebar Rail', icon: 'fa-table-columns', hint: '⌘B', run: () => window.gxToggleRail() },
+      { group: 'Actions', label: 'View Live Website', icon: 'fa-arrow-up-right-from-square', hint: 'External', run: () => { window.open('/', '_blank', 'noopener,noreferrer'); } }
+    ];
+    let cmdIdx = 0;
+    let cmdFiltered = CMD_ITEMS.slice();
+    const renderCmd = (q) => {
+      const list = document.getElementById('gx-cmd-list');
+      if (!list) return;
+      const needle = (q || '').trim().toLowerCase();
+      cmdFiltered = needle
+        ? CMD_ITEMS.filter((it) => it.label.toLowerCase().includes(needle) || it.group.toLowerCase().includes(needle) || it.hint.toLowerCase().includes(needle))
+        : CMD_ITEMS.slice();
+      cmdIdx = 0;
+      if (!cmdFiltered.length) {
+        list.innerHTML = '<div class="gx-cmd-empty">No matching command or section.</div>';
+        return;
+      }
+      let html = '';
+      let lastGroup = '';
+      cmdFiltered.forEach((it, i) => {
+        if (it.group !== lastGroup) {
+          html += '<div class="gx-cmd-group">' + it.group + '</div>';
+          lastGroup = it.group;
+        }
+        html += '<button type="button" class="gx-cmd-row' + (i === 0 ? ' is-active' : '') + '" data-cmd-idx="' + i + '">' +
+          '<span class="gx-cmd-row-l"><i class="fas ' + it.icon + '"></i><span>' + it.label + '</span></span>' +
+          '<span class="gx-cmd-row-r">' + it.hint + '</span></button>';
+      });
+      list.innerHTML = html;
+      list.querySelectorAll('.gx-cmd-row').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-cmd-idx'));
+          window.gxCloseCmd();
+          cmdFiltered[i]?.run();
+        });
+      });
+    };
+    let cmdBound = false;
+    const bindCmdInput = () => {
+      if (cmdBound) return;
+      const cmdInput = document.getElementById('gx-cmd-input');
+      if (!cmdInput) return;
+      cmdBound = true;
+      cmdInput.addEventListener('input', (e) => renderCmd(e.target.value));
+      cmdInput.addEventListener('keydown', (e) => {
+        const rows = document.querySelectorAll('#gx-cmd-list .gx-cmd-row');
+        if (!rows.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          cmdIdx = (cmdIdx + 1) % rows.length;
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          cmdIdx = (cmdIdx - 1 + rows.length) % rows.length;
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          window.gxCloseCmd();
+          cmdFiltered[cmdIdx]?.run();
+          return;
+        } else {
+          return;
+        }
+        rows.forEach((r, i) => r.classList.toggle('is-active', i === cmdIdx));
+        rows[cmdIdx]?.scrollIntoView({ block: 'nearest' });
+      });
+    };
+    window.gxOpenCmd = function () {
+      bindCmdInput();
+      const ov = document.getElementById('gx-cmd-overlay');
+      const inp = document.getElementById('gx-cmd-input');
+      if (!ov) return;
+      ov.classList.add('open');
+      if (inp) { inp.value = ''; setTimeout(() => inp.focus(), 20); }
+      renderCmd('');
+    };
+    window.gxCloseCmd = function () {
+      document.getElementById('gx-cmd-overlay')?.classList.remove('open');
+    };
+    document.addEventListener('DOMContentLoaded', bindCmdInput);
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const ov = document.getElementById('gx-cmd-overlay');
+        if (ov?.classList.contains('open')) window.gxCloseCmd();
+        else window.gxOpenCmd();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b' && document.body.getAttribute('data-studio-access') !== 'locked') {
+        e.preventDefault();
+        window.gxToggleRail();
+      } else if (e.key === 'Escape') {
+        window.gxCloseCmd();
+      }
+    });
   })();
 </script>
+
+<!-- Efferd-inspired ⌘K Command Palette -->
+<div class="gx-cmd-overlay" id="gx-cmd-overlay" role="dialog" aria-modal="true" aria-label="Quick command search" onclick="if(event.target===this)gxCloseCmd()">
+  <div class="gx-cmd-box">
+    <div class="gx-cmd-input-row">
+      <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="text" id="gx-cmd-input" placeholder="Jump to a view or run an action…" autocomplete="off" spellcheck="false">
+      <span class="gx-kbd">ESC</span>
+    </div>
+    <div class="gx-cmd-list" id="gx-cmd-list"></div>
+    <div class="gx-cmd-foot">
+      <span><span class="gx-kbd">&uarr;&darr;</span> Navigate &nbsp; <span class="gx-kbd">&crarr;</span> Open</span>
+      <span><span class="gx-kbd">⌘B</span> Toggle sidebar</span>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
