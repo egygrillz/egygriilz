@@ -1,0 +1,43 @@
+name: EGYGRILLZ CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit-and-storefront:
+    name: Unit, Worker & Storefront Checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check JS syntax (core scripts & Worker)
+        run: |
+          node --check cloudflare-worker.js
+          node --check worker.js
+          node --check sw.js
+          node --check assets/site-ui.js
+          node --check assets/catalog.js
+          node --check assets/catalog-page.js
+          node --check assets/crops.js
+          node --check assets/booking-secure.js
+
+      - name: Run full unit & storefront test suite
+        working-directory: tests
+        run: npm run unit
+
+      - name: Check large unoptimized catalog images (> 2.5 MB)
+        run: |
+          oversized=$(find assets/images -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -size +2500k)
+          if [ -n "$oversized" ]; then
+            echo "Oversized images detected (run: node scripts/optimize-media.mjs):"
+            echo "$oversized"
+            exit 1
+          fi

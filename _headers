@@ -150,9 +150,6 @@
 /shipping
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
-/atelier
-  Content-Type: text/html; charset=utf-8
-  Cache-Control: public, max-age=0, must-revalidate
 /calculator
   Content-Type: text/html; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
@@ -160,39 +157,28 @@
 /calculator.html
   X-Robots-Tag: noindex, nofollow, noarchive
 
-# ── Shared scripts & seed catalogue: fast edge cache with background revalidation ──
-/assets/calc-engine.js
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+# ── Shared scripts, styles & JSON: fast edge cache with background revalidation ──
+# Overrides the 1-year immutable rule on /assets/* so unhashed updates never stick stale.
+/assets/*.js
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
-/assets/staff-calculator.js
+/assets/*.css
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
-/assets/home-banners.js
+/assets/images/*.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
-/assets/set-visibility.js
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
-
-/assets/crops.js
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
-
-/assets/catalog.js
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
-
-/assets/egygz-notify.js
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
-
-/assets/booking-secure.js
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
-
-/assets/firebase-auth-gate.js
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
-
-/assets/media-pipeline.js
-  Cache-Control: public, max-age=300, stale-while-revalidate=86400
-
-/assets/images/catalog.json
+/assets/images/*/*.json
   Cache-Control: public, max-age=300, stale-while-revalidate=86400
 
 /assets/optimized/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/diamonds/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/settings/*
   Cache-Control: public, max-age=31536000, immutable

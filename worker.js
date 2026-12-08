@@ -5413,24 +5413,64 @@ async function clearWebhook(env, fetchImpl = fetch) {
 const json = (data, status = 200, extra = {}) =>
   new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...cors(extra.origin) },
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...(extra.cacheControl ? { 'Cache-Control': extra.cacheControl } : {}),
+      ...cors(extra.origin, extra.env),
+    },
   });
 
-function cors(origin) {
-  /* mirror originAllowed() below, so every host we accept in the body is
-     also accepted by the browser (a mismatch here silently blocked the
-     /moulds request on GitHub-Pages previews) */
-  const allow = (origin && (
-    origin.startsWith('https://egygrillz.com')
-    || origin.startsWith('https://www.egygrillz.com')
-    || /\.egygrillz\.com$/.test(origin)
-    || /\.pages\.dev$/.test(origin)
-    || /\.workers\.dev$/.test(origin)
-    || /\.web\.app$/.test(origin)
-    || /\.github\.io$/.test(origin)
-    || origin.startsWith('http://localhost')
-    || origin.startsWith('http://127.0.0.1')
-  )) ? origin : 'https://egygrillz.com';
+/** Constant-time string equality for secrets/tokens. */
+function safeEqual(a, b) {
+  const sa = String(a || '');
+  const sb = String(b || '');
+  if (!sa || !sb) return false;
+  const maxLen = Math.max(sa.length, sb.length);
+  let diff = sa.length ^ sb.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (sa.charCodeAt(i) || 0) ^ (sb.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+/** Validate Origin by parsed protocol + exact/owned hostname (prevents prefix & sibling-tenant bypasses). */
+function isTrustedOrigin(origin, env = {}) {
+  if (!origin) return false;
+  let u;
+  try { u = new URL(origin); } catch { return false; }
+  const proto = u.protocol;
+  const host = u.hostname.toLowerCase();
+  if (proto === 'http:' && (host === 'localhost' || host === '127.0.0.1')) return true;
+  if (proto !== 'https:') return false;
+
+  const configured = String(env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (configured.includes(origin.toLowerCase())) return true;
+
+  if (
+    host === 'egygrillz.com'
+    || host === 'www.egygrillz.com'
+    || host.endsWith('.egygrillz.com')
+    || host === 'egygrillz.pages.dev'
+    || host.endsWith('.egygrillz.pages.dev')
+    || host === 'egygriilz.pages.dev'
+    || host.endsWith('.egygriilz.pages.dev')
+    || host === 'egygrillz-studio.web.app'
+    || host === 'egygrillz-studio.firebaseapp.com'
+    || host === 'egygrillz.github.io'
+    || host === 'egygillz-api.egygrillz.workers.dev'
+    || host === 'localhost'
+    || host === '127.0.0.1'
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function cors(origin, env = {}) {
+  const allow = (origin && isTrustedOrigin(origin, env)) ? origin : 'https://egygrillz.com';
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
@@ -5445,25 +5485,47 @@ function cors(origin) {
 
 /**
  * Is this Origin allowed to call the studio endpoints?
- * Studio domains, GitHub previews, *.pages.dev and localhost.
+ * Strict hostname verification — allows server-side calls (no Origin header)
+ * plus EGYGRILLZ's own domains, Pages previews, Firebase apps, and localhost.
  */
 function originAllowed(origin, env = {}) {
   if (!origin) return true;                       // curl / Telegram / server-side
-  const configured = String(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
-  const BUILT_IN = [
-    'https://egygrillz.com', 'https://www.egygrillz.com',
-    'https://egygrillz.pages.dev', 'https://egygrillz-studio.web.app',
-    'https://egygrillz-studio.firebaseapp.com',
-  ];
-  const allowed = configured.length ? configured.concat(BUILT_IN) : BUILT_IN;
-  return allowed.includes(origin)
-    || /\.egygrillz\.com$/.test(origin)
-    || /\.pages\.dev$/.test(origin)
-    || /\.workers\.dev$/.test(origin)
-    || /\.web\.app$/.test(origin)
-    || /\.github\.io$/.test(origin)
-    || origin.startsWith('http://localhost')
-    || origin.startsWith('http://127.0.0.1');
+  return isTrustedOrigin(origin, env);
+}
+
+/** Sanitize geolocation payload strictly to finite { lat, lng, accuracy }. */
+function cleanLocation(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const lat = Number(raw.lat);
+  const lng = Number(raw.lng);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  const accRaw = Number(raw.accuracy);
+  const accuracy = Number.isFinite(accRaw) && accRaw >= 0 && accRaw <= 100000 ? Math.round(accRaw) : 0;
+  return {
+    lat: Math.round(lat * 1e6) / 1e6,
+    lng: Math.round(lng * 1e6) / 1e6,
+    accuracy,
+  };
+}
+
+/** Minimal Firestore REST value decoder for public edge bootstrap cache. */
+function decodeFsVal(v) {
+  if (!v || typeof v !== 'object') return null;
+  if ('nullValue' in v) return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('booleanValue' in v) return !!v.booleanValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(decodeFsVal);
+  if ('mapValue' in v) {
+    const out = {};
+    const fields = v.mapValue.fields || {};
+    for (const k of Object.keys(fields)) out[k] = decodeFsVal(fields[k]);
+    return out;
+  }
+  return null;
 }
 
 /** strip control chars, collapse newlines, hard-truncate */
@@ -5493,8 +5555,20 @@ function rateLimited(ip, limit = 10, windowMs = 10 * 60 * 1000, now = Date.now()
   const k = ip || 'unknown';
   const b = buckets.get(k);
   if (!b || now - b.start > windowMs) {
+    if (buckets.size >= 5000) {
+      for (const [bk, bv] of buckets.entries()) {
+        if (now - bv.start > windowMs) buckets.delete(bk);
+      }
+      if (buckets.size >= 5000) {
+        const drop = buckets.size - 4000;
+        let removed = 0;
+        for (const bk of buckets.keys()) {
+          buckets.delete(bk);
+          if (++removed >= drop) break;
+        }
+      }
+    }
     buckets.set(k, { start: now, n: 1 });
-    if (buckets.size > 5000) buckets.clear(); // memory guard
     return false;
   }
   b.n += 1;
@@ -5976,7 +6050,63 @@ export default {
     const origin = req.headers.get('Origin') || '';
     const url = new URL(req.url);
 
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin, env) });
+
+    /* ── edge-cached public storefront bootstrap ───────────────────────────
+       Combines read-only public settings docs (catalog, banners, visibility,
+       crops, site, schedule, pricing) into one edge-cached JSON response so
+       every storefront page view costs 0 Firestore reads during the 5-min TTL. */
+    if (url.pathname === '/api/public/bootstrap') {
+      if (req.method !== 'GET') return json({ ok: false, error: 'use-get' }, 405, { origin, env });
+      const BOOT_TTL_S = 300;
+      const cache = typeof caches !== 'undefined' && caches.default ? caches.default : null;
+      const cacheKey = new Request('https://egygriilz.internal/public-bootstrap/v1', { method: 'GET' });
+      const force = url.searchParams.get('refresh') === '1';
+      if (cache && !force) {
+        const hit = await cache.match(cacheKey);
+        if (hit) {
+          const cached = await hit.json().catch(() => null);
+          if (cached && cached.ok) {
+            return json(cached, 200, {
+              origin,
+              env,
+              cacheControl: 'public, max-age=300, stale-while-revalidate=900',
+            });
+          }
+        }
+      }
+      const f = env.fetchImpl || fetch;
+      const apiKey = env.FIREBASE_API_KEY || '';
+      if (!apiKey) {
+        return json({ ok: false, error: 'firebase-not-configured' }, 503, { origin, env });
+      }
+      const docIds = ['catalog', 'banners', 'visibility', 'crops', 'site', 'schedule'];
+      const entries = await Promise.all(
+        docIds.map(async (id) => {
+          try {
+            const r = await f(`${FS_BASE}/settings/${id}?key=${encodeURIComponent(apiKey)}`);
+            if (!r.ok) return [id, null];
+            const d = await r.json().catch(() => null);
+            return [id, d && d.fields ? decodeFsVal({ mapValue: { fields: d.fields } }) : {}];
+          } catch {
+            return [id, null];
+          }
+        }),
+      );
+      const settings = Object.fromEntries(entries);
+      const body = { ok: true, at: Date.now(), settings };
+      if (cache) {
+        const put = new Response(JSON.stringify(body), {
+          headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': `public, max-age=${BOOT_TTL_S}` },
+        });
+        if (ctx && ctx.waitUntil) ctx.waitUntil(cache.put(cacheKey, put.clone()));
+      }
+      return json(body, 200, {
+        origin,
+        env,
+        cacheControl: 'public, max-age=300, stale-while-revalidate=900',
+      });
+    }
 
     /* ── live metal rates ──────────────────────────────────────────────────
        Gold is quoted in USD per troy ounce and the studio bills in EGP, so
@@ -6073,21 +6203,21 @@ export default {
     if (url.pathname === '/api/telegram') {
       const secret = env.TELEGRAM_WEBHOOK_SECRET || '';
       const given = req.headers.get('X-Telegram-Bot-Api-Secret-Token') || '';
-      if (!secret || given !== secret) return json({ ok: false, error: 'unauthorized' }, 401, { origin });
-      if (req.method !== 'POST') return json({ ok: true, hint: 'POST here from Telegram' }, 200, { origin });
+      if (!safeEqual(secret, given)) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
+      if (req.method !== 'POST') return json({ ok: true, hint: 'POST here from Telegram' }, 200, { origin, env });
       let update;
-      try { update = await req.json(); } catch { return json({ ok: false, error: 'bad-json' }, 400, { origin }); }
+      try { update = await req.json(); } catch { return json({ ok: false, error: 'bad-json' }, 400, { origin, env }); }
       const r = await handleTelegramUpdate(update, env, env.fetchImpl || fetch).catch(e => ({ ok: false, error: String(e) }));
-      return json({ ok: true, ...r }, 200, { origin });
+      return json({ ok: true, ...r }, 200, { origin, env });
     }
 
     /* ── register the webhook (call once after deploying) ── */
     if (url.pathname === '/api/telegram/setup') {
       const secret = env.CRON_SECRET || '';
       const given = req.headers.get('X-Cron-Key') || '';
-      if(req.method!=='POST') return json({ok:false,error:'use-post'},405,{origin});
-      if (!secret || given !== secret) return json({ ok: false, error: 'unauthorized' }, 401, { origin });
-      if(!env.TELEGRAM_WEBHOOK_SECRET)return json({ok:false,error:'webhook-secret-required'},503,{origin});
+      if(req.method!=='POST') return json({ok:false,error:'use-post'},405,{origin, env});
+      if (!safeEqual(secret, given)) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
+      if(!env.TELEGRAM_WEBHOOK_SECRET)return json({ok:false,error:'webhook-secret-required'},503,{origin, env});
       const host = url.host;
       const f = env.fetchImpl || fetch;
       await clearWebhook(env, f).catch(() => {});
@@ -6112,8 +6242,8 @@ export default {
       if (req.method !== 'POST') return json({ ok: false, error: 'use-post' }, 405, { origin });
       if (!originAllowed(origin, env)) return json({ ok: false, error: 'bad-origin' }, 403, { origin });
       const caller = envAsCaller(env, req);
-      const operator = !!env.CRON_SECRET && req.headers.get('X-Cron-Key') === env.CRON_SECRET;
-      if (!caller.REQ_TOKEN && !operator) return json({ ok: false, error: 'unauthorized' }, 401, { origin });
+      const operator = safeEqual(env.CRON_SECRET, req.headers.get('X-Cron-Key'));
+      if (!caller.REQ_TOKEN && !operator) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
       const result = await sendTelegramDigest(caller);
       const status = result.ok
         ? 200
@@ -6127,9 +6257,14 @@ export default {
 
     /* GET /api/telegram/check — verify bot access to Firestore */
     if (url.pathname === '/api/telegram/check') {
-      if (req.method !== 'GET') return json({ok:false, error:'use-get'}, 405, {origin});
+      if (req.method !== 'GET') return json({ok:false, error:'use-get'}, 405, {origin, env});
+      if (env.CRON_SECRET) {
+        const caller = envAsCaller(env, req);
+        const operator = safeEqual(env.CRON_SECRET, req.headers.get('X-Cron-Key'));
+        if (!caller.REQ_TOKEN && !operator) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
+      }
       if (rateLimited('read-check:' + (req.headers.get('CF-Connecting-IP') || 'unknown'), 6, 60_000))
-        return json({ok:false, error:'rate-limited'}, 429, {origin});
+        return json({ok:false, error:'rate-limited'}, 429, {origin, env});
       if (!env.FIREBASE_API_KEY) {
         return json({ ok:false, step:'key', message:'FIREBASE_API_KEY is not set in Cloudflare.' }, 200, { origin });
       }
@@ -6151,10 +6286,10 @@ export default {
 
     /* POST /api/pdf — Quotes Studio forwards PDF directly to Telegram (multipart, not stored) */
     if (url.pathname === '/api/pdf') {
-      if (req.method !== 'POST') return json({ ok: false, error: 'use-post' }, 200, { origin });
+      if (req.method !== 'POST') return json({ ok: false, error: 'use-post' }, 405, { origin, env });
       const key = env.PDF_KEY || '';
-      if (!key) return json({ ok: false, error: 'PDF_KEY-not-set' }, 503, { origin });
-      if (req.headers.get('X-Pdf-Key') !== key) return json({ ok: false, error: 'unauthorized' }, 401, { origin });
+      if (!key) return json({ ok: false, error: 'PDF_KEY-not-set' }, 503, { origin, env });
+      if (!safeEqual(key, req.headers.get('X-Pdf-Key'))) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
 
       let form;
       try { form = await req.formData(); } catch { return json({ ok: false, error: 'bad-form' }, 400, { origin }); }
@@ -6186,6 +6321,9 @@ export default {
       if (rateLimited('mould:' + ip, limit)) return json({ ok: false, error: 'rate-limited' }, 429, { origin });
 
       const src = body.data || body || {};
+      if (src.website) return json({ ok: true, stored: false, notified: false }, 200, { origin, env }); // honeypot
+      const mouldTs = await verifyTurnstile(body.turnstile || src.turnstile, env.TURNSTILE_SECRET, ip, env.fetchImpl || fetch);
+      if (!mouldTs.ok) return json({ ok: false, error: 'turnstile-failed', detail: mouldTs.reason }, 403, { origin, env });
       const name = clean(src.name, 80);
       const phone = cleanPhone(src.phone);
       const email = clean(src.email, 120);
@@ -6218,7 +6356,8 @@ export default {
         currency: 'EGP',
         address: clean(src.address, 300),
         mapLink: clean(src.mapLink, 300),
-        location: (src.location && typeof src.location === 'object') ? src.location : null,
+        location: cleanLocation(src.location),
+        region: clean(src.region, 20).toLowerCase() === 'international' ? 'international' : 'egypt',
         status: 'pending',
         source: 'moulds-page',
         paymentLink: '',
@@ -6300,15 +6439,16 @@ export default {
      * Worker, which reads with the studio's own credentials.
      * Protect it with the MOULDS_KEY secret and/or ALLOWED_ORIGINS. */
     if (url.pathname === '/api/moulds/orders') {
-      if (req.method !== 'GET') return json({ ok: false, error: 'use-get' }, 405, { origin });
-      if (!originAllowed(origin, env)) return json({ ok: false, error: 'bad-origin' }, 403, { origin });
+      if (req.method !== 'GET') return json({ ok: false, error: 'use-get' }, 405, { origin, env });
+      if (!originAllowed(origin, env)) return json({ ok: false, error: 'bad-origin' }, 403, { origin, env });
       const key = env.MOULDS_KEY || '';
-      const given = req.headers.get('X-Moulds-Key') || url.searchParams.get('key') || '';
+      const given = req.headers.get('X-Moulds-Key') || '';
       /* A signed-in dashboard may read with its own Firebase ID token instead
-         of the MOULDS_KEY — that is what /editx sends. */
+         of the MOULDS_KEY — that is what /editx sends. Query-string keys are rejected
+         so secrets never leak into URL logs. */
       const callerEnv = envAsCaller(env, req);
       const hasCaller = !!callerEnv.REQ_TOKEN;
-      if ((!key || given !== key) && !hasCaller) return json({ ok: false, error: 'unauthorized' }, 401, { origin });
+      if (!safeEqual(key, given) && !hasCaller) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
 
       const limit = Math.max(1, Math.min(200, parseInt(url.searchParams.get('limit') || '60', 10) || 60));
       const status = clean(url.searchParams.get('status') || '', 20).toLowerCase();
@@ -6324,12 +6464,12 @@ export default {
     }
 
     if (url.pathname === '/api/moulds/approve') {
-      if (req.method !== 'POST') return json({ ok: false, error: 'use-post' }, 405, { origin });
-      if (!originAllowed(origin, env)) return json({ ok: false, error: 'bad-origin' }, 403, { origin });
+      if (req.method !== 'POST') return json({ ok: false, error: 'use-post' }, 405, { origin, env });
+      if (!originAllowed(origin, env)) return json({ ok: false, error: 'bad-origin' }, 403, { origin, env });
       const key = env.MOULDS_KEY || '';
-      const given = req.headers.get('X-Moulds-Key') || url.searchParams.get('key') || '';
+      const given = req.headers.get('X-Moulds-Key') || '';
       const callerEnv = envAsCaller(env, req);
-      if ((!key || given !== key) && !callerEnv.REQ_TOKEN) return json({ ok: false, error: 'unauthorized' }, 401, { origin });
+      if (!safeEqual(key, given) && !callerEnv.REQ_TOKEN) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
 
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad-json' }, 400, { origin }); }
@@ -6355,12 +6495,12 @@ export default {
 
     /* ── mould kit: mark delivered / back to pending ── */
     if (url.pathname === '/api/moulds/status') {
-      if (req.method !== 'POST') return json({ ok: false, error: 'use-post' }, 405, { origin });
-      if (!originAllowed(origin, env)) return json({ ok: false, error: 'bad-origin' }, 403, { origin });
+      if (req.method !== 'POST') return json({ ok: false, error: 'use-post' }, 405, { origin, env });
+      if (!originAllowed(origin, env)) return json({ ok: false, error: 'bad-origin' }, 403, { origin, env });
       const key = env.MOULDS_KEY || '';
-      const given = req.headers.get('X-Moulds-Key') || url.searchParams.get('key') || '';
+      const given = req.headers.get('X-Moulds-Key') || '';
       const callerEnv = envAsCaller(env, req);
-      if ((!key || given !== key) && !callerEnv.REQ_TOKEN) return json({ ok: false, error: 'unauthorized' }, 401, { origin });
+      if (!safeEqual(key, given) && !callerEnv.REQ_TOKEN) return json({ ok: false, error: 'unauthorized' }, 401, { origin, env });
 
       let body;
       try { body = await req.json(); } catch { return json({ ok: false, error: 'bad-json' }, 400, { origin }); }
@@ -6396,12 +6536,15 @@ export default {
     const limit = parseInt(env.RATE_LIMIT_PER_10MIN || '10', 10);
     if (rateLimited(ip, limit)) return json({ ok: false, error: 'rate-limited' }, 429, { origin });
 
+    const ts = await verifyTurnstile(body.turnstile, env.TURNSTILE_SECRET, ip, env.fetchImpl || fetch);
+    if (!ts.ok) return json({ ok: false, error: 'turnstile-failed', detail: ts.reason }, 403, { origin, env });
+
     /* ── mould kit order → instant Telegram alert with buttons ──
      * The order itself is already saved in Firestore by the page, so this
      * call is only the notification. It must never block the client. */
     if (body.type === 'mould') {
       const src = body.data || {};
-      if (src.website) return json({ ok: true, notified: true, channels: [] }, 200, { origin }); // honeypot
+      if (src.website) return json({ ok: true, notified: true, channels: [] }, 200, { origin, env }); // honeypot
       const f = env.fetchImpl || fetch;
       const order = {
         id: clean(src.ref, 60),
@@ -6420,7 +6563,7 @@ export default {
         paymentLink: '',
       };
       if (!order.name || !order.phone) {
-        return json({ ok: false, error: 'missing-fields' }, 422, { origin });
+        return json({ ok: false, error: 'missing-fields' }, 422, { origin, env });
       }
       const text = formatMouldOrder(order);
       const tg = env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID
@@ -6443,11 +6586,8 @@ export default {
           { c: 'ntfy', ok: !!ntfy.ok },
           { c: 'email-staff', ok: !!staffMail.ok },
         ],
-      }, 200, { origin });
+      }, 200, { origin, env });
     }
-
-    const ts = await verifyTurnstile(body.turnstile, env.TURNSTILE_SECRET, ip, env.fetchImpl || fetch);
-    if (!ts.ok) return json({ ok: false, error: 'turnstile-failed', detail: ts.reason }, 403, { origin });
 
     // ── payload ──
     const type = body.type === 'message' ? 'message' : 'booking';
