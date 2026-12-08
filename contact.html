@@ -3,331 +3,400 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact &amp; Private Quotations — EGYGRILLZ Cairo</title>
-  <meta name="description" content="Contact EGYGRILLZ in Heliopolis, Cairo for custom grillz quotations, order tracking, press inquiries, and worldwide shipping. WhatsApp +20 100 035 3839 or email egygrillz@gmail.com.">
-  <meta name="robots" content="index, follow">
-  <meta name="theme-color" content="#0D0D0D">
-  <link rel="canonical" href="https://egygrillz.com/contact">
+  <title>Contact – EGYGRILLZ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Arimo:wght@400;500;700&family=Alex+Brush&display=swap" rel="stylesheet">
+  <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></noscript>
 
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96">
-  <link rel="shortcut icon" href="/favicon.ico">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/site.webmanifest">
+  <!-- Firebase Compat SDK -->
+  <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script data-cfasync="false" src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-check-compat.js"></script>
 
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="EGYGRILLZ">
-  <meta property="og:title" content="Contact &amp; Quotations — EGYGRILLZ">
-  <meta property="og:description" content="Reach our Cairo custom dental jewelry studio for quotes, fittings, and global orders.">
-  <meta property="og:url" content="https://egygrillz.com/contact">
-  <meta property="og:image" content="https://egygrillz.com/assets/optimized/og-image.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://egygrillz.com/assets/optimized/og-image.jpg">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css">
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "ContactPage",
-        "name": "Contact EGYGRILLZ",
-        "url": "https://egygrillz.com/contact"
-      },
-      {
-        "@type": "BreadcrumbList",
-        "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://egygrillz.com/" },
-          { "@type": "ListItem", "position": 2, "name": "Contact", "item": "https://egygrillz.com/contact" }
-        ]
-      }
-    ]
-  }
+  <script data-cfasync="false">
+    function toggleMenu() {
+      document.querySelector('.main-nav').classList.toggle('active');
+      document.body.classList.toggle('menu-open');
+    }
   </script>
 
   <style>
-    .contact-grid {
-      display: grid;
-      grid-template-columns: 0.9fr 1.1fr;
-      gap: clamp(32px, 5vw, 72px);
-      align-items: start;
+    :root { --bg:#FAFAF9; --text:#1a1a1a; --muted:#888; --border:rgba(0,0,0,0.08); }
+    *,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { font-family:'Arimo',sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
+    body.menu-open { overflow:hidden; }
+    a { text-decoration:none; color:inherit; }
+    img,video { display:block; max-width:100%; pointer-events:none; -webkit-user-drag:none; -webkit-touch-callout:none; }
+    ::selection { background:transparent; }
+
+    header { position:fixed; top:0; left:0; right:0; height:60px; background:var(--bg); border-bottom:1px solid var(--border); z-index:1000; display:flex; align-items:center; justify-content:space-between; padding:0 5%; transition:transform 0.4s cubic-bezier(0.4,0,0.2,1); }
+    header.hidden { transform:translateY(-100%); }
+    .floating-logo { position:fixed; top:20px; left:0; right:0; display:flex; align-items:center; justify-content:center; z-index:999; pointer-events:none; opacity:0; transform:translateY(-10px); transition:opacity 0.4s ease,transform 0.4s ease; }
+    .floating-logo.visible { opacity:1; transform:translateY(0); pointer-events:auto; }
+    .floating-logo a { font-family:'Playfair Display',serif; font-size:18px; font-weight:700; letter-spacing:4px; color:#fff; text-shadow:0 1px 8px rgba(0,0,0,0.5); }
+    .logo-text { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; letter-spacing:2px; color:var(--text); }
+    .main-nav { display:flex; gap:20px; }
+    .main-nav a { color:var(--text); font-size:11px; text-transform:uppercase; letter-spacing:1px; transition:color 0.3s; }
+    .main-nav a:hover { color:#666; }
+    .nav-active { font-weight:900; border-bottom:1px solid var(--text); }
+    .menu-toggle { display:none; flex-direction:column; gap:6px; background:none; border:none; cursor:pointer; }
+    .menu-toggle span { width:25px; height:1.5px; background:var(--text); display:block; }
+    @media(max-width:980px) {
+      .menu-toggle { display:flex; }
+      .main-nav { position:fixed; top:60px; right:-100%; width:100%; background:var(--bg); flex-direction:column; padding:10px 5%; transition:0.4s cubic-bezier(0.4,0,0.2,1); box-shadow:0 5px 10px rgba(0,0,0,0.05); z-index:1100; }
+      .main-nav.active { right:0; }
+      .main-nav a { font-size:12px; padding:12px 0; border-bottom:1px solid rgba(0,0,0,0.06); width:100%; }
     }
-    .info-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: clamp(24px, 3vw, 38px);
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
+
+    .contact-container { max-width:1200px; margin:100px auto 0; padding:0 6% 120px; display:grid; grid-template-columns:1fr 1fr; gap:80px; }
+    .contact-info h1 { font-family:'Playfair Display',serif; font-size:clamp(32px,5vw,48px); text-transform:uppercase; letter-spacing:3px; margin-bottom:30px; font-weight:400; }
+    .detail-item { margin-bottom:35px; }
+    .detail-item h3 { font-size:11px; text-transform:uppercase; letter-spacing:2px; color:var(--muted); margin-bottom:10px; }
+    .detail-item p, .detail-item a { font-size:17px; color:var(--text); display:block; line-height:1.6; }
+    .detail-item a:hover { color:#666; }
+
+    .contact-form { background:#fff; padding:40px; border:1px solid var(--border); border-radius:2px; }
+    .contact-form h2 { font-family:'Playfair Display',serif; font-size:24px; margin-bottom:30px; text-transform:uppercase; letter-spacing:2px; font-weight:400; }
+    .form-group { margin-bottom:20px; }
+    .form-group input,.form-group textarea {
+      width:100%; padding:15px; border:1px solid var(--border); background:#fff;
+      font-family:'Arimo',sans-serif; font-size:14px; outline:none; transition:0.3s;
+      color:var(--text); border-radius:2px;
     }
-    .info-block {
-      padding-bottom: 18px;
-      border-bottom: 1px solid var(--border);
+    .form-group input:focus,.form-group textarea:focus { border-color:var(--text); }
+    .submit-btn {
+      width:100%; padding:15px; background:var(--text); color:var(--bg); border:1px solid var(--text);
+      font-family:'Arimo',sans-serif; text-transform:uppercase; letter-spacing:3px; font-size:10px;
+      font-weight:700; cursor:pointer; transition:0.25s; border-radius:2px;
     }
-    .info-block:last-child { border-bottom: none; padding-bottom: 0; }
-    .info-label {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    .info-val {
-      font-family: var(--font-serif);
-      font-size: 1.32rem;
-      line-height: 1.35;
-      color: var(--ink);
-    }
-    .info-val a:hover { text-decoration: underline; }
-    .form-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: clamp(26px, 3.5vw, 44px);
-    }
-    .form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    .form-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-    .hp-field {
-      position: absolute !important;
-      left: -9999px !important;
-      width: 1px !important;
-      height: 1px !important;
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
-    @media (max-width: 860px) {
-      .contact-grid { grid-template-columns: 1fr; }
-      .form-row-2 { grid-template-columns: 1fr; }
-    }
+    .submit-btn:hover:not(:disabled) { background:transparent; color:var(--text); }
+    .submit-btn:disabled { background:#ccc; border-color:#ccc; color:#fff; cursor:not-allowed; }
+    .error-msg { font-size:12px; color:#636363; margin-top:12px; display:none; }
+
+    @media(max-width:900px) { .contact-container { grid-template-columns:1fr; gap:50px; margin-top:80px; } .contact-info h1 { font-size:36px; } }
+
+    .cta-band { background:#fff; color:var(--text); text-align:center; padding:90px 5%; border-top:1px solid var(--border); }
+    .cta-band .eyebrow { font-size:9px; letter-spacing:5px; text-transform:uppercase; color:#aaa; margin-bottom:12px; }
+    .cta-band h2 { font-family:'Playfair Display',serif; font-weight:400; font-size:clamp(22px,3.5vw,42px); letter-spacing:3px; text-transform:uppercase; line-height:1.2; margin-bottom:14px; color:var(--text); }
+    .cta-band p { font-size:13px; color:#999; max-width:480px; margin:0 auto 40px; line-height:1.75; }
+    .cta-btns { display:flex; justify-content:center; gap:14px; flex-wrap:wrap; }
+    .cta-btn-dark { display:inline-block; font-size:10px; letter-spacing:3px; text-transform:uppercase; border:1px solid #aaa; padding:15px 38px; color:#666; transition:0.25s; }
+    .cta-btn-dark:hover { background:#666; color:#fff; border-color:#666; }
+    .cta-btn-outline { display:inline-block; font-size:10px; letter-spacing:3px; text-transform:uppercase; border:1px solid #ddd; padding:15px 38px; color:#aaa; transition:0.25s; }
+    .cta-btn-outline:hover { border-color:#aaa; color:#666; }
+
+    footer { background:#fff; color:var(--text); padding:50px 5% 20px; }
+    .footer-main { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:40px; padding-bottom:40px; border-bottom:1px solid #eee; }
+    .footer-col h4 { font-size:11px; text-transform:uppercase; letter-spacing:2px; margin-bottom:20px; color:#999; }
+    .footer-col p { font-size:13px; color:#888; max-width:300px; line-height:1.6; }
+    .footer-col a { display:block; color:#333; font-size:12px; margin-bottom:8px; transition:0.3s; }
+    .footer-col a:hover { color:#000; }
+    .footer-bottom { padding-top:25px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
+    .footer-logo-img { height:40px; width:auto; filter:brightness(0); }
+    .ceo-wrap { display:flex; align-items:center; gap:8px; }
+    .ceo-label { font-size:7px; color:#aaa; text-transform:uppercase; letter-spacing:1px; }
+    .ceo-name { font-family:'Alex Brush'; font-size:14px; color:#666; }
+    .legal-text { font-size:9px; color:#aaa; text-transform:uppercase; }
+    .footer-icons a { color:#333; margin-right:14px; font-size:16px; transition:0.3s; }
+    .footer-icons a:hover { color:#000; }
+    @media(max-width:768px) { .footer-main { grid-template-columns:1fr; text-align:center; gap:30px; } .footer-col { display:flex; flex-direction:column; align-items:center; } .footer-bottom { flex-direction:column; text-align:center; } }
   </style>
+  <link rel="canonical" href="https://egygrillz.com/contact">
+  <link rel="stylesheet" href="/assets/site-footer.css">
 </head>
 <body>
-  <header id="site-header"></header>
 
-  <main id="main-content">
-    <section class="page-hero">
-      <div class="container">
-        <nav class="breadcrumbs" aria-label="Breadcrumb">
-          <a href="/" data-i18n="nav.home">Home</a>
-          <span aria-hidden="true">/</span>
-          <span data-i18n="nav.contact">Contact</span>
-        </nav>
-        <span class="eyebrow" data-en="Direct Concierge · Quotations · Press" data-ar="تواصل مباشر · عروض الأسعار · الاستفسارات">Direct Concierge · Quotations · Press</span>
-        <h1 class="display-lg" style="margin-top:10px;" data-en="Get in Touch" data-ar="تواصل معنا">Get in Touch</h1>
-        <p class="lead page-hero-lead" data-en="Send us your design idea, request a quotation, or ask about shipping and clinical visits. We typically respond within 12 hours on business days." data-ar="أرسل فكرة تصميمك، اطلب عرض سعر، أو استفسر عن الشحن وزيارة العيادة. نرد عادةً خلال ١٢ ساعة في أيام العمل.">Send us your design idea, request a quotation, or ask about shipping and clinical visits. We typically respond within 12 hours on business days.</p>
+  <div class="floating-logo" id="floating-logo"><a href="/">EGYGRILLZ</a></div>
+
+  <header id="site-header">
+    <a href="/" class="logo-text">EGYGRILLZ</a>
+    <button class="menu-toggle" aria-label="Menu" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+    <nav class="main-nav">
+      <a href="/">Home</a>
+      <a href="latest-designs">Latest</a>
+      <a href="booking">Schedule</a>
+      <a href="grillz-gallery">Gallery</a>
+      <a href="golds">Golds</a>
+      <a href="diamonds">Diamonds</a>
+      <a href="silvers">Silvers</a>
+      <a href="about">About</a>
+      <a href="contact" class="nav-active">Contact</a>
+    </nav>
+  </header>
+
+  <div class="contact-container">
+    <div class="contact-info">
+      <h1>Get in Touch</h1>
+      <div class="detail-item">
+        <h3>Our Location</h3>
+        <p><strong>Inside Smart Smile Clinics</strong></p>
+        <p>38 Abou Bakr EL-Sdeek, Heliopolis</p>
+        <p>Floor 5, Apt 504, Cairo, Egypt</p>
       </div>
-    </section>
+      <div class="detail-item">
+        <h3>Email</h3>
+        <a href="mailto:egygrillz@gmail.com">egygrillz@gmail.com</a>
+      </div>
+      <div class="detail-item">
+        <h3>Follow</h3>
+        <a href="https://instagram.com/egygrillz" target="_blank" rel="noopener noreferrer">Instagram / @egygrillz</a>
+      </div>
+    </div>
 
-    <section class="section">
-      <div class="container">
-        <div class="contact-grid">
-          <aside class="info-card">
-            <div class="info-block">
-              <div class="info-label" data-en="Studio &amp; Clinic" data-ar="العيادة والأتيليه">Studio &amp; Clinic</div>
-              <div class="info-val">
-                <a href="https://maps.app.goo.gl/moxe6qaKtbhKfzFD8" target="_blank" rel="noopener noreferrer" data-en="Inside Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Floor 5, Apt 504, Heliopolis, Cairo" data-ar="داخل عيادات سمارت سمايل، ٣٨ أبو بكر الصديق، الدور ٥، شقة ٥٠٤، مصر الجديدة، القاهرة">Inside Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Floor 5, Apt 504, Heliopolis, Cairo</a>
-              </div>
-              <p class="muted" style="font-size:0.82rem;margin-top:6px;" data-en="In-person visits by confirmed appointment only." data-ar="الزيارة بحجز موعد مؤكد مسبقاً فقط.">In-person visits by confirmed appointment only.</p>
-            </div>
+    <div class="contact-form">
+      <div id="form-wrapper">
+        <h2>Send a Message</h2>
+        <div class="form-group"><input type="text" id="c-name" placeholder="Your Name" required></div>
+        <div class="form-group"><input type="email" id="c-email" placeholder="Email Address" required></div>
+        <div class="form-group"><input type="tel" id="c-phone" placeholder="Phone / WhatsApp (optional)"></div>
+        <div class="form-group"><textarea id="c-message" rows="5" placeholder="How can we help?" required></textarea></div>
+        <div class="error-msg" id="c-error">Oops! There was a problem. Please try again.</div>
+        <button id="submit-btn" class="submit-btn" onclick="sendMessage()">Send Message</button>
+      </div>
+      <div id="success-message" style="display:none;text-align:center;padding:40px 20px;">
+        <h2 style="font-family:'Playfair Display',serif;text-transform:uppercase;letter-spacing:2px;font-weight:400;">Thank You</h2>
+        <p style="font-size:13px;color:var(--muted);margin-top:14px;letter-spacing:1px;">Your message has been sent. We will get back to you shortly.</p>
+      </div>
+    </div>
+  </div>
 
-            <div class="info-block">
-              <div class="info-label" data-en="Hours (Cairo Time)" data-ar="مواعيد العمل (بتوقيت القاهرة)">Hours (Cairo Time)</div>
-              <div class="info-val" data-en="Saturday – Thursday · 4:00 PM – 10:00 PM" data-ar="السبت – الخميس · ٤:٠٠ مساءً – ١٠:٠٠ مساءً">Saturday – Thursday · 4:00 PM – 10:00 PM</div>
-              <p class="muted" style="font-size:0.82rem;margin-top:4px;" data-en="Fridays closed." data-ar="الجمعة إجازة.">Fridays closed.</p>
-            </div>
+  <div class="cta-band">
+    <div class="eyebrow">Begin Your Journey</div>
+    <h2>Book Your Appointment</h2>
+    <p>Ready for a set that's uniquely yours? Schedule a fitting or reach out — we serve clients across Egypt and ship worldwide.</p>
+    <div class="cta-btns">
+      <a href="booking" class="cta-btn-dark">Schedule Appointment</a>
+      <a href="#c-name" class="cta-btn-outline">Contact Us</a>
+    </div>
+  </div>
 
-            <div class="info-block">
-              <div class="info-label" data-en="Phone &amp; WhatsApp" data-ar="الهاتف وواتساب">Phone &amp; WhatsApp</div>
-              <div class="info-val" dir="ltr" style="text-align:start;"><a href="tel:+201000353839">+20 100 035 3839</a></div>
-              <div style="margin-top:10px;">
-                <a class="btn btn--outline btn--sm" href="https://wa.me/201000353839?text=Hi%20EGYGRILLZ!" target="_blank" rel="noopener noreferrer" data-en="Chat on WhatsApp" data-ar="محادثة واتساب">Chat on WhatsApp</a>
-              </div>
-            </div>
-
-            <div class="info-block">
-              <div class="info-label" data-en="Email" data-ar="البريد الإلكتروني">Email</div>
-              <div class="info-val"><a href="mailto:egygrillz@gmail.com">egygrillz@gmail.com</a></div>
-            </div>
-
-            <div class="info-block">
-              <div class="info-label" data-en="Quick Actions" data-ar="روابط سريعة">Quick Actions</div>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
-                <a href="/booking" class="btn btn--primary btn--sm" data-i18n="nav.booking">Book Fitting</a>
-                <a href="/moulds" class="btn btn--subtle btn--sm" data-i18n="nav.moulds">Mould Kits</a>
-              </div>
-            </div>
-          </aside>
-
-          <div class="form-card">
-            <span class="eyebrow" data-en="Send a Message" data-ar="أرسل رسالة">Send a Message</span>
-            <h2 class="display-md" style="margin-block:8px 22px;" data-en="Private Inquiry Form" data-ar="نموذج الاستفسار الخاص">Private Inquiry Form</h2>
-
-            <form id="contact-form" class="form-stack" novalidate>
-              <div class="hp-field" aria-hidden="true">
-                <label for="c-website">Website</label>
-                <input type="text" id="c-website" name="website" tabindex="-1" autocomplete="off">
-              </div>
-
-              <div class="form-row-2">
-                <div class="field">
-                  <label class="field-label" for="c-name" data-en="Full Name *" data-ar="الاسم الكامل *">Full Name *</label>
-                  <input class="input" type="text" id="c-name" name="name" required maxlength="100" autocomplete="name" placeholder="Your full name">
-                </div>
-                <div class="field">
-                  <label class="field-label" for="c-phone" data-en="WhatsApp / Phone" data-ar="رقم الهاتف / واتساب">WhatsApp / Phone</label>
-                  <input class="input" type="tel" id="c-phone" name="phone" maxlength="40" autocomplete="tel" placeholder="+20 100 000 0000" dir="ltr">
-                </div>
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="c-email" data-en="Email Address *" data-ar="البريد الإلكتروني *">Email Address *</label>
-                <input class="input" type="email" id="c-email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" dir="ltr">
-              </div>
-
-              <div class="field">
-                <label class="field-label" for="c-message" data-en="Message / Design Details *" data-ar="الرسالة / تفاصيل التصميم *">Message / Design Details *</label>
-                <textarea class="textarea" id="c-message" name="message" required maxlength="2000" rows="5" placeholder="Tell us your preferred metal (18K/21K gold, 925 silver, titanium), tooth count, stone style, or question..."></textarea>
-              </div>
-
-              <div id="c-error" class="alert alert--error" role="alert" style="display:none;"></div>
-              <div id="c-success" class="alert alert--success" role="status" style="display:none;"></div>
-
-              <button type="submit" id="submit-btn" class="btn btn--primary btn--block" data-en="Send Inquiry" data-ar="إرسال الرسالة">Send Inquiry</button>
-              <p class="field-hint" data-en="Prefer sending reference photos? Tap WhatsApp above for the fastest quote." data-ar="تفضل إرسال صور للتصميم؟ استخدم واتساب للحصول على أسرع رد.">Prefer sending reference photos? Tap WhatsApp above for the fastest quote.</p>
-            </form>
-          </div>
+  <footer class="egygz-footer" id="site-footer">
+  <div class="egygz-footer-container">
+    <div class="egygz-footer-grid">
+      <div>
+        <a href="/" class="egygz-footer-brand-row" aria-label="EGYGRILLZ Home">
+          <img src="/assets/optimized/logo_white-600.png" alt="EGYGRILLZ" width="49" height="30" loading="lazy">
+          <span class="egygz-footer-wordmark">EGYGRILLZ</span>
+        </a>
+        <p class="egygz-footer-tagline">Egypt’s first custom dental jewelry house operating inside a licensed dental clinic. Hallmarked 18K &amp; 21K gold, 925 sterling silver, titanium, and VVS diamonds — handcrafted in Cairo since 2021.</p>
+        <div class="egygz-footer-socials">
+          <a class="egygz-social-btn" href="https://instagram.com/egygrillz" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://www.tiktok.com/@egygrillz" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 5.8A4.8 4.8 0 0 1 15 2.5h-3.1v12.8a2.7 2.7 0 1 1-2.7-2.8c.3 0 .6 0 .8.1V9.4a5.8 5.8 0 1 0 5 5.8V8.8a7.8 7.8 0 0 0 4.5 1.4V7.1a4.7 4.7 0 0 1-2.9-1.3z"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://www.facebook.com/egygrillz" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.6h2.6l.4-3h-3V8.5c0-.9.3-1.5 1.5-1.5h1.6V4.3c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.1H7.6v3h2.6V21h3.3z"/></svg>
+          </a>
+          <a class="egygz-social-btn" href="https://wa.me/201000353839" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2a9.9 9.9 0 0 0-8.48 15l-1.1 4 4.1-1.08A9.9 9.9 0 1 0 12.04 2zm0 18.1a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-2.44.64.65-2.37-.2-.31a8.2 8.2 0 1 1 6.47 3.36zm4.5-6.15c-.25-.12-1.46-.72-1.69-.8-.22-.09-.39-.13-.55.12-.16.25-.63.8-.78.96-.14.17-.29.19-.53.06a6.7 6.7 0 0 1-1.98-1.22 7.4 7.4 0 0 1-1.37-1.7c-.14-.25-.02-.38.1-.5.12-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.55-1.33-.76-1.83-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.66.31-.22.25-.86.84-.86 2.05s.88 2.38 1 2.54c.13.17 1.73 2.65 4.2 3.71.59.25 1.05.4 1.4.52.59.19 1.13.16 1.55.1.48-.07 1.46-.6 1.67-1.17.2-.58.2-1.07.14-1.17-.06-.1-.22-.16-.47-.29z"/></svg>
+          </a>
         </div>
       </div>
-    </section>
-  </main>
+      <div>
+        <h2 class="egygz-footer-heading">Collections</h2>
+        <ul class="egygz-footer-list">
+          <li><a href="/golds">Golds</a></li>
+          <li><a href="/silvers">Silvers</a></li>
+          <li><a href="/diamonds">Diamonds</a></li>
+          <li><a href="/latest-designs">Latest Designs</a></li>
+          <li><a href="/grillz-gallery">Gallery</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="egygz-footer-heading">Atelier</h2>
+        <ul class="egygz-footer-list">
+          <li><a href="/booking">Book Fitting</a></li>
+          <li><a href="/moulds">Mould Kits</a></li>
+          <li><a href="/about">Our Story</a></li>
+          <li><a href="/shipping">Care &amp; Shipping</a></li>
+          <li><a href="/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2 class="egygz-footer-heading">Visit Studio</h2>
+        <ul class="egygz-footer-list">
+          <li>
+            <a href="https://maps.app.goo.gl/moxe6qaKtbhKfzFD8" target="_blank" rel="noopener noreferrer" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 1 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+              <span>Inside Smart Smile Clinics, 38 Abou Bakr El-Sedeek, Floor 5, Apt 504, Heliopolis, Cairo</span>
+            </a>
+          </li>
+          <li>
+            <span class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Sat – Thu · 4:00 PM – 10:00 PM (Cairo Time)</span>
+            </span>
+          </li>
+          <li>
+            <a href="tel:+201000353839" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2C9.8 21 3 14.2 3 6a2 2 0 0 1 2-2z"/></svg>
+              <span dir="ltr">+20 100 035 3839</span>
+            </a>
+          </li>
+          <li>
+            <a href="mailto:egygrillz@gmail.com" class="egygz-footer-meta-line">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><polyline points="3.5 6 12 13 20.5 6"/></svg>
+              <span>egygrillz@gmail.com</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="egygz-footer-bottom">
+      <span>&copy; 2026 EGYGRILLZ. All rights reserved.</span>
+      <div class="egygz-footer-legal">
+        <a href="/terms">Terms &amp; Conditions</a>
+        <a href="/privacy">Privacy Policy</a>
+        <span>Handcrafted in Cairo · Licensed Dental Clinic</span>
+      </div>
+    </div>
+  </div>
+</footer>
 
-  <footer id="site-footer"></footer>
+  <script data-cfasync="false">
+    // ── FIREBASE INIT ──
+    var db;
+    try {
+      firebase.initializeApp({
+        apiKey: "AIzaSyDg8i3Bk1LVvScITFL1rDd5NSa0B5TjBZk",
+        authDomain: "egygrillz-studio.firebaseapp.com",
+        projectId: "egygrillz-studio",
+        storageBucket: "egygrillz-studio.firebasestorage.app",
+        messagingSenderId: "1022362401463",
+        appId: "1:1022362401463:web:fec76b9c73e24d9cfeeb32"
+      });
+      firebase.appCheck().activate('6LcUCdQtAAAAAFgAXGJeXAb2GrIWzM1B1Dm1ZGUj', true);
+    db = firebase.firestore();
+    } catch(e) { console.error('Firebase init failed:', e); }
 
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js" defer></script>
-  <script src="/assets/egygz-notify.js" defer></script>
-  <script src="/assets/catalog.js" defer></script>
-  <script src="/assets/site-ui.js" defer></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      var db = null;
-      var sending = false;
+    // ── HEADER SCROLL ──
+    (function(){
+      var header = document.getElementById('site-header');
+      var floatLogo = document.getElementById('floating-logo');
+      var lastY = window.scrollY;
+      window.addEventListener('scroll', function() {
+        var y = window.scrollY;
+        var hiding = y > lastY && y > 80;
+        header.classList.toggle('hidden', hiding);
+        floatLogo.classList.toggle('visible', hiding);
+        lastY = y;
+      }, { passive: true });
+    })();
+
+
+    var sendingContact = false;
+
+    // Pre-fill design quotation request or calculator code when arriving from ?design= or ?code=
+    (function prefillContactInquiry() {
       try {
-        if (window.firebase) {
-          if (!firebase.apps.length) {
-            firebase.initializeApp({
-              apiKey: 'AIzaSyDg8i3Bk1LVvScITFL1rDd5NSa0B5TjBZk',
-              authDomain: 'egygrillz-studio.firebaseapp.com',
-              projectId: 'egygrillz-studio',
-              storageBucket: 'egygrillz-studio.firebasestorage.app',
-              messagingSenderId: '899416346251',
-              appId: '1:899416346251:web:1a4e42f19bf49674e8a4ad'
-            });
-          }
-          db = firebase.firestore();
-        }
-      } catch (e) { console.warn('Firebase init note:', e); }
-
-      // Pre-fill message when arriving from a design page or quote code
-      try {
-        var params = new URLSearchParams(location.search);
-        var design = (params.get('design') || '').trim();
-        var code = (params.get('code') || '').trim();
+        var sp = new URLSearchParams(window.location.search);
+        var design = (sp.get('design') || '').trim();
+        var code = (sp.get('code') || sp.get('c') || '').trim();
         var msgEl = document.getElementById('c-message');
-        if (msgEl && !msgEl.value) {
-          if (design) msgEl.value = 'Hi EGYGRILLZ, I would like a quotation for "' + design + '".\n';
-          else if (code) msgEl.value = 'Hi EGYGRILLZ, I would like to confirm my custom grillz design.\nDesign Code: ' + code + '\n';
+        if (!msgEl || msgEl.value.trim()) return;
+        if (design && code) {
+          msgEl.value = 'Hi EGYGRILLZ, I would like a quotation for "' + design + '".\nCalculator Code: ' + code + '\n';
+        } else if (design) {
+          msgEl.value = 'Hi EGYGRILLZ, I would like a quotation for "' + design + '".\n';
+        } else if (code) {
+          msgEl.value = 'Hi EGYGRILLZ, I would like to confirm my custom grillz design.\nDesign Code: ' + code + '\n';
         }
-      } catch (_) {}
+      } catch (e) {}
+    })();
 
-      var form = document.getElementById('contact-form');
+    function showContactError(msg) {
       var errEl = document.getElementById('c-error');
-      var okEl = document.getElementById('c-success');
-      var btn = document.getElementById('submit-btn');
+      if (!errEl) return;
+      errEl.textContent = msg;
+      errEl.style.display = 'block';
+    }
 
-      function showErr(msg) {
-        okEl.style.display = 'none';
-        errEl.textContent = msg;
-        errEl.style.display = 'block';
+    async function sendMessage() {
+      if (sendingContact) return;
+      var name = (document.getElementById('c-name').value || '').trim();
+      var email = (document.getElementById('c-email').value || '').trim();
+      var message = (document.getElementById('c-message').value || '').trim();
+      var phone   = (document.getElementById('c-phone') ? document.getElementById('c-phone').value : '').trim();
+
+      if (name.length < 2) {
+        document.getElementById('c-name').focus();
+        showContactError('Please enter your name.');
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        document.getElementById('c-email').focus();
+        showContactError('Please enter a valid email address so we can reply.');
+        return;
+      }
+      if (message.length < 3) {
+        document.getElementById('c-message').focus();
+        showContactError('Please enter your message.');
+        return;
       }
 
-      form.addEventListener('submit', async function (e) {
-        e.preventDefault();
-        if (sending) return;
-        var hp = (document.getElementById('c-website').value || '').trim();
-        if (hp) { form.reset(); return; }
+      sendingContact = true;
+      var btn = document.getElementById('submit-btn');
+      var errEl = document.getElementById('c-error');
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      if (errEl) errEl.style.display = 'none';
 
-        var name = (document.getElementById('c-name').value || '').trim();
-        var phone = (document.getElementById('c-phone').value || '').trim();
-        var email = (document.getElementById('c-email').value || '').trim();
-        var message = (document.getElementById('c-message').value || '').trim();
+      var savedId = '';
+      var savedDb = false;
+      var notified = false;
 
-        if (name.length < 2) { document.getElementById('c-name').focus(); return showErr('Please enter your full name.'); }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { document.getElementById('c-email').focus(); return showErr('Please enter a valid email address so we can reply.'); }
-        if (message.length < 3) { document.getElementById('c-message').focus(); return showErr('Please enter your message.'); }
-
-        sending = true;
-        errEl.style.display = 'none';
-        okEl.style.display = 'none';
-        btn.disabled = true;
-        var prevLabel = btn.textContent;
-        btn.textContent = window.EGYUI && window.EGYUI.getLang() === 'ar' ? 'جاري الإرسال…' : 'Sending…';
-
-        var savedDb = false;
-        var notified = false;
-
-        if (db) {
-          try {
-            await db.collection('messages').add({
-              name: name,
-              email: email,
-              phone: phone,
-              message: message,
-              read: false,
-              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            });
-            savedDb = true;
-          } catch (err) {
-            console.warn('Firestore message write:', err);
-          }
+      // 1. Save to Firestore
+      if (db) {
+        try {
+          var docRef = await db.collection('messages').add({
+            name: name,
+            email: email,
+            phone: phone,
+            message: message,
+            read: false,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          savedId = docRef && docRef.id ? docRef.id : '';
+          savedDb = true;
+        } catch (err) {
+          console.error('Contact Firestore save error:', err);
         }
+      }
 
-        if (window.egygzNotify && typeof window.egygzNotify.send === 'function') {
-          try {
-            var r = await window.egygzNotify.send('contact', { name: name, email: email, phone: phone, message: message });
-            notified = !!(r && (r.ok || r.notified));
-          } catch (_) {}
+      // 2. Worker notification (Telegram/WhatsApp/Email backup)
+      try {
+        if (window.EGYGZ && EGYGZ.notify && typeof EGYGZ.notify.message === 'function') {
+          var nRes = await EGYGZ.notify.message({
+            name: name, phone: phone, email: email, message: message, ref: savedId
+          });
+          if (nRes && nRes.ok) notified = true;
         }
+      } catch (e) { console.warn('notify skipped', e); }
 
-        sending = false;
-        btn.disabled = false;
-        btn.textContent = prevLabel;
+      sendingContact = false;
+      btn.disabled = false;
+      btn.textContent = 'Send Message';
 
-        if (savedDb || notified) {
-          form.reset();
-          okEl.textContent = window.EGYUI && window.EGYUI.getLang() === 'ar'
-            ? 'تم استلام رسالتك بنجاح! سيتواصل معك فريقنا قريباً.'
-            : 'Thank you — your message has been received. Our concierge will reply shortly.';
-          okEl.style.display = 'block';
-        } else {
-          showErr('Could not submit automatically right now. Please message us directly on WhatsApp (+20 100 035 3839) or email egygrillz@gmail.com.');
-        }
-      });
+      if (!savedDb && !notified) {
+        showContactError('We could not send your message right now. Please check your connection and try again, or message us on Instagram @egygrillz.');
+        return;
+      }
+
+      document.getElementById('form-wrapper').style.display = 'none';
+      document.getElementById('success-message').style.display = 'block';
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        var nav = document.querySelector('.main-nav');
+        if (nav) nav.classList.remove('active');
+        document.body.classList.remove('menu-open');
+      }
     });
   </script>
+<script src="/assets/egygz-notify.js?v=4" defer></script>
 </body>
 </html>

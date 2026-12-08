@@ -23,9 +23,7 @@ jobs:
           node --check cloudflare-worker.js
           node --check worker.js
           node --check sw.js
-          node --check assets/site-ui.js
           node --check assets/catalog.js
-          node --check assets/catalog-page.js
           node --check assets/crops.js
           node --check assets/booking-secure.js
 
