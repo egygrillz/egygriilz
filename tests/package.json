@@ -2,7 +2,7 @@
   "name": "egygrillz-studio-checks",
   "private": true,
   "scripts": {
-    "unit": "node --test studio-orders.test.mjs design-reminders.test.mjs order-delivery.test.mjs order-recipe.test.mjs worker-order-desk.test.mjs enamel-laser.test.mjs",
+    "unit": "node --test studio-orders.test.mjs design-reminders.test.mjs order-delivery.test.mjs order-recipe.test.mjs worker-order-desk.test.mjs enamel-laser.test.mjs storefront.test.mjs",
     "rules": "node --test firestore-rules.test.mjs",
     "browser": "node order-journey.mjs && node design-journey.mjs && node pave-journey.mjs && node order-account-journey.mjs && node studio-access-journey.mjs"
   },

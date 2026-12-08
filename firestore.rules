@@ -145,15 +145,63 @@ service cloud.firestore {
       allow read, create, update, delete: if isStaff();
     }
 
-    /* Client phone numbers and home addresses — staff only. This is the
-       collection the dashboard reported as permission-denied. */
+    /* Client phone numbers and home addresses — staff only for reads/updates.
+       Primary path is the Worker (/api/moulds/order) which recomputes pricing
+       server-side. Fallback public create strictly validates schema, forces
+       status == 'pending' and empty paymentLink, and bounds all field sizes. */
     match /mould_orders/{docId} {
-      allow create: if true;          // /moulds places the order from the website
+      allow create: if isStaff() || (
+        request.resource.data.keys().hasAll([
+          'arches', 'archCount', 'mouldPrice', 'perArch', 'deliveryFee', 'total',
+          'currency', 'name', 'phone', 'email', 'address', 'status', 'source',
+          'paymentLink', 'createdAt'
+        ])
+        && request.resource.data.keys().hasOnly([
+          'arches', 'archCount', 'mouldPrice', 'perArch', 'deliveryFee', 'total',
+          'currency', 'name', 'phone', 'email', 'address', 'location', 'mapLink',
+          'region', 'status', 'source', 'paymentLink', 'createdAt'
+        ])
+        && request.resource.data.status == 'pending'
+        && request.resource.data.paymentLink == ''
+        && request.resource.data.source == 'moulds-page'
+        && request.resource.data.currency in ['EGP', 'USD']
+        && request.resource.data.arches in ['upper', 'lower', 'both']
+        && request.resource.data.archCount in [1, 2]
+        && ((request.resource.data.arches == 'both' && request.resource.data.archCount == 2)
+          || (request.resource.data.arches in ['upper', 'lower'] && request.resource.data.archCount == 1))
+        && request.resource.data.perArch is number && request.resource.data.perArch >= 0 && request.resource.data.perArch <= 100000
+        && request.resource.data.mouldPrice is number && request.resource.data.mouldPrice >= 0 && request.resource.data.mouldPrice <= 200000
+        && request.resource.data.deliveryFee is number && request.resource.data.deliveryFee >= 0 && request.resource.data.deliveryFee <= 50000
+        && request.resource.data.total is number && request.resource.data.total >= 0
+        && request.resource.data.total == request.resource.data.mouldPrice + request.resource.data.deliveryFee
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 100
+        && request.resource.data.phone is string && request.resource.data.phone.size() >= 8 && request.resource.data.phone.size() <= 40
+        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 254
+        && request.resource.data.address is string && request.resource.data.address.size() <= 500
+        && (!('mapLink' in request.resource.data) || (request.resource.data.mapLink is string && request.resource.data.mapLink.size() <= 300))
+        && (!('region' in request.resource.data) || (request.resource.data.region in ['egypt', 'international']))
+        && (!('location' in request.resource.data) || request.resource.data.location == null || (
+          request.resource.data.location is map
+          && request.resource.data.location.keys().hasOnly(['lat', 'lng', 'accuracy'])
+          && request.resource.data.location.lat is number && request.resource.data.location.lat >= -90 && request.resource.data.location.lat <= 90
+          && request.resource.data.location.lng is number && request.resource.data.location.lng >= -180 && request.resource.data.location.lng <= 180
+        ))
+        && request.resource.data.createdAt == request.time
+      );
       allow read, update, delete: if isStaff();
     }
 
     match /messages/{docId} {
-      allow create: if true;          // /contact form
+      allow create: if isStaff() || (
+        request.resource.data.keys().hasAll(['name', 'email', 'message', 'read', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'email', 'phone', 'message', 'read', 'createdAt'])
+        && request.resource.data.read == false
+        && request.resource.data.name is string && request.resource.data.name.size() >= 2 && request.resource.data.name.size() <= 100
+        && request.resource.data.email is string && request.resource.data.email.size() >= 5 && request.resource.data.email.size() <= 254
+        && (!('phone' in request.resource.data) || (request.resource.data.phone is string && request.resource.data.phone.size() <= 40))
+        && request.resource.data.message is string && request.resource.data.message.size() >= 3 && request.resource.data.message.size() <= 2000
+        && request.resource.data.createdAt == request.time
+      );
       allow read, update, delete: if isStaff();
     }
 

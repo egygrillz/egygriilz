@@ -183,12 +183,32 @@
     var cat = String((item && (item.catFolder || item.category || item.page)) || 'sets').trim();
     var folder = String((item && (item.folder || item.id)) || '').trim();
     /* grillz-gallery seed items live directly under assets/images/grillz-gallery/<file>
-       and all share folder "000001"; new gallery items added in /editx get their own folder */
-    if (cat === 'grillz-gallery' && (!folder || folder === '000001')) {
+       with 6-digit seed folders ("000001".."000012"); new gallery items added in /editx
+       get their own folder or remote URL */
+    if (cat === 'grillz-gallery' && (!folder || /^0000\d{2}$/.test(folder))) {
       return 'assets/images/grillz-gallery/' + f;
     }
     if (!folder) return 'assets/images/' + cat + '/' + f;
     return 'assets/images/' + cat + '/' + folder + '/' + f;
+  }
+
+  /** Return local .webp sibling path for local raster catalog images (falls back cleanly via onerror). */
+  function webpUrl(path) {
+    var p = String(path || '').trim();
+    if (!p || /^(https?:|data:|blob:)/i.test(p)) return p;
+    if (/\.webp(\?|$)/i.test(p) || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(p)) return p;
+    if (!/^\/?assets\/images\//i.test(p)) return p;
+    return p.replace(/\.(jpe?g|png)(\?.*)?$/i, '.webp$2');
+  }
+
+  /** Return lightweight .thumb.webp sibling path for carousel/grid cards (560px max). */
+  function thumbUrl(path) {
+    var p = String(path || '').trim();
+    if (!p || /^(https?:|data:|blob:)/i.test(p)) return p;
+    if (/\.thumb\.webp(\?|$)/i.test(p) || /\.(mp4|webm|mov|m4v)(\?|$)/i.test(p)) return p;
+    if (!/^\/?assets\/images\//i.test(p)) return p;
+    if (/\.webp(\?.*)?$/i.test(p)) return p.replace(/\.webp(\?.*)?$/i, '.thumb.webp$1');
+    return p.replace(/\.(jpe?g|png)(\?.*)?$/i, '.thumb.webp$2');
   }
 
   function applyVisibility(list) {
@@ -319,6 +339,8 @@
     load: load,
     merge: merge,
     mediaPath: mediaPath,
+    webpUrl: webpUrl,
+    thumbUrl: thumbUrl,
     priceInfo: priceInfo,
     pagesOf: pagesOf,
     onPage: onPage,

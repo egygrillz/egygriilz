@@ -183,35 +183,23 @@
       if (typeof writeSlotCache === 'function') writeSlotCache(takenSlots);
     } catch (_) {}
 
-    // 2) Client record (best effort, never resets existing counters on transient network errors)
+    // 2) First-time client record (rules intentionally forbid anonymous updates so
+    //    returning clients' private records cannot be tampered with; staff sync counts from appointments).
     if (phoneId.length >= 8) {
       try {
-        var clientRef = db.collection('clients').doc(phoneId);
-        try {
-          await clientRef.update({
-            name: name,
-            email: email,
-            lastVisit: selectedDate,
-            totalAppointments: FV.increment(1),
-            services: FV.arrayUnion.apply(FV, selectedServices)
-          });
-        } catch (e) {
-          var errCode = String((e && e.code) || '');
-          // Only create a brand-new client record when the doc genuinely doesn't exist
-          // (or update is denied on non-existent docs). Never overwrite totalAppointments on network blips.
-          if (errCode === 'not-found' || errCode === 'permission-denied') {
-            await clientRef.set({
-              name: name, phone: phone, email: email,
-              totalAppointments: 1, totalNoShows: 0,
-              firstVisit: selectedDate, lastVisit: selectedDate,
-              services: selectedServices.slice(), notes: '',
-              createdAt: FV.serverTimestamp()
-            });
-          } else {
-            console.warn('Client update deferred (transient error):', errCode || e);
-          }
+        await db.collection('clients').doc(phoneId).set({
+          name: name, phone: phone, email: email,
+          totalAppointments: 1, totalNoShows: 0,
+          firstVisit: selectedDate, lastVisit: selectedDate,
+          services: selectedServices.slice(), notes: '',
+          createdAt: FV.serverTimestamp()
+        });
+      } catch (clientErr) {
+        var cCode = String((clientErr && clientErr.code) || '');
+        if (cCode !== 'permission-denied' && cCode !== 'already-exists') {
+          console.warn('Client record deferred:', cCode || clientErr);
         }
-      } catch (clientErr) { console.warn('Client record skipped:', clientErr); }
+      }
     }
 
     // 3) Notifications in parallel (EmailJS + Worker Telegram alert) — never stall confirmation

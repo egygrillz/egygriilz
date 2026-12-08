@@ -158,10 +158,10 @@
     var folder = item.folder || item.id || '';
     var id = item.id || folder;
     if (!folder && !id) return [];
-    /* grillz-gallery seed items all share folder "000001"; give each item its own
-       unique key grillz-gallery/<id>, while keeping legacy grillz-gallery/000001
-       and grillz-gallery/<fileNoExt> as fallbacks. */
-    if (cat === 'grillz-gallery' && folder === '000001' && id) {
+    /* grillz-gallery seed items live flat under assets/images/grillz-gallery/
+       with 6-digit folders ("000001".."000012"); give each item its own unique
+       key grillz-gallery/<id>, while keeping legacy folder keys as fallbacks. */
+    if (cat === 'grillz-gallery' && /^0000\d{2}$/.test(folder) && id) {
       return [cat + '/' + id, cat + '/' + folder];
     }
     var primary = cat + '/' + folder;
@@ -195,9 +195,17 @@
               idx[normPath(f)] = entryKeys;
               return;
             }
-            if (folder) idx[normPath('assets/images/' + cat + '/' + folder + '/' + f)] = entryKeys;
-            idx[normPath('assets/images/' + cat + '/' + f)] = entryKeys;
-            if (folder) idx[normPath('assets/images/' + folder + '/' + f)] = entryKeys;
+            function reg(p) {
+              var np = normPath(p);
+              idx[np] = entryKeys;
+              if (/\.(jpe?g|png)$/i.test(np)) {
+                idx[np.replace(/\.(jpe?g|png)$/i, '.webp')] = entryKeys;
+                idx[np.replace(/\.(jpe?g|png)$/i, '.thumb.webp')] = entryKeys;
+              }
+            }
+            if (folder) reg('assets/images/' + cat + '/' + folder + '/' + f);
+            reg('assets/images/' + cat + '/' + f);
+            if (folder) reg('assets/images/' + folder + '/' + f);
           });
         });
         pathIndex = idx;

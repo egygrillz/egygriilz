@@ -1,7 +1,8 @@
 # EGYGRILLZ — Cloudflare Pages redirects (clean URLs)
-# Old .html URLs → clean URLs (permanent, keeps your SEO)
+# Old .html URLs → clean URLs (permanent, keeps SEO equity)
 /home.html            /                       301
 /schedule.html        /booking                301
+/schedule             /booking                301
 /index.html           /                       301
 /booking.html         /booking                301
 /moulds.html          /moulds                 301
@@ -11,18 +12,19 @@
 /diamonds.html        /diamonds               301
 /silvers.html         /silvers                301
 /grillz-gallery.html  /grillz-gallery         301
+/gallery              /grillz-gallery         301
 /latest-designs.html  /latest-designs         301
+/latest               /latest-designs         301
 /privacy.html         /privacy                301
 /terms.html           /terms                  301
 /shipping.html        /shipping               301
-/atelier.html         /atelier                301
+/atelier              /booking                301
+/atelier.html         /booking                301
 /calculator.html      /calculator             301
 /order-sheet.html     /order-sheet            301
-/quotes.html          /quotes                  301
+/quotes.html          /quotes                 301
 /invoice.html         /invoice                301
 /editx.html           /editx                  301
 
-# Internal tools: never indexed, never linked from the public site
-
 # 404 fallback
-/404                  /404.html              200
+/404                  /404.html               200

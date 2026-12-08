@@ -1,11 +1,11 @@
 {
-  "name": "EGYGRILLZ",
+  "name": "EGYGRILLZ — Custom Dental Jewelry",
   "short_name": "EGYGRILLZ",
-  "description": "Egypt's first and only custom dental jewelry studio. Gold, Silver & Diamond Grillz — handcrafted in Cairo.",
+  "description": "Egypt's first custom dental jewelry studio operating inside a licensed dental clinic. Hallmarked 18K/21K Gold, 925 Silver & VVS Diamond Grillz — handcrafted in Cairo.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#FAF9F6",
+  "theme_color": "#0D0D0D",
   "orientation": "portrait-primary",
   "lang": "en",
   "categories": ["shopping", "lifestyle", "fashion"],
@@ -30,32 +30,46 @@
   ],
   "screenshots": [
     {
-      "src": "/assets/optimized/hero-grillz-1280.jpg",
-      "sizes": "1280x1707",
+      "src": "/assets/optimized/manifest-wide.jpg",
+      "sizes": "1280x720",
       "type": "image/jpeg",
       "form_factor": "wide",
-      "label": "EGYGRILLZ Homepage"
+      "label": "EGYGRILLZ — Beyond Jewelry (Desktop)"
     },
     {
       "src": "/assets/optimized/hero-grillz-1280.jpg",
       "sizes": "1280x1707",
       "type": "image/jpeg",
       "form_factor": "narrow",
-      "label": "EGYGRILLZ Mobile"
+      "label": "EGYGRILLZ — Custom Grillz Cairo (Mobile)"
     }
   ],
   "shortcuts": [
     {
-      "name": "Book Appointment",
+      "name": "Book Studio Fitting",
       "short_name": "Book",
-      "description": "Schedule a custom grillz fitting",
+      "description": "Schedule a custom grillz fitting in Heliopolis",
       "url": "/booking",
       "icons": [{ "src": "/favicon-96x96.png", "sizes": "96x96" }]
     },
     {
-      "name": "Gallery",
+      "name": "Order Home Mould Kit",
+      "short_name": "Moulds",
+      "description": "Order an at-home dental impression kit",
+      "url": "/moulds",
+      "icons": [{ "src": "/favicon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Gold Collection",
+      "short_name": "Golds",
+      "description": "Explore 18K and 21K gold grillz",
+      "url": "/golds",
+      "icons": [{ "src": "/favicon-96x96.png", "sizes": "96x96" }]
+    },
+    {
+      "name": "Grillz Gallery",
       "short_name": "Gallery",
-      "description": "View our grillz portfolio",
+      "description": "Browse handcrafted studio pieces",
       "url": "/grillz-gallery",
       "icons": [{ "src": "/favicon-96x96.png", "sizes": "96x96" }]
     }

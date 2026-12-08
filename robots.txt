@@ -17,6 +17,10 @@ Content-Signal: search=yes,ai-train=no,use=reference
 Allow: /
 Disallow: /editx
 Disallow: /editx.html
+Disallow: /order-sheet
+Disallow: /order-sheet.html
+Disallow: /calculator
+Disallow: /calculator.html
 Disallow: /quotes
 Disallow: /quotes.html
 Disallow: /invoice
@@ -129,11 +133,51 @@ Disallow: /
 
 # END Cloudflare Managed Content
 
-# ── Search engines ────────────────────────────────────────
+# ── Search engines & AI search citation bots ──────────────
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /editx
+Disallow: /order-sheet
+Disallow: /calculator
+Disallow: /quotes
+Disallow: /invoice
+Disallow: /staff-panel-x7k2
+Disallow: /egygz-client-intake
+Disallow: /MTC
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /editx
+Disallow: /order-sheet
+Disallow: /calculator
+Disallow: /quotes
+Disallow: /invoice
+Disallow: /staff-panel-x7k2
+Disallow: /egygz-client-intake
+Disallow: /MTC
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /editx
+Disallow: /order-sheet
+Disallow: /calculator
+Disallow: /quotes
+Disallow: /invoice
+Disallow: /staff-panel-x7k2
+Disallow: /egygz-client-intake
+Disallow: /MTC
+Disallow: /api/
+
 User-agent: Googlebot
 Allow: /
 Disallow: /editx
 Disallow: /editx.html
+Disallow: /order-sheet
+Disallow: /order-sheet.html
+Disallow: /calculator
+Disallow: /calculator.html
 Disallow: /quotes
 Disallow: /quotes.html
 Disallow: /invoice
@@ -151,6 +195,7 @@ Disallow: /api/
 
 User-agent: Googlebot-Image
 Allow: /assets/images/
+Allow: /assets/optimized/
 Allow: /logo/
 Allow: /materials/
 Allow: /levels/
@@ -159,6 +204,8 @@ Allow: /plating/
 User-agent: Bingbot
 Allow: /
 Disallow: /editx
+Disallow: /order-sheet
+Disallow: /calculator
 Disallow: /quotes
 Disallow: /invoice
 Disallow: /staff-panel-x7k2

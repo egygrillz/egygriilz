@@ -212,12 +212,43 @@ test('public content and enquiries retain their existing access without opening 
     await assertSucceeds(getDocs(collection(db, col)));
     await assertFails(setDoc(doc(db, col, 'test'), { fixture: true }));
   }
-  for (const col of ['mould_orders', 'messages']) {
+  const validMould = {
+    arches: 'upper',
+    archCount: 1,
+    perArch: 450,
+    mouldPrice: 450,
+    deliveryFee: 100,
+    total: 550,
+    currency: 'EGP',
+    name: 'Test Client',
+    phone: '+201000000000',
+    email: 'client@example.test',
+    address: 'Heliopolis, Cairo',
+    location: null,
+    mapLink: '',
+    status: 'pending',
+    source: 'moulds-page',
+    paymentLink: '',
+    createdAt: serverTimestamp(),
+  };
+  const validMessage = {
+    name: 'Test Client',
+    email: 'client@example.test',
+    phone: '+201000000000',
+    message: 'Looking for a custom gold piece.',
+    read: false,
+    createdAt: serverTimestamp(),
+  };
+  await assertFails(setDoc(doc(db, 'mould_orders', 'bad'), { fixture: true }));
+  await assertFails(setDoc(doc(db, 'mould_orders', 'spoof'), { ...validMould, status: 'paid' }));
+  await assertFails(setDoc(doc(db, 'messages', 'bad'), { fixture: true }));
+  await assertFails(setDoc(doc(db, 'messages', 'spoof'), { ...validMessage, read: true }));
+  for (const [col, payload] of [['mould_orders', validMould], ['messages', validMessage]]) {
     const ref = doc(db, col, 'test');
-    await assertSucceeds(setDoc(ref, { fixture: true }));
+    await assertSucceeds(setDoc(ref, payload));
     await assertFails(getDoc(ref));
     await assertFails(getDocs(collection(db, col)));
-    await assertFails(updateDoc(ref, { fixture: false }));
+    await assertFails(updateDoc(ref, { status: 'delivered' }));
   }
 });
 
