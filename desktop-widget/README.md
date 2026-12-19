@@ -1,10 +1,11 @@
 # EGYGRILLZ Windows desktop monitor (Rainmeter)
 
-A small Rainmeter skin that sits on the Windows desktop, shows the next appointments and a short studio summary, and warns about sync/configuration problems. It is not a website page.
+A small Rainmeter skin that sits on the Windows desktop, shows up to five upcoming appointments and key studio insights, and warns about sync/configuration problems. It is not a website page.
 
 ## What it shows
 
-- Next three appointments, today’s count, and the next-seven-days count.
+- Up to five upcoming appointments, today’s count, and the next-seven-days count.
+- Recent unpaid invoice count and outstanding amount, pending quotes, and mould orders needing action (bounded recent Firestore records).
 - Firebase sync state and the Cloudflare Worker health/configuration state.
 - A generic Windows notification for an upcoming appointment or a new sync problem. Toasts never include client names or contact details.
 - The widget itself is hidden by the Windows lock screen. The refresh task continues while the Windows session is locked and awake; when the PC sleeps, refreshes resume after wake.

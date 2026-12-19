@@ -14,6 +14,15 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
 
   assert.match(skin, /AlwaysOnTop=0/);
   assert.match(skin, /@Include=#@#WidgetData\.inc/);
+  assert.match(skin, /BUSINESS INSIGHTS/);
+  assert.match(skin, /UPCOMING APPOINTMENTS/);
+  for (const insight of ['#InvoiceCount#', '#Outstanding#', '#QuoteCount#', '#MouldCount#', '#NextFive#']) {
+    assert.ok(skin.includes(insight), `skin should render ${insight}`);
+  }
+  assert.match(refresh, /NextFive/);
+  assert.match(refresh, /Read-Collection 'invoices'/);
+  assert.match(refresh, /Read-Collection 'quotes'/);
+  assert.match(refresh, /Read-Collection 'mould_orders'/);
   assert.match(setup, /schtasks\.exe \/Create \/SC MINUTE \/MO 5/);
   assert.match(setup, /Get-Credential/);
   assert.match(setup, /Export-Clixml/);
