@@ -19,7 +19,8 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(skin, /SavePosition=1/);
   assert.match(skin, /AnchorX=100%/);
   assert.match(skin, /Work pipeline|WORK PIPELINE/);
-  assert.match(skin, /Accent=141,182,0/);
+  assert.match(skin, /Accent=178,178,178,255/);
+  assert.doesNotMatch(skin, /141,182,0|8DB600/);
   assert.match(skin, /Fill Color #Accent#/);
   assert.match(skin, /FontColor=#White#/);
   assert.doesNotMatch(skin, /\b(?:Blue|Cyan|Green|Orange|Pink|Purple|Indigo)=/);
@@ -80,7 +81,8 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.doesNotMatch(linksSkin, /npmjs|visualstudio|code\.visualstudio|Meter=String|^Text=/m);
   assert.equal((linksSkin.match(/Meter=Image/g) ?? []).length, launcherUrls.length);
   assert.match(linksSkin, /WindowY=94%[\s\S]*AnchorY=100%/);
-  assert.match(linksSkin, /Dock=248,249,252,224/);
+  assert.match(linksSkin, /Dock=248,249,252,170/);
+  assert.match(linksSkin, /ImageName=#@#Icons\\[a-z]+\.png/);
   assert.match(linksSkin, /MouseOverAction=.*DockHoverSize|MouseOverAction=.*W 62/);
   assert.match(linksSkin, /MouseLeaveAction=/);
   assert.match(linksSkin, /Draggable=1/);
@@ -91,6 +93,8 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
     assert.ok(fs.existsSync(path.join(root, 'desktop-widget/Rainmeter/EGYGRILLZ/WorkLinks/@Resources/Icons', `${icon}.png`)), `missing launcher logo ${icon}`);
   }
   assert.match(linksInstaller, /WorkLinks\.ini/);
+  assert.match(linksInstaller, /IconSource/);
+  assert.match(linksInstaller, /installedIcons/);
   assert.match(linksInstaller, /ActivateConfig/);
   assert.doesNotMatch(linksInstaller, /Get-Credential|Export-Clixml|schtasks\.exe/);
 });
