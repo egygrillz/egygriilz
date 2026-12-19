@@ -64,7 +64,7 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(readme, /password is not saved/i);
   assert.match(readme, /hidden by the Windows lock screen/i);
 
-  assert.match(linksSkin, /Information=.*[Ii]con-only translucent macOS-style work dock/);
+  assert.match(linksSkin, /Information=.*[Ii]con-only translucent iOS-inspired work dock/);
   const launcherUrls = [
     'https://github.com/egygrillz/egygriilz',
     'https://dash.cloudflare.com/0295e491d238d18e7bd3256ca6094939/workers/services/view/egygillz-api/production',
@@ -81,8 +81,8 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.doesNotMatch(linksSkin, /npmjs|visualstudio|code\.visualstudio|Meter=String|^Text=/m);
   assert.equal((linksSkin.match(/Meter=Image/g) ?? []).length, launcherUrls.length);
   assert.match(linksSkin, /WindowY=94%[\s\S]*AnchorY=100%/);
-  assert.match(linksSkin, /Dock=248,249,252,170/);
-  assert.match(linksSkin, /ImageName=Icons\\[a-z]+\.png/);
+  assert.match(linksSkin, /Dock=248,249,252,190/);
+  assert.match(linksSkin, /ImageName=#@#Icons\\[a-z]+\.png/);
   assert.match(linksSkin, /LeftMouseUpAction=\["https:/);
   assert.match(linksInstaller, /IconSource/);
   assert.match(linksSkin, /MouseOverAction=.*DockHoverSize|MouseOverAction=.*W 62/);
@@ -93,11 +93,12 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.doesNotMatch(linksSkin, /!Execute/);
   assert.match(linksSkin, /LeftMouseUpAction=\["https:/);
   for (const icon of ['github','cloudflare','firebase','namecheap','editx','support','ordersheet','invoice','quotes','calculator']) {
-    assert.ok(fs.existsSync(path.join(root, 'desktop-widget/Rainmeter/EGYGRILLZ/WorkLinks/Icons', `${icon}.png`)), `missing launcher logo ${icon}`);
+    assert.ok(fs.existsSync(path.join(root, 'desktop-widget/Rainmeter/EGYGRILLZ/WorkLinks/@Resources/Icons', `${icon}.png`)), `missing launcher logo ${icon}`);
   }
   assert.match(linksInstaller, /WorkLinks\.ini/);
   assert.match(linksInstaller, /IconSource/);
-  assert.match(linksInstaller, /installedIcons/);
+  assert.match(linksInstaller, /RequiredIcons/);
+  assert.ok(linksInstaller.includes('@Resources\\Icons'));
   assert.match(linksInstaller, /ActivateConfig/);
   assert.doesNotMatch(linksInstaller, /Get-Credential|Export-Clixml|schtasks\.exe/);
 });
