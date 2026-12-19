@@ -63,7 +63,7 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(readme, /password is not saved/i);
   assert.match(readme, /hidden by the Windows lock screen/i);
 
-  assert.match(linksSkin, /Information=.*[Ii]con-only translucent macOS-inspired dock/);
+  assert.match(linksSkin, /Information=.*[Ii]con-only translucent macOS-style work dock/);
   const launcherUrls = [
     'https://github.com/egygrillz/egygriilz',
     'https://dash.cloudflare.com/0295e491d238d18e7bd3256ca6094939/workers/services/view/egygillz-api/production',
@@ -79,7 +79,10 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   for (const url of launcherUrls) assert.ok(linksSkin.includes(url), `launcher should include ${url}`);
   assert.doesNotMatch(linksSkin, /npmjs|visualstudio|code\.visualstudio|Meter=String|^Text=/m);
   assert.equal((linksSkin.match(/Meter=Image/g) ?? []).length, launcherUrls.length);
-  assert.match(linksSkin, /WindowY=92\.5%[\s\S]*AnchorY=100%/);
+  assert.match(linksSkin, /WindowY=94%[\s\S]*AnchorY=100%/);
+  assert.match(linksSkin, /Dock=248,249,252,224/);
+  assert.match(linksSkin, /MouseOverAction=.*DockHoverSize|MouseOverAction=.*W 62/);
+  assert.match(linksSkin, /MouseLeaveAction=/);
   assert.match(linksSkin, /Draggable=1/);
   assert.match(linksSkin, /SavePosition=1/);
   assert.match(linksSkin, /Fill Color #Dock#/);
