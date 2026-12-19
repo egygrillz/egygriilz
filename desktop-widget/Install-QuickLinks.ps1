@@ -2,29 +2,54 @@ $ErrorActionPreference = 'Stop'
 
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 $SkinSource = Join-Path $PSScriptRoot 'Rainmeter\EGYGRILLZ\WorkLinks'
-$IconSource = Join-Path $SkinSource 'Icons'
 $SkinTarget = Join-Path $Documents 'Rainmeter\Skins\EGYGRILLZ\WorkLinks'
-$IconTarget = Join-Path $SkinTarget 'Icons'
-$Rainmeter = @("$env:ProgramFiles\Rainmeter\Rainmeter.exe", "${env:ProgramFiles(x86)}\Rainmeter\Rainmeter.exe") |
-  Where-Object { Test-Path -LiteralPath $_ } |
-  Select-Object -First 1
+$IconSource = Join-Path $SkinSource '@Resources\Icons'
+$IconTarget = Join-Path $SkinTarget '@Resources\Icons'
+$RequiredIcons = @('github','cloudflare','firebase','namecheap','editx','support','ordersheet','invoice','quotes','calculator')
+
+# Rainmeter can be installed per-machine or per-user; also reuse the running executable if available.
+$Rainmeter = $null
+$RunningRainmeter = Get-Process -Name Rainmeter -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($RunningRainmeter) {
+  try { $Rainmeter = $RunningRainmeter.Path } catch { }
+}
+if (-not $Rainmeter) {
+  $Candidates = @(
+    (Join-Path $env:ProgramFiles 'Rainmeter\Rainmeter.exe'),
+    (Join-Path ${env:ProgramFiles(x86)} 'Rainmeter\Rainmeter.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\Rainmeter\Rainmeter.exe'),
+    (Join-Path $env:APPDATA 'Rainmeter\Rainmeter.exe')
+  )
+  $Rainmeter = $Candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+}
 
 if (-not $Rainmeter) {
-  throw 'Rainmeter is not installed. Install the free Rainmeter app, then run this script again.'
+  throw 'Rainmeter.exe was not found. Install Rainmeter, then run this script again.'
 }
-if (-not (Test-Path -LiteralPath (Join-Path $SkinSource 'WorkLinks.ini')) -or
-    -not (Test-Path -LiteralPath $IconSource)) {
-  throw 'Work Links files or icon assets are missing. Extract the complete desktop-widget package before running this script.'
+if (-not (Test-Path -LiteralPath (Join-Path $SkinSource 'WorkLinks.ini'))) {
+  throw 'WorkLinks.ini is missing. Extract the complete desktop-widget package before running this installer.'
+}
+foreach ($Icon in $RequiredIcons) {
+  if (-not (Test-Path -LiteralPath (Join-Path $IconSource "$Icon.png"))) {
+    throw "Required dock icon is missing: $Icon.png. Extract the complete package again."
+  }
 }
 
-New-Item -ItemType Directory -Path $SkinTarget, $IconTarget -Force | Out-Null
+New-Item -ItemType Directory -Path $SkinTarget -Force | Out-Null
 Copy-Item -Path (Join-Path $SkinSource '*') -Destination $SkinTarget -Recurse -Force
-Copy-Item -Path (Join-Path $IconSource '*') -Destination $IconTarget -Recurse -Force
-$installedIcons = @(Get-ChildItem -LiteralPath $IconTarget -Filter '*.png' -File)
-if ($installedIcons.Count -lt 10) { throw 'The Dock icon files did not install correctly. Re-extract the package and run the installer again.' }
+foreach ($Icon in $RequiredIcons) {
+  if (-not (Test-Path -LiteralPath (Join-Path $IconTarget "$Icon.png"))) {
+    throw "Icon installation failed: $Icon.png"
+  }
+}
+
+# Reload the skin after copying the complete resource folder and INI.
+Start-Process -FilePath $Rainmeter -ArgumentList '!RefreshApp' -WindowStyle Hidden
+Start-Sleep -Milliseconds 700
 Start-Process -FilePath $Rainmeter -ArgumentList '!DeactivateConfig "EGYGRILLZ\WorkLinks"' -WindowStyle Hidden
-Start-Sleep -Milliseconds 400
+Start-Sleep -Milliseconds 500
 Start-Process -FilePath $Rainmeter -ArgumentList '!ActivateConfig "EGYGRILLZ\WorkLinks" "WorkLinks.ini"' -WindowStyle Hidden
 
-Write-Host 'EGYGRILLZ Work Links installed and opened.' -ForegroundColor Green
-Write-Host 'This is a standalone shortcut launcher. It does not use or modify studio credentials or the appointment monitor.'
+Write-Host 'EGYGRILLZ iOS-inspired Work Links dock installed and loaded.' -ForegroundColor Green
+Write-Host 'Click an icon to open its link; hover for a brief tooltip and magnification.'
+Write-Host 'This launcher does not use credentials or change Studio Monitor settings.'
