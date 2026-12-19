@@ -737,8 +737,14 @@
       setOpts(el('enamel'), c.enamel);
       setOpts(el('engraving'), c.engraving);
       setOpts(el('anodize'), c.anodize);
-      setOpts(el('accentSetting'), c.settingPrice);
-      setOpts(el('coverage'), c.coveragePrice);
+      const accentSettingRates = Object.assign({}, c.settingPrice || {});
+      if (el('accentType') && el('accentType').value === 'moissanite') {
+        ['twoprong', 'threeprong', 'fourprong', 'sixprong'].forEach((k) => {
+          accentSettingRates[k] = c.moissaniteProngSettingPrice;
+        });
+      }
+      setOpts(el('accentSetting'), accentSettingRates, ' EGP');
+      setOpts(el('coverage'), c.coveragePrice, ' EGP');
       /* Cut and size drive the stone's unit price; round + 1 mm is the base. */
       const CUT_NAMES = { round:'Round', cushion:'Cushion', oval:'Oval', princess:'Princess',
         emerald:'Emerald', pear:'Pear', radiant:'Radiant', heart:'Heart', marquise:'Marquise',
@@ -1002,6 +1008,7 @@
     function onAccentTypeChange(user) {
       const type = el('accentType').value;
       if (el('accentCustomWrap')) el('accentCustomWrap').classList.toggle('sc-hidden', !(type === 'labgrown' || type === 'natural'));
+      refreshOptions();
       autoFillStone('accent');
       if (user === true && (type === 'labgrown' || type === 'natural')) {
         const k = type === 'labgrown' ? 'labAccent' : 'natAccent';
@@ -1012,6 +1019,7 @@
     function onFullTypeChange(user) {
       const type = el('fullType').value;
       if (el('fullCustomWrap')) el('fullCustomWrap').classList.toggle('sc-hidden', !(type === 'labgrown' || type === 'natural'));
+      refreshOptions();
       autoFillStone('full');
       if (user === true && (type === 'labgrown' || type === 'natural')) {
         const k = type === 'labgrown' ? 'labFull' : 'natFull';
@@ -2107,18 +2115,25 @@
       ['designPct.5', 'Scorpion'],
       ['designPct.6', 'Ultimate'],
     ] },
-    { id: 'stones', title: 'Stones — price per stone', keys: [
-      ['accentPrice.cz', 'Accent — CZ'],
-      ['accentPrice.moissanite', 'Accent — Moissanite'],
-      ['accentPrice.labgrown', 'Accent — Lab-Grown'],
-      ['accentPrice.natural', 'Accent — Natural'],
-      ['fullPrice.cz', 'Full iced — CZ'],
-      ['fullPrice.moissanite', 'Full iced — Moissanite'],
-      ['fullPrice.labgrown', 'Full iced — Lab-Grown'],
-      ['fullPrice.natural', 'Full iced — Natural'],
+    { id: 'stones', title: 'Stones — current rates', keys: [
+      ['accentPrice.cz', 'Accent — CZ (per stone)'],
+      ['accentPrice.labgrown', 'Accent — Lab-Grown (per stone)'],
+      ['accentPrice.natural', 'Accent — Natural (per stone)'],
+      ['fullPrice.cz', 'Full iced — CZ (per tooth)'],
+      ['fullPrice.labgrown', 'Full iced — Lab-Grown (per tooth)'],
+      ['fullPrice.natural', 'Full iced — Natural (per tooth)'],
       ['barsStonesPerTooth', 'Full iced on bars (per tooth)'],
     ] },
-    { id: 'settings', title: 'Stone settings — per stone', keys: [
+    { id: 'moissanite', title: 'Moissanite — cost & margin', keys: [
+      ['moissaniteEgpPerCarat', 'Stone cost — EGP per carat'],
+      ['moissaniteSettingCostPerStone', 'Setting labour — EGP per stone'],
+      ['moissaniteMinimumSalePerStone', 'Accent stone selling price — EGP / 1 mm stone'],
+      ['moissanitePricePerSizeStep', 'Add per preset size step — EGP'],
+      ['moissaniteProngSettingPrice', 'Moissanite prong setting — EGP per stone'],
+      ['moissaniteFullBasePerTooth', 'Full iced starting price — EGP / tooth'],
+      ['stoneGrossMargin', 'Gross margin — decimal (0.50 = 50%; cost floor only)']
+    ] },
+    { id: 'settings', title: 'Stone settings — configured charge per stone (used by CZ and Moissanite accent)', keys: [
       ['settingPrice.flush', 'Flush'],
       ['settingPrice.twoprong', '2-Prong'],
       ['settingPrice.threeprong', '3-Prong'],
@@ -2128,7 +2143,7 @@
       ['settingPrice.bezelhalf', 'Bezel half'],
       ['settingPrice.bar', 'Bar setting'],
     ] },
-    { id: 'coverage', title: 'Coverage — per tooth', keys: [
+    { id: 'coverage', title: 'Coverage — other types (Moissanite is estimated by stone count)', keys: [
       ['coveragePrice.standardpave', 'Standard Pave'],
       ['coveragePrice.frenchpave', 'French Pave'],
       ['coveragePrice.micropave', 'Micro-Pave'],
@@ -2170,7 +2185,7 @@
       ['timelinePct.standard', 'Timeline — standard %'],
       ['timelinePct.rush', 'Timeline — rush %'],
       ['timelinePct.emergency', 'Timeline — emergency %'],
-      ['roundTo', 'Round totals up to'],
+      ['roundTo', 'Round level surcharges up to (no final total rounding)'],
       ['depositPct', 'Default deposit %'],
     ] },
   ];
@@ -2213,7 +2228,7 @@
       }).join('');
 
       host.innerHTML = `<div class="sc-set">
-        <div class="sc-set-note" style="margin-bottom:12px">These are the calculator settings. They live in Firestore (<code>settings/pricing</code>) and are the only numbers the calculator uses — on the staff panel, quotes, invoices, the admin and the public estimator. Leave a stone rate empty to quote it at the studio.</div>
+        <div class="sc-set-note" style="margin-bottom:12px">These calculator settings live in Firestore (<code>settings/pricing</code>). Moissanite accent starts at the configured 1 mm price and adds a size-step amount, plus the selected CZ-style setting charge; the carat-cost + labour + gross-margin calculation acts as a floor. Full iced starts at the configured per-tooth rate, adds the size-step and the same coverage-style delta used for CZ, and will not fall below its estimated stone-cost floor. Stone-count and carat tables are approximate. CZ rates remain unchanged. Leave a lab-grown or natural stone rate empty to quote it at the studio.</div>
         <div class="sc-set-grid">${html}</div>
         <div class="sc-set-actions">
           <button type="button" class="sc-btn" data-set="save">Save to database</button>

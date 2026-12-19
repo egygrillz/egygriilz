@@ -39,12 +39,35 @@
     // Design level surcharge, percent on top of material cost
     designPct: { '0.5': 0, '1': 0, '2': 10, '3': 15, '4': 25, '5': 40, '6': 60 },
 
-    // Stones (precious metals only: silver & gold)
+    // Stones (precious metals only: silver & gold). CZ and other stone rates
+    // retain the established per-stone / per-tooth pricing below.
     accentPrice: { cz: 50, moissanite: 375, labgrown: null, natural: null },
     settingPrice: {
       flush: 150, twoprong: 175, threeprong: 200, fourprong: 200,
       sixprong: 220, bezelfull: 250, bezelhalf: 225, bar: 200, channel: 175,
     },
+    // Moissanite costing agreed with the studio: 1,000 EGP/carat, 15 EGP
+    // setting labour per stone, and 50% gross margin on direct stone + labour.
+    moissaniteEgpPerCarat: 1000,
+    moissaniteSettingCostPerStone: 15,
+    moissaniteMinimumSalePerStone: 350,
+    moissanitePricePerSizeStep: 50,
+    moissaniteProngSettingPrice: 150,
+    moissaniteFullBasePerTooth: 2100,
+    stoneGrossMargin: 0.50,
+    // Approximate round-brilliant carat weights. Stones vary by cut/depth;
+    // these are sizing estimates, not a gemological grading certificate.
+    moissaniteCaratBySize: {
+      '1': 0.005, '1.5': 0.015, '2': 0.030, '2.5': 0.060, '3': 0.100,
+      '3.5': 0.160, '4': 0.230, '4.5': 0.350, '5': 0.500, '6': 0.900,
+    },
+    // Estimated average stones for full coverage of one grillz tooth. This
+    // uses a typical usable face and changes with coverage style / stone size.
+    fullStoneCountPerTooth: {
+      '1': 42, '1.5': 20, '2': 11, '2.5': 7, '3': 5,
+      '3.5': 3, '4': 2, '4.5': 2, '5': 1, '6': 1,
+    },
+    coverageCountFactor: { standardpave: 1, frenchpave: 1.12, micropave: 1.20, channel: 0.85, invisible: 0.95 },
 
     /* Diamond CUT surcharge — a percentage on the stone price.
        Round brilliant is the default and the cheapest to produce, every other
@@ -185,7 +208,8 @@
     }
     for (const key of ['materialBase', 'designPct', 'accentPrice', 'settingPrice', 'fullPrice',
       'coveragePrice', 'plating', 'enamel', 'engraving', 'anodize', 'servicePrices',
-      'timelinePct', 'moldFlat', 'goldGramsPerTooth', 'cutPct', 'sizeFactor']) {
+      'timelinePct', 'moldFlat', 'goldGramsPerTooth', 'cutPct', 'sizeFactor',
+      'moissaniteCaratBySize', 'fullStoneCountPerTooth', 'coverageCountFactor']) {
       const m = S[key];
       const dm = DEFAULTS[key] || {};
       if (!m || typeof m !== 'object') continue;
@@ -200,7 +224,9 @@
         else if (dm[k] !== undefined) m[k] = dm[k];
       }
     }
-    ['goldPrice', 'goldCastFee', 'goldWeightFactor', 'barsStonesPerTooth', 'roundTo', 'depositPct'].forEach((k) => {
+    ['goldPrice', 'goldCastFee', 'goldWeightFactor', 'barsStonesPerTooth', 'roundTo', 'depositPct',
+      'moissaniteEgpPerCarat', 'moissaniteSettingCostPerStone', 'moissaniteMinimumSalePerStone',
+      'moissanitePricePerSizeStep', 'moissaniteProngSettingPrice', 'moissaniteFullBasePerTooth', 'stoneGrossMargin'].forEach((k) => {
       const n = Number(S[k]);
       S[k] = Number.isFinite(n) ? n : DEFAULTS[k];
     });
@@ -243,8 +269,8 @@
    *  calculated 21,898.62 never surfaces as a ragged decimal. */
   function roundPrice(n) { return Math.round(Number(n) || 0); }
 
-  /** Nearest whole EGP *and* up to the studio's roundTo step (default 50).
-   *  Used for set totals only — per-tooth maths stays exact until the end. */
+  /** Round nonnegative money upward to a configured step (default 50 EGP).
+   *  Applied to the level surcharge, never as a final order adjustment. */
   function roundUpTo(n, step) {
     const s = Math.max(1, Math.round(Number(step) || 0));
     const v = Math.max(0, Number(n) || 0);
@@ -304,6 +330,46 @@
     const b = Number(base) || 0;
     if (!b) return 0;
     return money(b * (1 + cutPctOf(cut) / 100) * sizeFactorOf(size));
+  }
+
+  function moissaniteDirectStoneCost(size, cut) {
+    const carat = Number(S.moissaniteCaratBySize[cleanSize(size)]) || 0;
+    const cutMultiplier = 1 + cutPctOf(cut) / 100;
+    return money(carat * Number(S.moissaniteEgpPerCarat || 0) * cutMultiplier);
+  }
+
+  function sizeStepCount(size) {
+    const idx = SIZE_PRESETS.indexOf(cleanSize(size));
+    return Math.max(0, idx);
+  }
+
+  function moissaniteStoneSalePrice(size, cut) {
+    const margin = Math.min(0.9, Math.max(0, Number(S.stoneGrossMargin) || 0));
+    const direct = moissaniteDirectStoneCost(size, cut) + Number(S.moissaniteSettingCostPerStone || 0);
+    const marginPrice = direct / (1 - margin);
+    const minimum = Math.max(0, Number(S.moissaniteMinimumSalePerStone) || 0);
+    const steppedPrice = minimum + sizeStepCount(size) * Number(S.moissanitePricePerSizeStep || 0);
+    return money(Math.max(steppedPrice, marginPrice));
+  }
+
+  function moissaniteFullSalePricePerTooth(size, cut, coverage) {
+    const margin = Math.min(0.9, Math.max(0, Number(S.stoneGrossMargin) || 0));
+    const count = fullStoneCountPerTooth(size, coverage);
+    const directPerStone = moissaniteDirectStoneCost(size, cut) + Number(S.moissaniteSettingCostPerStone || 0);
+    const costFloor = count * directPerStone / (1 - margin);
+    const standardCoverage = Number(S.coveragePrice.standardpave) || 0;
+    const selectedCoverage = Number(S.coveragePrice[coverage]) || standardCoverage;
+    const coverageDelta = Math.max(0, selectedCoverage - standardCoverage);
+    const scheduled = Number(S.moissaniteFullBasePerTooth || 0) +
+      sizeStepCount(size) * Number(S.moissanitePricePerSizeStep || 0) + coverageDelta;
+    return money(Math.max(scheduled, costFloor));
+  }
+
+  function fullStoneCountPerTooth(size, coverage) {
+    const key = cleanSize(size);
+    const baseCount = Number(S.fullStoneCountPerTooth[key]) || 1;
+    const density = Number(S.coverageCountFactor[coverage]) || 1;
+    return Math.max(1, Math.round(baseCount * density));
   }
 
   function basePerTooth(line) {
@@ -374,6 +440,11 @@
     const pct = Number(S.designPct[line.level] || 0);
     line.designPct = pct;
     line.designCost = line.materialTotal * (pct / 100);
+    // Keep level rounding invisible: round only its surcharge upward, then
+    // add stones/finishes/services. This avoids a separate end-of-order round.
+    line.designCost = line.designCost > 0
+      ? roundUpTo(line.designCost, Number(S.roundTo) || 1)
+      : 0;
 
     // Stones (precious metals only: Silver 925 & Gold)
     /* A single tooth group can carry BOTH finishes at once: the tooth is
@@ -399,13 +470,19 @@
         }
         /* A fancy cut and a bigger stone both cost more. The surcharges apply
            to the STONE only — the setting labour does not change with cut. */
-        const unitPriced = stoneUnitPrice(Number(unit) || 0, cut, size);
-        const sp = Number(S.settingPrice[setting] || 0);
+        const isMoissanite = type === 'moissanite';
+        const unitPriced = isMoissanite
+          ? moissaniteStoneSalePrice(size, cut)
+          : stoneUnitPrice(Number(unit) || 0, cut, size);
+        const isProngSetting = /^(twoprong|threeprong|fourprong|sixprong)$/.test(setting);
+        const sp = isMoissanite && isProngSetting
+          ? Number(S.moissaniteProngSettingPrice || 0)
+          : Number(S.settingPrice[setting] || 0);
         line.accent = Object.assign({}, line.accent, { count, type, setting, cut, size });
-        line.accentUnit = Number(unit);
+        line.accentUnit = isMoissanite ? moissaniteDirectStoneCost(size, cut) : Number(unit);
         line.accentPricedUnit = unitPriced;
         line.accentCutPct = cutPctOf(cut);
-        line.accentSizeFactor = sizeFactorOf(size);
+        line.accentSizeFactor = isMoissanite ? (Number(S.moissaniteCaratBySize[cleanSize(size)]) || 0) : sizeFactorOf(size);
         line.settingUnit = sp;
         line.accentCost = count * (unitPriced + sp);
         cost += line.accentCost;
@@ -429,15 +506,23 @@
         if (unit === null || unit === undefined) {
           unit = Number(line.full.customPrice !== undefined ? line.full.customPrice : line.full.price) || 0;
         }
-        const unitPriced = stoneUnitPrice(Number(unit) || 0, cut, size);
+        const isMoissanite = type === 'moissanite';
+        const unitPriced = isMoissanite
+          ? moissaniteStoneSalePrice(size, cut)
+          : stoneUnitPrice(Number(unit) || 0, cut, size);
         const cp = Number(S.coveragePrice[cov] || 0);
+        const countPerTooth = isMoissanite ? fullStoneCountPerTooth(size, cov) : 0;
         line.full = Object.assign({}, line.full, { type, coverage: cov, cut, size });
-        line.fullUnit = Number(unit);
+        line.fullUnit = isMoissanite ? moissaniteDirectStoneCost(size, cut) : Number(unit);
         line.fullPricedUnit = unitPriced;
         line.fullCutPct = cutPctOf(cut);
-        line.fullSizeFactor = sizeFactorOf(size);
+        line.fullSizeFactor = isMoissanite ? (Number(S.moissaniteCaratBySize[cleanSize(size)]) || 0) : sizeFactorOf(size);
         line.coverageUnit = cp;
-        line.fullCost = line.teeth * (unitPriced + cp);
+        if (isMoissanite) line.fullStoneCountPerTooth = countPerTooth;
+        else delete line.fullStoneCountPerTooth;
+        line.fullCost = isMoissanite
+          ? line.teeth * moissaniteFullSalePricePerTooth(size, cut, cov)
+          : line.teeth * (unitPriced + cp);
         cost += line.fullCost;
         hasFull = true;
       } else {
@@ -708,7 +793,7 @@
       ...(typeof input?.forDesign==='string' && teeth.length && { forDesign:input.forDesign, forTeeth:teeth }) };
   }
 
-  /** Whole order: design lines + services + timeline + mold + discount + rounding + deposit */
+  /** Whole order: design lines + services + timeline + mold + discount + deposit */
   function calculateOrder(lines, opts) {
     const o = Object.assign({
       timeline: 'standard',
@@ -739,13 +824,9 @@
     }
 
     const preRound = Math.max(0, gross - discountAmount);
-    const roundTo = Number(S.roundTo) || 1;
-    /* Totals always land on a whole EGP (and on the studio's rounding step
-       when one is configured) so no quotation, invoice or catalogue card can
-       ever print a figure like 21,898.62. */
-    const calculatedTotal = o.round !== false
-      ? roundUpTo(preRound, roundTo > 1 ? roundTo : 1)
-      : money(preRound);
+    // Rounding is already absorbed into each design's level surcharge. Do not
+    // add a visible-looking adjustment at the end of the client total.
+    const calculatedTotal = money(preRound);
 
     const hasAmount = v => v != null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0;
     const agreed = hasAmount(o.agreedTotal), depositManual = hasAmount(o.depositAmount);
@@ -2119,7 +2200,9 @@
     encodeCode, encodeLineCode, decodeCode, extractCode,
     buildQuotePdfBytes, downloadQuotePdf, quotePdfFilename, documentFilename, paymentSummary, savedQuoteOrder, quoteToInvoice, quoteTotalRows, matchQuoteClient,
     basePerTooth, allowsStones, money, fmt, roundPrice, roundUpTo, syncServiceDefaults,
-    cleanCut, cleanSize, cutPctOf, sizeFactorOf, stoneUnitPrice, CUTS, SIZE_PRESETS,
+    cleanCut, cleanSize, cutPctOf, sizeFactorOf, stoneUnitPrice,
+    moissaniteDirectStoneCost, moissaniteStoneSalePrice, moissaniteFullSalePricePerTooth,
+    fullStoneCountPerTooth, CUTS, SIZE_PRESETS,
     load, save, fetchSettingsRest, restSettings,
     readSettingsCache, writeSettingsCache, clearSettingsCache,
     dbReadSettings, dbWriteSettings, dbProjectId,

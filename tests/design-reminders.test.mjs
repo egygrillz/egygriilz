@@ -342,7 +342,9 @@ test('studio heads-up uses Cairo appointment time, durable claims, reschedules a
     if (url.includes(':runQuery')) {
       const req = JSON.parse(o.body).structuredQuery;
       const day = req.where.fieldFilter.value.stringValue;
-      assert.ok(!req.select.fields.some((f) => ['email', 'phone', 'notes'].includes(f.fieldPath)));
+      assert.ok(!req.select.fields.some((f) => f.fieldPath === 'notes'));
+      assert.ok(req.select.fields.some((f) => f.fieldPath === 'email'));
+      assert.ok(req.select.fields.some((f) => f.fieldPath === 'phone'));
       assert.equal(o.headers.Authorization, 'Bearer cron-user');
       return Response.json(
         [...rows.values()].filter((d) => d.fields.date.stringValue === day).map((document) => ({ document })),
@@ -391,4 +393,72 @@ test('studio heads-up uses Cairo appointment time, durable claims, reschedules a
   await tick(Date.parse('2031-06-04T09:01:00Z'));
   assert.match(sent.at(-1), /in 14 min[\s\S]*near/);
   assert.ok(!sent.some((x) => x.includes('far')));
+});
+
+test('plain-language bot keeps its fixed-command behavior without invoking paid AI services', async () => {
+  const calls = [];
+  const env = {
+    TELEGRAM_BOT_TOKEN: 'fixture', TELEGRAM_CHAT_ID: 'owner-chat', TELEGRAM_WEBHOOK_SECRET: 'hook-secret',
+    AI: { run: async () => { throw Error('AI should not be invoked'); } },
+    fetchImpl: async (url, options = {}) => {
+      calls.push({ url: String(url), options });
+      if (String(url).endsWith('/sendMessage')) return Response.json({ ok: true, result: { message_id: 1 } });
+      throw Error('Unexpected request ' + url);
+    },
+  };
+  const response = await worker.fetch(new Request('https://studio.invalid/api/telegram', {
+    method: 'POST',
+    headers: { 'X-Telegram-Bot-Api-Secret-Token': 'hook-secret', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: { text: 'write me a caption', chat: { id: 'owner-chat' } } }),
+  }), env);
+  assert.equal(response.status, 200);
+  assert.match(JSON.parse(calls[0].options.body).text, /I do not know/);
+});
+
+test('near appointment sends free owner Telegram reminder only and suppresses duplicate sends', async () => {
+  const date = '2031-01-04';
+  const row = doc({
+    name: 'Reminder Client', email: 'client@example.test', phone: '+201000000000',
+    service: 'Studio fitting', date, time: '12:00 PM', status: 'confirmed',
+  }).document;
+  row.updateTime = 'revision-1';
+  const sentTelegram = [], externalRequests = [], patches = [];
+  let updateN = 1;
+  const env = {
+    FIREBASE_API_KEY: 'fixture', STAFF_EMAIL: 'owner@example.test', STAFF_PASSWORD: 'password',
+    TELEGRAM_BOT_TOKEN: 'fixture', TELEGRAM_CHAT_ID: 'owner-chat', APPOINTMENT_LEAD_MINUTES: '60',
+    fetchImpl: async (url, options = {}) => {
+      const u = String(url);
+      if (u.includes('signInWithPassword')) return Response.json({ idToken: 'staff-token' });
+      if (u.endsWith('/getWebhookInfo')) return Response.json({ ok: true, result: { url: '' } });
+      if (u.includes('/getUpdates?')) return Response.json({ ok: true, result: [] });
+      if (u.includes(':runQuery')) return Response.json([{ document: row }]);
+      if (options.method === 'PATCH') {
+        const field = new URL(u).searchParams.get('updateMask.fieldPaths');
+        patches.push(field);
+        Object.assign(row.fields, JSON.parse(options.body).fields);
+        row.updateTime = 'revision-' + (++updateN);
+        return Response.json({ updateTime: row.updateTime });
+      }
+      if (u.endsWith('/sendMessage')) {
+        const payload = JSON.parse(options.body); sentTelegram.push(payload.text);
+        return Response.json({ ok: true, result: { message_id: sentTelegram.length } });
+      }
+      externalRequests.push(u);
+      throw Error('unexpected paid-channel request ' + u);
+    },
+  };
+  const tick = (scheduledTime) => worker.scheduled({ scheduledTime: Date.parse(scheduledTime) }, env);
+  let out = await tick('2031-01-04T09:01:00Z');
+  assert.equal(out.upcoming.ok, true);
+  assert.equal(out.upcoming.sent, 1);
+  assert.equal(sentTelegram.length, 1);
+  assert.match(sentTelegram[0], /Reminder Client/);
+  assert.deepEqual(patches, ['studioTelegramNotice', 'studioTelegramNotice']);
+  assert.deepEqual(externalRequests, []);
+
+  out = await tick('2031-01-04T09:06:00Z');
+  assert.equal(out.upcoming.ok, true);
+  assert.equal(sentTelegram.length, 1, 'repeated scans must not duplicate owner notices');
+  assert.deepEqual(externalRequests, []);
 });

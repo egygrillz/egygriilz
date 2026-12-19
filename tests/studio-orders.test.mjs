@@ -88,9 +88,59 @@ test('FDI, mixed materials, partial ice and hand-set stones are priced once', ()
   assert.deepEqual(order.lines[0].toothIds, ['UR1', 'UR2', 'LL1']);
   const sum = (key) => order.lines[0].groups.reduce((n, g) => n + (g[key] || 0), 0);
   assert.equal(sum('accentCost'), 2 * (50 + 200));
-  assert.equal(sum('fullCost'), 500 + 1000);
+  assert.equal(sum('fullCost'), 2100, 'one 1 mm moissanite iced tooth starts at 2,100 EGP');
   assert.equal(order.servicesSubtotal, 250);
-  assert.equal(order.total, 6550);
+  assert.equal(order.total, 7150);
+});
+
+test('Level surcharge rounds up by configured step invisibly; final total is not rounded up again', () => {
+  const engine = E.withSettings({ materialBase: { chrome: 1234 }, designPct: { '2': 10 }, roundTo: 50 });
+  const line = engine.calculateLine({ material: 'chrome', teeth: 1, level: '2' });
+  assert.equal(line.designCost, 150, '123.40 EGP complexity is absorbed into 150 EGP');
+  assert.equal(line.subtotal, 1384, 'line subtotal adds base 1,234 + rounded level surcharge 150');
+  const order = engine.calculateOrder([{ material: 'chrome', teeth: 1, level: '2' }], {
+    services: [{ type: 'custom', name: 'Small fee', qty: 1, unitPrice: 13 }],
+    depositPct: 0,
+  });
+  assert.equal(order.preRound, 1397);
+  assert.equal(order.total, 1397, 'no hidden end-of-order ceiling to 1,400');
+});
+
+test('Moissanite prices include estimated carat size, style-based setting charges, and full iced pricing by tooth', () => {
+  E.reset();
+  assert.equal(E.moissaniteStoneSalePrice('1', 'round'), 350);
+  assert.equal(E.moissaniteStoneSalePrice('1.5', 'round'), 400);
+  assert.equal(E.moissaniteStoneSalePrice('2', 'round'), 450);
+  assert.equal(E.moissaniteStoneSalePrice('3', 'round'), 550);
+  assert.equal(E.moissaniteStoneSalePrice('4', 'round'), 650);
+  assert.equal(E.fullStoneCountPerTooth('1', 'standardpave'), 42);
+  assert.equal(E.fullStoneCountPerTooth('2', 'standardpave'), 11);
+  assert.equal(E.fullStoneCountPerTooth('1', 'micropave'), 50);
+  assert.equal(E.moissaniteFullSalePricePerTooth('1', 'round', 'standardpave'), 2100);
+  assert.equal(E.moissaniteFullSalePricePerTooth('1', 'round', 'frenchpave'), 2200);
+  assert.equal(E.moissaniteFullSalePricePerTooth('1', 'round', 'channel'), 2600);
+  assert.equal(E.moissaniteFullSalePricePerTooth('1.5', 'round', 'standardpave'), 2150);
+
+  const accent = E.calculateLine({ material: 'silver', teeth: 2, level: '1', accent: {
+    count: 3, type: 'moissanite', setting: 'flush', size: '2', cut: 'round',
+  } });
+  assert.equal(accent.accentCost, 3 * (450 + 150), 'size-tier price plus configured Flush setting charge');
+
+  const full = E.calculateLine({ material: 'silver', teeth: 2, level: '1', full: {
+    type: 'moissanite', coverage: 'standardpave', size: '1', cut: 'round',
+  } });
+  assert.equal(full.fullStoneCountPerTooth, 42);
+  assert.equal(full.fullCost, 2 * 2100, 'full iced prices per tooth, using the standard CZ-style coverage method');
+
+  const prongMoissanite = E.calculateLine({ material: 'silver', teeth: 1, level: '1', accent: {
+    count: 1, type: 'moissanite', setting: 'fourprong', size: '1', cut: 'round',
+  } });
+  assert.equal(prongMoissanite.accentCost, 350 + 150, '1 mm Moissanite stone (350) + prong setting (150) = 500');
+
+  const cz = E.calculateLine({ material: 'silver', teeth: 1, level: '1', accent: {
+    count: 1, type: 'cz', setting: 'flush', size: '1', cut: 'round',
+  } });
+  assert.equal(cz.accentCost, 50 + 150, 'existing CZ rate and setting pricing should remain unchanged');
 });
 
 test('missing stone and gold rates are not silently accepted by Order', () => {

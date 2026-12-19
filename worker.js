@@ -42,12 +42,35 @@
     // Design level surcharge, percent on top of material cost
     designPct: { '0.5': 0, '1': 0, '2': 10, '3': 15, '4': 25, '5': 40, '6': 60 },
 
-    // Stones (precious metals only: silver & gold)
+    // Stones (precious metals only: silver & gold). CZ and other stone rates
+    // retain the established per-stone / per-tooth pricing below.
     accentPrice: { cz: 50, moissanite: 375, labgrown: null, natural: null },
     settingPrice: {
       flush: 150, twoprong: 175, threeprong: 200, fourprong: 200,
       sixprong: 220, bezelfull: 250, bezelhalf: 225, bar: 200, channel: 175,
     },
+    // Moissanite costing agreed with the studio: 1,000 EGP/carat, 15 EGP
+    // setting labour per stone, and 50% gross margin on direct stone + labour.
+    moissaniteEgpPerCarat: 1000,
+    moissaniteSettingCostPerStone: 15,
+    moissaniteMinimumSalePerStone: 350,
+    moissanitePricePerSizeStep: 50,
+    moissaniteProngSettingPrice: 150,
+    moissaniteFullBasePerTooth: 2100,
+    stoneGrossMargin: 0.50,
+    // Approximate round-brilliant carat weights. Stones vary by cut/depth;
+    // these are sizing estimates, not a gemological grading certificate.
+    moissaniteCaratBySize: {
+      '1': 0.005, '1.5': 0.015, '2': 0.030, '2.5': 0.060, '3': 0.100,
+      '3.5': 0.160, '4': 0.230, '4.5': 0.350, '5': 0.500, '6': 0.900,
+    },
+    // Estimated average stones for full coverage of one grillz tooth. This
+    // uses a typical usable face and changes with coverage style / stone size.
+    fullStoneCountPerTooth: {
+      '1': 42, '1.5': 20, '2': 11, '2.5': 7, '3': 5,
+      '3.5': 3, '4': 2, '4.5': 2, '5': 1, '6': 1,
+    },
+    coverageCountFactor: { standardpave: 1, frenchpave: 1.12, micropave: 1.20, channel: 0.85, invisible: 0.95 },
 
     /* Diamond CUT surcharge — a percentage on the stone price.
        Round brilliant is the default and the cheapest to produce, every other
@@ -188,7 +211,8 @@
     }
     for (const key of ['materialBase', 'designPct', 'accentPrice', 'settingPrice', 'fullPrice',
       'coveragePrice', 'plating', 'enamel', 'engraving', 'anodize', 'servicePrices',
-      'timelinePct', 'moldFlat', 'goldGramsPerTooth', 'cutPct', 'sizeFactor']) {
+      'timelinePct', 'moldFlat', 'goldGramsPerTooth', 'cutPct', 'sizeFactor',
+      'moissaniteCaratBySize', 'fullStoneCountPerTooth', 'coverageCountFactor']) {
       const m = S[key];
       const dm = DEFAULTS[key] || {};
       if (!m || typeof m !== 'object') continue;
@@ -203,7 +227,9 @@
         else if (dm[k] !== undefined) m[k] = dm[k];
       }
     }
-    ['goldPrice', 'goldCastFee', 'goldWeightFactor', 'barsStonesPerTooth', 'roundTo', 'depositPct'].forEach((k) => {
+    ['goldPrice', 'goldCastFee', 'goldWeightFactor', 'barsStonesPerTooth', 'roundTo', 'depositPct',
+      'moissaniteEgpPerCarat', 'moissaniteSettingCostPerStone', 'moissaniteMinimumSalePerStone',
+      'moissanitePricePerSizeStep', 'moissaniteProngSettingPrice', 'moissaniteFullBasePerTooth', 'stoneGrossMargin'].forEach((k) => {
       const n = Number(S[k]);
       S[k] = Number.isFinite(n) ? n : DEFAULTS[k];
     });
@@ -246,8 +272,8 @@
    *  calculated 21,898.62 never surfaces as a ragged decimal. */
   function roundPrice(n) { return Math.round(Number(n) || 0); }
 
-  /** Nearest whole EGP *and* up to the studio's roundTo step (default 50).
-   *  Used for set totals only — per-tooth maths stays exact until the end. */
+  /** Round nonnegative money upward to a configured step (default 50 EGP).
+   *  Applied to the level surcharge, never as a final order adjustment. */
   function roundUpTo(n, step) {
     const s = Math.max(1, Math.round(Number(step) || 0));
     const v = Math.max(0, Number(n) || 0);
@@ -307,6 +333,46 @@
     const b = Number(base) || 0;
     if (!b) return 0;
     return money(b * (1 + cutPctOf(cut) / 100) * sizeFactorOf(size));
+  }
+
+  function moissaniteDirectStoneCost(size, cut) {
+    const carat = Number(S.moissaniteCaratBySize[cleanSize(size)]) || 0;
+    const cutMultiplier = 1 + cutPctOf(cut) / 100;
+    return money(carat * Number(S.moissaniteEgpPerCarat || 0) * cutMultiplier);
+  }
+
+  function sizeStepCount(size) {
+    const idx = SIZE_PRESETS.indexOf(cleanSize(size));
+    return Math.max(0, idx);
+  }
+
+  function moissaniteStoneSalePrice(size, cut) {
+    const margin = Math.min(0.9, Math.max(0, Number(S.stoneGrossMargin) || 0));
+    const direct = moissaniteDirectStoneCost(size, cut) + Number(S.moissaniteSettingCostPerStone || 0);
+    const marginPrice = direct / (1 - margin);
+    const minimum = Math.max(0, Number(S.moissaniteMinimumSalePerStone) || 0);
+    const steppedPrice = minimum + sizeStepCount(size) * Number(S.moissanitePricePerSizeStep || 0);
+    return money(Math.max(steppedPrice, marginPrice));
+  }
+
+  function moissaniteFullSalePricePerTooth(size, cut, coverage) {
+    const margin = Math.min(0.9, Math.max(0, Number(S.stoneGrossMargin) || 0));
+    const count = fullStoneCountPerTooth(size, coverage);
+    const directPerStone = moissaniteDirectStoneCost(size, cut) + Number(S.moissaniteSettingCostPerStone || 0);
+    const costFloor = count * directPerStone / (1 - margin);
+    const standardCoverage = Number(S.coveragePrice.standardpave) || 0;
+    const selectedCoverage = Number(S.coveragePrice[coverage]) || standardCoverage;
+    const coverageDelta = Math.max(0, selectedCoverage - standardCoverage);
+    const scheduled = Number(S.moissaniteFullBasePerTooth || 0) +
+      sizeStepCount(size) * Number(S.moissanitePricePerSizeStep || 0) + coverageDelta;
+    return money(Math.max(scheduled, costFloor));
+  }
+
+  function fullStoneCountPerTooth(size, coverage) {
+    const key = cleanSize(size);
+    const baseCount = Number(S.fullStoneCountPerTooth[key]) || 1;
+    const density = Number(S.coverageCountFactor[coverage]) || 1;
+    return Math.max(1, Math.round(baseCount * density));
   }
 
   function basePerTooth(line) {
@@ -377,6 +443,11 @@
     const pct = Number(S.designPct[line.level] || 0);
     line.designPct = pct;
     line.designCost = line.materialTotal * (pct / 100);
+    // Keep level rounding invisible: round only its surcharge upward, then
+    // add stones/finishes/services. This avoids a separate end-of-order round.
+    line.designCost = line.designCost > 0
+      ? roundUpTo(line.designCost, Number(S.roundTo) || 1)
+      : 0;
 
     // Stones (precious metals only: Silver 925 & Gold)
     /* A single tooth group can carry BOTH finishes at once: the tooth is
@@ -402,13 +473,19 @@
         }
         /* A fancy cut and a bigger stone both cost more. The surcharges apply
            to the STONE only — the setting labour does not change with cut. */
-        const unitPriced = stoneUnitPrice(Number(unit) || 0, cut, size);
-        const sp = Number(S.settingPrice[setting] || 0);
+        const isMoissanite = type === 'moissanite';
+        const unitPriced = isMoissanite
+          ? moissaniteStoneSalePrice(size, cut)
+          : stoneUnitPrice(Number(unit) || 0, cut, size);
+        const isProngSetting = /^(twoprong|threeprong|fourprong|sixprong)$/.test(setting);
+        const sp = isMoissanite && isProngSetting
+          ? Number(S.moissaniteProngSettingPrice || 0)
+          : Number(S.settingPrice[setting] || 0);
         line.accent = Object.assign({}, line.accent, { count, type, setting, cut, size });
-        line.accentUnit = Number(unit);
+        line.accentUnit = isMoissanite ? moissaniteDirectStoneCost(size, cut) : Number(unit);
         line.accentPricedUnit = unitPriced;
         line.accentCutPct = cutPctOf(cut);
-        line.accentSizeFactor = sizeFactorOf(size);
+        line.accentSizeFactor = isMoissanite ? (Number(S.moissaniteCaratBySize[cleanSize(size)]) || 0) : sizeFactorOf(size);
         line.settingUnit = sp;
         line.accentCost = count * (unitPriced + sp);
         cost += line.accentCost;
@@ -432,15 +509,23 @@
         if (unit === null || unit === undefined) {
           unit = Number(line.full.customPrice !== undefined ? line.full.customPrice : line.full.price) || 0;
         }
-        const unitPriced = stoneUnitPrice(Number(unit) || 0, cut, size);
+        const isMoissanite = type === 'moissanite';
+        const unitPriced = isMoissanite
+          ? moissaniteStoneSalePrice(size, cut)
+          : stoneUnitPrice(Number(unit) || 0, cut, size);
         const cp = Number(S.coveragePrice[cov] || 0);
+        const countPerTooth = isMoissanite ? fullStoneCountPerTooth(size, cov) : 0;
         line.full = Object.assign({}, line.full, { type, coverage: cov, cut, size });
-        line.fullUnit = Number(unit);
+        line.fullUnit = isMoissanite ? moissaniteDirectStoneCost(size, cut) : Number(unit);
         line.fullPricedUnit = unitPriced;
         line.fullCutPct = cutPctOf(cut);
-        line.fullSizeFactor = sizeFactorOf(size);
+        line.fullSizeFactor = isMoissanite ? (Number(S.moissaniteCaratBySize[cleanSize(size)]) || 0) : sizeFactorOf(size);
         line.coverageUnit = cp;
-        line.fullCost = line.teeth * (unitPriced + cp);
+        if (isMoissanite) line.fullStoneCountPerTooth = countPerTooth;
+        else delete line.fullStoneCountPerTooth;
+        line.fullCost = isMoissanite
+          ? line.teeth * moissaniteFullSalePricePerTooth(size, cut, cov)
+          : line.teeth * (unitPriced + cp);
         cost += line.fullCost;
         hasFull = true;
       } else {
@@ -711,7 +796,7 @@
       ...(typeof input?.forDesign==='string' && teeth.length && { forDesign:input.forDesign, forTeeth:teeth }) };
   }
 
-  /** Whole order: design lines + services + timeline + mold + discount + rounding + deposit */
+  /** Whole order: design lines + services + timeline + mold + discount + deposit */
   function calculateOrder(lines, opts) {
     const o = Object.assign({
       timeline: 'standard',
@@ -742,13 +827,9 @@
     }
 
     const preRound = Math.max(0, gross - discountAmount);
-    const roundTo = Number(S.roundTo) || 1;
-    /* Totals always land on a whole EGP (and on the studio's rounding step
-       when one is configured) so no quotation, invoice or catalogue card can
-       ever print a figure like 21,898.62. */
-    const calculatedTotal = o.round !== false
-      ? roundUpTo(preRound, roundTo > 1 ? roundTo : 1)
-      : money(preRound);
+    // Rounding is already absorbed into each design's level surcharge. Do not
+    // add a visible-looking adjustment at the end of the client total.
+    const calculatedTotal = money(preRound);
 
     const hasAmount = v => v != null && v !== '' && Number.isFinite(Number(v)) && Number(v) >= 0;
     const agreed = hasAmount(o.agreedTotal), depositManual = hasAmount(o.depositAmount);
@@ -2122,7 +2203,9 @@
     encodeCode, encodeLineCode, decodeCode, extractCode,
     buildQuotePdfBytes, downloadQuotePdf, quotePdfFilename, documentFilename, paymentSummary, savedQuoteOrder, quoteToInvoice, quoteTotalRows, matchQuoteClient,
     basePerTooth, allowsStones, money, fmt, roundPrice, roundUpTo, syncServiceDefaults,
-    cleanCut, cleanSize, cutPctOf, sizeFactorOf, stoneUnitPrice, CUTS, SIZE_PRESETS,
+    cleanCut, cleanSize, cutPctOf, sizeFactorOf, stoneUnitPrice,
+    moissaniteDirectStoneCost, moissaniteStoneSalePrice, moissaniteFullSalePricePerTooth,
+    fullStoneCountPerTooth, CUTS, SIZE_PRESETS,
     load, save, fetchSettingsRest, restSettings,
     readSettingsCache, writeSettingsCache, clearSettingsCache,
     dbReadSettings, dbWriteSettings, dbProjectId,
@@ -3541,6 +3624,8 @@ const HELP_TEXT = [
   'REMINDERS',
   '  /unsent       tomorrow, reminder not sent yet',
   '  /digest       push tomorrow summary now',
+  '  /notifications check cron, Telegram and lead time',
+  '  /testreminder send a test message to your owner chat',
   '',
   'PLAIN LANGUAGE',
   '  send the quote of ahmed     finds it and tells you how to send',
@@ -3861,7 +3946,7 @@ async function sendQuoteTo(arg, env, fetchImpl) {
 
 const S_CURRENCY = 'EGP';
 
-async function runCommand(text, env, fetchImpl = fetch) {
+async function runCommand(text, env, fetchImpl = fetch, context = {}) {
   let raw = String(text || '').trim();
   const intent = parseIntent(raw);
   if (intent) raw = intent.cmd + (intent.arg ? ' ' + intent.arg : '');
@@ -3879,6 +3964,22 @@ async function runCommand(text, env, fetchImpl = fetch) {
     case '/start':
     case '/help':
       return HELP_TEXT;
+    case '/notifications':
+      return [
+        'REMINDER & ASSISTANT STATUS',
+        LINE,
+        `Owner Telegram: ${env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? 'configured' : 'MISSING TOKEN/CHAT ID'}`,
+        `Cron trigger: every minute in wrangler; daily digest at 12:00 Cairo`,
+        `Appointment alert: ${noticeLead(env)} minutes before (owner Telegram)`,
+        'Client reminders: no paid email/WhatsApp integration enabled',
+        'AI: no paid inference binding enabled',
+        '',
+        'Use /testreminder to verify outgoing Telegram delivery.',
+      ].join('\\n');
+    case '/testreminder': {
+      const test = await sendTelegram('EGYGRILLZ reminder test — Telegram delivery is working.', env, fetchImpl);
+      return test.ok ? 'Test message sent to the owner Telegram chat.' : `Test message failed: ${test.error || 'delivery not confirmed'}. Check TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.`;
+    }
 
     case '/id':
       return `Your chat id is:\n\n${arg || 'send /id with nothing after it'}\n\nUse it as TELEGRAM_CHAT_ID in Cloudflare.`;
@@ -5317,7 +5418,7 @@ async function handleTelegramUpdate(update, env, fetchImpl = fetch) {
     return { ok: true, chatId };
   }
   if (!allowed) return {ok:false,error:'studio-chat-not-configured'};
-  const out = await runCommand(text, env, fetchImpl);
+  let out = await runCommand(text, env, fetchImpl, { chatId });
 
   // runCommand may hand back a PDF to upload instead of text
   if (out && typeof out === 'object' && out.pdf) {
@@ -5971,48 +6072,56 @@ function noticeWindow(at,lead) {
   }
   return days;
 }
-async function noticePatch(env,docId,version,marker,f) {
+async function noticePatch(env,docId,version,marker,f,field='studioTelegramNotice') {
   if(!version) return {error:'missing-document-version'};
-  const params=new URLSearchParams({key:env.FIREBASE_API_KEY,'updateMask.fieldPaths':'studioTelegramNotice','currentDocument.updateTime':version});
+  const params=new URLSearchParams({key:env.FIREBASE_API_KEY,'updateMask.fieldPaths':field,'currentDocument.updateTime':version});
   const url=`${FS_BASE}/appointments/${encodeURIComponent(docId)}?${params}`;
-  const res=await f(url,{method:'PATCH',headers:await fsHeaders(env,f),body:JSON.stringify({fields:{studioTelegramNotice:{mapValue:{fields:Object.fromEntries(Object.entries(marker).map(([k,v])=>[k,{stringValue:v}]))}}}})});
+  const res=await f(url,{method:'PATCH',headers:await fsHeaders(env,f),body:JSON.stringify({fields:{[field]:{mapValue:{fields:Object.fromEntries(Object.entries(marker).map(([k,v])=>[k,{stringValue:v}]))}}}})});
   if(res.ok) { const version=(await res.json()).updateTime;return version?{version}:{error:'missing-document-version'}; }
   const status=(await res.json().catch(()=>({}))).error?.status;
   return res.status===404 || res.status===409 || status==='FAILED_PRECONDITION' ? {conflict:true} : {error:fsCause(res.status)};
 }
 async function upcomingNotices(env, at, f) {
   const result={sent:0,failed:0};
-  if(!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return {...result,ok:false,error:'telegram-not-configured'};
+  const telegramReady=!!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
   const token=await staffToken(env,f);
   if(!token) return {...result,ok:false,error:'staff-login-required'};
   const caller={...env,REQ_TOKEN:token}, window=noticeWindow(at,noticeLead(env));
+  let processed=0;
   for(const [date,times] of window) {
     const day=await fsQuery(caller,{from:[{collectionId:'appointments'}],where:{fieldFilter:{field:{fieldPath:'date'},op:'EQUAL',value:{stringValue:date}}},
-      select:{fields:['date','time','name','service','status','showedUp','studioTelegramNotice'].map(fieldPath=>({fieldPath}))}},f);
+      select:{fields:['date','time','name','service','status','showedUp','email','phone','studioTelegramNotice'].map(fieldPath=>({fieldPath}))}},f);
     if(!day.ok) return {...result,ok:false,error:day.error};
     // Bound outbound subrequests per invocation; remaining slots are eligible
-    // again at the next scan. Due-soonest first, without starving on sent rows.
+    // again at the next scan. Due-soonest first, without starving sent rows.
     const due=day.rows.map(doc=>({doc,a:mapAppointment(doc)})).filter(({a})=>a.date===date && a.showedUp==null && /^(confirmed|pending|booked|scheduled)$/i.test(a.status) && /^(?:(?:0?[1-9]|1[0-2]):[0-5]\d\s?[ap]m|(?:[01]?\d|2[0-3]):[0-5]\d)$/i.test(a.time.trim()) && times.has(timeToMinutes(a.time))).sort((x,y)=>times.get(timeToMinutes(x.a.time))-times.get(timeToMinutes(y.a.time)));
     for(const {doc,a} of due) {
-      if(result.sent+result.failed>=8) break;
+      if(processed>=8) break;
+      processed++;
       const minutes=timeToMinutes(a.time),slot=date+'/'+minutes, prior=doc.fields?.studioTelegramNotice?.mapValue?.fields;
-      if(fsVal(prior?.slot)===slot && (fsVal(prior?.state)==='sent' || (fsVal(prior?.state)==='sending' && +at-Date.parse(fsVal(prior?.at))<10*60000))) continue;
-      const marker={slot,state:'sending',at:at.toISOString()};
-      const claim=await noticePatch(caller,a.id,doc.updateTime,marker,f);
-      if(claim.conflict) continue;
-      if(!claim.version) {result.failed++;result.error=claim.error;continue;}
-      const text=`UPCOMING APPOINTMENT · in ${times.get(minutes)} min\n${date} · ${a.time} (Cairo)\n${a.name || 'Studio client'}${a.service?' · '+a.service:''}`;
-      const sent=await sendTelegram(text,env,f).catch(()=>({ok:false,error:'telegram-unconfirmed'}));
-      if(sent.ok) result.sent++; else {result.failed++;result.error=sent.error;}
-      // An uncertain network outcome keeps the lease; don't immediately replay
-      // a message Telegram may have accepted. Definitive rejection is retryable.
-      if(sent.ok || sent.status && sent.status<500) {
-        const done=await noticePatch(caller,a.id,claim.version,{...marker,state:sent.ok?'sent':'retry'},f);
-        if(!done.version){result.failed++;result.error=done.error || 'notice-state-changed';}
+      let currentVersion=doc.updateTime;
+      const telegramSent=fsVal(prior?.slot)===slot && fsVal(prior?.state)==='sent';
+      const telegramLeased=fsVal(prior?.slot)===slot && fsVal(prior?.state)==='sending' && +at-Date.parse(fsVal(prior?.at)||'')<10*60_000;
+      if(telegramReady && !telegramSent && !telegramLeased) {
+        const marker={slot,state:'sending',at:at.toISOString()};
+        const claim=await noticePatch(caller,a.id,currentVersion,marker,f);
+        if(claim.conflict) continue;
+        if(!claim.version) {result.failed++;result.error=claim.error;continue;}
+        currentVersion=claim.version;
+        const text=`UPCOMING APPOINTMENT · in ${times.get(minutes)} min\n${date} · ${a.time} (Cairo)\n${a.name || 'Studio client'}${a.service?' · '+a.service:''}`;
+        const sent=await sendTelegram(text,env,f).catch(()=>({ok:false,error:'telegram-unconfirmed'}));
+        if(sent.ok) result.sent++; else {result.failed++;result.error=sent.error;}
+        // An uncertain network outcome keeps the lease; don't immediately replay
+        // a message Telegram may have accepted. Definitive rejection is retryable.
+        if(sent.ok || sent.status && sent.status<500) {
+          const done=await noticePatch(caller,a.id,currentVersion,{...marker,state:sent.ok?'sent':'retry'},f);
+          if(done.version) currentVersion=done.version;
+          else {result.failed++;result.error=done.error || 'notice-state-changed';}
+        }
       }
     }
   }
-  return {...result,ok:!result.failed};
+  return {...result,ok:!result.failed,...(!telegramReady && {telegram:'not-configured'})};
 }
 
 export default {
@@ -6175,6 +6284,7 @@ export default {
         turnstileSiteKey: env.TURNSTILE_SITE_KEY || '',
         channels: {
           telegram: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+          telegram_cron: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID && env.FIREBASE_API_KEY && env.STAFF_EMAIL && env.STAFF_PASSWORD),
           ntfy: !!env.NTFY_TOPIC,
           whatsapp_staff: !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_TO),
           whatsapp_client: !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_BOOKING_TEMPLATE),

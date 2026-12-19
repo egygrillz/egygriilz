@@ -1073,6 +1073,8 @@ const HELP_TEXT = [
   'REMINDERS',
   '  /unsent       tomorrow, reminder not sent yet',
   '  /digest       push tomorrow summary now',
+  '  /notifications check cron, Telegram and lead time',
+  '  /testreminder send a test message to your owner chat',
   '',
   'PLAIN LANGUAGE',
   '  send the quote of ahmed     finds it and tells you how to send',
@@ -1393,7 +1395,7 @@ async function sendQuoteTo(arg, env, fetchImpl) {
 
 const S_CURRENCY = 'EGP';
 
-async function runCommand(text, env, fetchImpl = fetch) {
+async function runCommand(text, env, fetchImpl = fetch, context = {}) {
   let raw = String(text || '').trim();
   const intent = parseIntent(raw);
   if (intent) raw = intent.cmd + (intent.arg ? ' ' + intent.arg : '');
@@ -1411,6 +1413,22 @@ async function runCommand(text, env, fetchImpl = fetch) {
     case '/start':
     case '/help':
       return HELP_TEXT;
+    case '/notifications':
+      return [
+        'REMINDER & ASSISTANT STATUS',
+        LINE,
+        `Owner Telegram: ${env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID ? 'configured' : 'MISSING TOKEN/CHAT ID'}`,
+        `Cron trigger: every minute in wrangler; daily digest at 12:00 Cairo`,
+        `Appointment alert: ${noticeLead(env)} minutes before (owner Telegram)`,
+        'Client reminders: no paid email/WhatsApp integration enabled',
+        'AI: no paid inference binding enabled',
+        '',
+        'Use /testreminder to verify outgoing Telegram delivery.',
+      ].join('\\n');
+    case '/testreminder': {
+      const test = await sendTelegram('EGYGRILLZ reminder test — Telegram delivery is working.', env, fetchImpl);
+      return test.ok ? 'Test message sent to the owner Telegram chat.' : `Test message failed: ${test.error || 'delivery not confirmed'}. Check TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID.`;
+    }
 
     case '/id':
       return `Your chat id is:\n\n${arg || 'send /id with nothing after it'}\n\nUse it as TELEGRAM_CHAT_ID in Cloudflare.`;
@@ -2849,7 +2867,7 @@ async function handleTelegramUpdate(update, env, fetchImpl = fetch) {
     return { ok: true, chatId };
   }
   if (!allowed) return {ok:false,error:'studio-chat-not-configured'};
-  const out = await runCommand(text, env, fetchImpl);
+  let out = await runCommand(text, env, fetchImpl, { chatId });
 
   // runCommand may hand back a PDF to upload instead of text
   if (out && typeof out === 'object' && out.pdf) {
@@ -3503,48 +3521,56 @@ function noticeWindow(at,lead) {
   }
   return days;
 }
-async function noticePatch(env,docId,version,marker,f) {
+async function noticePatch(env,docId,version,marker,f,field='studioTelegramNotice') {
   if(!version) return {error:'missing-document-version'};
-  const params=new URLSearchParams({key:env.FIREBASE_API_KEY,'updateMask.fieldPaths':'studioTelegramNotice','currentDocument.updateTime':version});
+  const params=new URLSearchParams({key:env.FIREBASE_API_KEY,'updateMask.fieldPaths':field,'currentDocument.updateTime':version});
   const url=`${FS_BASE}/appointments/${encodeURIComponent(docId)}?${params}`;
-  const res=await f(url,{method:'PATCH',headers:await fsHeaders(env,f),body:JSON.stringify({fields:{studioTelegramNotice:{mapValue:{fields:Object.fromEntries(Object.entries(marker).map(([k,v])=>[k,{stringValue:v}]))}}}})});
+  const res=await f(url,{method:'PATCH',headers:await fsHeaders(env,f),body:JSON.stringify({fields:{[field]:{mapValue:{fields:Object.fromEntries(Object.entries(marker).map(([k,v])=>[k,{stringValue:v}]))}}}})});
   if(res.ok) { const version=(await res.json()).updateTime;return version?{version}:{error:'missing-document-version'}; }
   const status=(await res.json().catch(()=>({}))).error?.status;
   return res.status===404 || res.status===409 || status==='FAILED_PRECONDITION' ? {conflict:true} : {error:fsCause(res.status)};
 }
 async function upcomingNotices(env, at, f) {
   const result={sent:0,failed:0};
-  if(!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return {...result,ok:false,error:'telegram-not-configured'};
+  const telegramReady=!!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID);
   const token=await staffToken(env,f);
   if(!token) return {...result,ok:false,error:'staff-login-required'};
   const caller={...env,REQ_TOKEN:token}, window=noticeWindow(at,noticeLead(env));
+  let processed=0;
   for(const [date,times] of window) {
     const day=await fsQuery(caller,{from:[{collectionId:'appointments'}],where:{fieldFilter:{field:{fieldPath:'date'},op:'EQUAL',value:{stringValue:date}}},
-      select:{fields:['date','time','name','service','status','showedUp','studioTelegramNotice'].map(fieldPath=>({fieldPath}))}},f);
+      select:{fields:['date','time','name','service','status','showedUp','email','phone','studioTelegramNotice'].map(fieldPath=>({fieldPath}))}},f);
     if(!day.ok) return {...result,ok:false,error:day.error};
     // Bound outbound subrequests per invocation; remaining slots are eligible
-    // again at the next scan. Due-soonest first, without starving on sent rows.
+    // again at the next scan. Due-soonest first, without starving sent rows.
     const due=day.rows.map(doc=>({doc,a:mapAppointment(doc)})).filter(({a})=>a.date===date && a.showedUp==null && /^(confirmed|pending|booked|scheduled)$/i.test(a.status) && /^(?:(?:0?[1-9]|1[0-2]):[0-5]\d\s?[ap]m|(?:[01]?\d|2[0-3]):[0-5]\d)$/i.test(a.time.trim()) && times.has(timeToMinutes(a.time))).sort((x,y)=>times.get(timeToMinutes(x.a.time))-times.get(timeToMinutes(y.a.time)));
     for(const {doc,a} of due) {
-      if(result.sent+result.failed>=8) break;
+      if(processed>=8) break;
+      processed++;
       const minutes=timeToMinutes(a.time),slot=date+'/'+minutes, prior=doc.fields?.studioTelegramNotice?.mapValue?.fields;
-      if(fsVal(prior?.slot)===slot && (fsVal(prior?.state)==='sent' || (fsVal(prior?.state)==='sending' && +at-Date.parse(fsVal(prior?.at))<10*60000))) continue;
-      const marker={slot,state:'sending',at:at.toISOString()};
-      const claim=await noticePatch(caller,a.id,doc.updateTime,marker,f);
-      if(claim.conflict) continue;
-      if(!claim.version) {result.failed++;result.error=claim.error;continue;}
-      const text=`UPCOMING APPOINTMENT · in ${times.get(minutes)} min\n${date} · ${a.time} (Cairo)\n${a.name || 'Studio client'}${a.service?' · '+a.service:''}`;
-      const sent=await sendTelegram(text,env,f).catch(()=>({ok:false,error:'telegram-unconfirmed'}));
-      if(sent.ok) result.sent++; else {result.failed++;result.error=sent.error;}
-      // An uncertain network outcome keeps the lease; don't immediately replay
-      // a message Telegram may have accepted. Definitive rejection is retryable.
-      if(sent.ok || sent.status && sent.status<500) {
-        const done=await noticePatch(caller,a.id,claim.version,{...marker,state:sent.ok?'sent':'retry'},f);
-        if(!done.version){result.failed++;result.error=done.error || 'notice-state-changed';}
+      let currentVersion=doc.updateTime;
+      const telegramSent=fsVal(prior?.slot)===slot && fsVal(prior?.state)==='sent';
+      const telegramLeased=fsVal(prior?.slot)===slot && fsVal(prior?.state)==='sending' && +at-Date.parse(fsVal(prior?.at)||'')<10*60_000;
+      if(telegramReady && !telegramSent && !telegramLeased) {
+        const marker={slot,state:'sending',at:at.toISOString()};
+        const claim=await noticePatch(caller,a.id,currentVersion,marker,f);
+        if(claim.conflict) continue;
+        if(!claim.version) {result.failed++;result.error=claim.error;continue;}
+        currentVersion=claim.version;
+        const text=`UPCOMING APPOINTMENT · in ${times.get(minutes)} min\n${date} · ${a.time} (Cairo)\n${a.name || 'Studio client'}${a.service?' · '+a.service:''}`;
+        const sent=await sendTelegram(text,env,f).catch(()=>({ok:false,error:'telegram-unconfirmed'}));
+        if(sent.ok) result.sent++; else {result.failed++;result.error=sent.error;}
+        // An uncertain network outcome keeps the lease; don't immediately replay
+        // a message Telegram may have accepted. Definitive rejection is retryable.
+        if(sent.ok || sent.status && sent.status<500) {
+          const done=await noticePatch(caller,a.id,currentVersion,{...marker,state:sent.ok?'sent':'retry'},f);
+          if(done.version) currentVersion=done.version;
+          else {result.failed++;result.error=done.error || 'notice-state-changed';}
+        }
       }
     }
   }
-  return {...result,ok:!result.failed};
+  return {...result,ok:!result.failed,...(!telegramReady && {telegram:'not-configured'})};
 }
 
 export default {
@@ -3707,6 +3733,7 @@ export default {
         turnstileSiteKey: env.TURNSTILE_SITE_KEY || '',
         channels: {
           telegram: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+          telegram_cron: !!(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID && env.FIREBASE_API_KEY && env.STAFF_EMAIL && env.STAFF_PASSWORD),
           ntfy: !!env.NTFY_TOPIC,
           whatsapp_staff: !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_TO),
           whatsapp_client: !!(env.WA_TOKEN && env.WA_PHONE_ID && env.WA_BOOKING_TEMPLATE),
