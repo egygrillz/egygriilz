@@ -18,6 +18,8 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(skin, /Draggable=1/);
   assert.match(skin, /SavePosition=1/);
   assert.match(skin, /AnchorX=100%/);
+  assert.match(skin, /WindowY=0[\s\S]*AnchorY=0/);
+  assert.match(skin, /\[SidePanel\][\s\S]*Shape=Rectangle 0,0,460,#WORKAREAHEIGHT#/);
   assert.match(skin, /Work pipeline|WORK PIPELINE/);
   assert.match(skin, /Accent=178,178,178,255/);
   assert.doesNotMatch(skin, /141,182,0|8DB600/);
@@ -83,6 +85,7 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(linksSkin, /WindowY=94%[\s\S]*AnchorY=100%/);
   assert.match(linksSkin, /Dock=248,249,252,190/);
   assert.match(linksSkin, /ImageName=#@#Icons\\[a-z]+\.png/);
+  assert.ok(linksSkin.includes(['ImageAlpha=255', 'ImageTint=28,30,36,255'].join(String.fromCharCode(10))));
   assert.match(linksSkin, /LeftMouseUpAction=\["https:/);
   assert.match(linksInstaller, /IconSource/);
   assert.match(linksSkin, /MouseOverAction=.*DockHoverSize|MouseOverAction=.*W 62/);
