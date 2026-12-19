@@ -63,19 +63,30 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(readme, /password is not saved/i);
   assert.match(readme, /hidden by the Windows lock screen/i);
 
-  assert.match(linksSkin, /Information=.*Launchpad-inspired/);
-  for (const url of [
+  assert.match(linksSkin, /Information=.*[Ii]con-only translucent macOS-inspired dock/);
+  const launcherUrls = [
     'https://github.com/egygrillz/egygriilz',
-    'https://www.npmjs.com/',
-    'https://code.visualstudio.com/',
     'https://dash.cloudflare.com/0295e491d238d18e7bd3256ca6094939/workers/services/view/egygillz-api/production',
     'https://console.firebase.google.com/project/egygrillz-studio/overview',
     'https://ap.www.namecheap.com/domains/list/',
-  ]) assert.ok(linksSkin.includes(url), `launcher should include ${url}`);
+    'https://egygrillz.com/editx.html',
+    'https://egygrillz.com/staff-panel-x7k2',
+    'https://egygrillz.com/order-sheet.html',
+    'https://egygrillz.com/invoice',
+    'https://egygrillz.com/quotes.html',
+    'https://egygrillz.com/calculator.html',
+  ];
+  for (const url of launcherUrls) assert.ok(linksSkin.includes(url), `launcher should include ${url}`);
+  assert.doesNotMatch(linksSkin, /npmjs|visualstudio|code\.visualstudio|Meter=String|^Text=/m);
+  assert.equal((linksSkin.match(/Meter=Image/g) ?? []).length, launcherUrls.length);
+  assert.match(linksSkin, /WindowY=92\.5%[\s\S]*AnchorY=100%/);
   assert.match(linksSkin, /Draggable=1/);
   assert.match(linksSkin, /SavePosition=1/);
-  assert.match(linksSkin, /Fill Color #Panel#/);
+  assert.match(linksSkin, /Fill Color #Dock#/);
   assert.match(linksSkin, /LeftMouseUpAction=\[!Execute/);
+  for (const icon of ['github','cloudflare','firebase','namecheap','editx','support','ordersheet','invoice','quotes','calculator']) {
+    assert.ok(fs.existsSync(path.join(root, 'desktop-widget/Rainmeter/EGYGRILLZ/WorkLinks/@Resources/Icons', `${icon}.png`)), `missing launcher logo ${icon}`);
+  }
   assert.match(linksInstaller, /WorkLinks\.ini/);
   assert.match(linksInstaller, /ActivateConfig/);
   assert.doesNotMatch(linksInstaller, /Get-Credential|Export-Clixml|schtasks\.exe/);
