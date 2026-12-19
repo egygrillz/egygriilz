@@ -10,6 +10,7 @@ $LocalRoot = Join-Path $env:LOCALAPPDATA 'EGYGRILLZ\DesktopMonitor'
 $AuthPath = Join-Path $LocalRoot 'auth.xml'
 $NotifyPath = Join-Path $LocalRoot 'notification-state.json'
 $MetricsPath = Join-Path $LocalRoot 'insights-cache.json'
+$ErrorLogPath = Join-Path $LocalRoot 'sync-error.log'
 $DataPath = [IO.Path]::GetFullPath((Join-Path $Resources '..\StudioMonitor.ini'))
 
 function Convert-SecureToPlain([Security.SecureString] $Value) {
@@ -99,6 +100,7 @@ function Set-WidgetData([hashtable]$Values) {
   $keys = @('SyncStatus','WorkerStatus','TodayCount','WeekCount','InvoiceCount','Outstanding','QuoteCount','MouldCount','NextOne','NextTwo','NextThree','NextFour','NextFive','UpdatedAt','Day1','Day2','Day3','Day4','Day5','Day6','Day7','Bar1','Bar2','Bar3','Bar4','Bar5','Bar6','Bar7','BarY1','BarY2','BarY3','BarY4','BarY5','BarY6','BarY7','PipeInvoice','PipeQuote','PipeMould','Collected','RecentInvoiceTotal','CashCollectedW','CashDueW','CashDueX')
   $lines = [System.Collections.Generic.List[string]]::new([string[]][IO.File]::ReadAllLines($DataPath))
   foreach ($key in $keys) {
+    if (-not $Values.ContainsKey($key)) { continue }
     $found = $false
     for ($i = 0; $i -lt $lines.Count; $i++) {
       if ($lines[$i] -match "^$key=") {
@@ -351,6 +353,13 @@ try {
   Update-Notifications $appointments $problem
 } catch {
   $message = [string]$_.Exception.Message
+  try {
+    $logLines = @(
+      ('[{0}] {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $message)
+      [string]$_.InvocationInfo.PositionMessage
+    ) | Where-Object { $_ }
+    Add-Content -LiteralPath $ErrorLogPath -Value ($logLines -join [Environment]::NewLine) -Encoding UTF8
+  } catch { }
   $publicProblem = if ($message -match 'Run Setup|sign in|auth|token|credential|401|403') { 'login' } else { 'sync' }
   $status = if ($publicProblem -eq 'login') { 'Firebase login needs attention · rerun Setup.ps1' } else { 'Data sync failed · check internet or Firestore' }
   $worker = 'Worker: status unavailable'
@@ -359,7 +368,21 @@ try {
     $worker = if ($health.ok) { 'Worker reachable' } else { 'Worker needs attention' }
   } catch { $worker = 'Worker unreachable' }
   try {
-    Set-WidgetData @{ SyncStatus=$status; WorkerStatus=$worker; TodayCount='--'; WeekCount='--'; InvoiceCount='--'; Outstanding='--'; QuoteCount='--'; MouldCount='--'; Collected='--'; RecentInvoiceTotal='--'; CashCollectedW='4'; CashDueW='4'; CashDueX='4'; NextOne='No appointment data available'; NextTwo=''; NextThree=''; NextFour=''; NextFive=''; UpdatedAt=(Get-Date).ToString('HH:mm'); Day1='MON 0'; Day2='TUE 0'; Day3='WED 0'; Day4='THU 0'; Day5='FRI 0'; Day6='SAT 0'; Day7='SUN 0'; Bar1='4'; Bar2='4'; Bar3='4'; Bar4='4'; Bar5='4'; Bar6='4'; Bar7='4'; BarY1='394'; BarY2='394'; BarY3='394'; BarY4='394'; BarY5='394'; BarY6='394'; BarY7='394'; PipeInvoice='4'; PipeQuote='4'; PipeMould='4' }
+    $updates = @{
+      SyncStatus=$status
+      WorkerStatus=$worker
+      UpdatedAt=(Get-Date).ToString('HH:mm')
+    }
+    # Keep the last known dashboard values instead of replacing them with -- on a temporary outage.
+    if (Test-Path -LiteralPath $MetricsPath) {
+      try {
+        $cachedMetrics = Get-Content -LiteralPath $MetricsPath -Raw | ConvertFrom-Json
+        foreach ($key in @('InvoiceCount','Outstanding','Collected','RecentInvoiceTotal','QuoteCount','MouldCount')) {
+          if ($null -ne $cachedMetrics.$key) { $updates[$key] = [string]$cachedMetrics.$key }
+        }
+      } catch { }
+    }
+    Set-WidgetData $updates
     Update-Notifications @() $publicProblem
   } catch { }
 }
