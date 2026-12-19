@@ -76,6 +76,7 @@ test('All 15 public HTML pages include the shared obsidian footer, /care & /ship
   for (const file of PUBLIC_PAGES) {
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
     assert.match(html, /href="\/assets\/site-footer\.css"/i, `${file}: missing site-footer.css link`);
+    assert.equal((html.match(/static\.cloudflareinsights\.com\/beacon\.min\.js/g) || []).length, 1, `${file}: Cloudflare Web Analytics must load exactly once`);
     const footers = html.match(/<footer\s+class="egygz-footer"/gi) || [];
     assert.equal(footers.length, 1, `${file}: expected exactly 1 .egygz-footer, found ${footers.length}`);
     assert.match(html, /Smart Smile Clinics, 38 Abou Bakr El-Sedeek/i, `${file}: footer missing clinic address`);
@@ -171,6 +172,16 @@ test('booking.html exposes every DOM ID required by assets/booking-secure.js & u
     assert.match(html, new RegExp(`id="${id}"`), `booking.html missing #${id}`);
   }
   assert.match(html, /timeZone:\s*'Africa\/Cairo'/, 'booking.html must evaluate dates/slots in Africa/Cairo timezone');
+});
+
+test('booking restores non-sensitive choices for 24 hours and clears the draft after a confirmed booking', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'booking.html'), 'utf8');
+  const secure = fs.readFileSync(path.join(ROOT, 'assets/booking-secure.js'), 'utf8');
+  assert.match(html, /BOOKING_DRAFT_TTL_MS\s*=\s*24\s*\*\s*60\s*\*\s*60\s*\*\s*1000/);
+  assert.match(html, /services:\s*selectedServices\.slice\(0,\s*4\),\s*date:\s*selectedDate,\s*time:\s*selectedTime/);
+  assert.match(html, /validateRestoredTime\(\)/);
+  assert.match(html, /names, phone numbers, email addresses and notes are never stored/i);
+  assert.match(secure, /if \(typeof window\.clearBookingDraft === 'function'\) window\.clearBookingDraft\(\)/);
 });
 
 test('Worker security hardening: strict CORS, no ?key= auth, 405 on GET /api/pdf, guarded check, Turnstile, bootstrap', async () => {
