@@ -16,6 +16,8 @@ if (-not (Test-Path -LiteralPath (Join-Path $SkinSource 'WorkLinks.ini'))) {
 
 New-Item -ItemType Directory -Path $SkinTarget -Force | Out-Null
 Copy-Item -Path (Join-Path $SkinSource '*') -Destination $SkinTarget -Recurse -Force
+Start-Process -FilePath $Rainmeter -ArgumentList '!DeactivateConfig "EGYGRILLZ\WorkLinks"' -WindowStyle Hidden
+Start-Sleep -Milliseconds 400
 Start-Process -FilePath $Rainmeter -ArgumentList '!ActivateConfig "EGYGRILLZ\WorkLinks" "WorkLinks.ini"' -WindowStyle Hidden
 
 Write-Host 'EGYGRILLZ Work Links installed and opened.' -ForegroundColor Green

@@ -26,9 +26,9 @@ The Cloudflare Worker health URL is configured in `Setup.ps1` and can be changed
 
 ## Standalone Work Links launcher
 
-`WorkLinks` is a separate, macOS Launchpad-inspired launcher for GitHub, npm, Visual Studio Code, Cloudflare, Firebase, and Namecheap. Each icon opens the corresponding site in the default browser. It stores no passwords, tokens, or user data and does not depend on the Studio Monitor.
+`WorkLinks` is a separate, icon-only macOS Dock-inspired launcher with a translucent glass capsule. Its logos open GitHub, Cloudflare, Firebase, Namecheap, EditX, the studio support panel, the order sheet, invoices, quotes, and the calculator in the default browser. npm and VS Code are intentionally omitted; there are no persistent text labels, only optional hover tooltips. It stores no passwords, tokens, or user data and does not depend on the Studio Monitor.
 
-To install only the launcher, extract this package and run `Install-QuickLinks.ps1` with PowerShell. It copies and activates `EGYGRILLZ\\WorkLinks`; it does not prompt for Firebase credentials or modify the appointment monitor. Drag the panel to reposition it. Links can be changed in `Rainmeter/EGYGRILLZ/WorkLinks/WorkLinks.ini`.
+To install only the launcher, extract this package and run `Install-QuickLinks.ps1` with PowerShell. It copies the dock and icon assets, then activates `EGYGRILLZ\\WorkLinks`; it does not prompt for Firebase credentials or modify the appointment monitor. Drag the translucent capsule to reposition it. Links can be changed in `Rainmeter/EGYGRILLZ/WorkLinks/WorkLinks.ini`.
 
 To remove only the launcher, unload `EGYGRILLZ\\WorkLinks` in Rainmeter and remove `Documents\\Rainmeter\\Skins\\EGYGRILLZ\\WorkLinks`.
 
