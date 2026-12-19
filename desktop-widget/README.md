@@ -24,6 +24,14 @@ The local snapshot contains appointment names and appointment times so Rainmeter
 
 The Cloudflare Worker health URL is configured in `Setup.ps1` and can be changed there if the Worker hostname changes. The monitor checks `/api/health`; it does not read Cloudflare Observability logs or expose an administrative API token.
 
+## Standalone Work Links launcher
+
+`WorkLinks` is a separate, macOS Launchpad-inspired launcher for GitHub, npm, Visual Studio Code, Cloudflare, Firebase, and Namecheap. Each icon opens the corresponding site in the default browser. It stores no passwords, tokens, or user data and does not depend on the Studio Monitor.
+
+To install only the launcher, extract this package and run `Install-QuickLinks.ps1` with PowerShell. It copies and activates `EGYGRILLZ\\WorkLinks`; it does not prompt for Firebase credentials or modify the appointment monitor. Drag the panel to reposition it. Links can be changed in `Rainmeter/EGYGRILLZ/WorkLinks/WorkLinks.ini`.
+
+To remove only the launcher, unload `EGYGRILLZ\\WorkLinks` in Rainmeter and remove `Documents\\Rainmeter\\Skins\\EGYGRILLZ\\WorkLinks`.
+
 ## Remove
 
-Run `Uninstall.ps1` to remove this user's scheduled refresh task and widget files. It does not change Firestore rules, Worker secrets, or booking records.
+Run `Uninstall.ps1` to remove this user's scheduled refresh task and studio widget files. It does not change Firestore rules, Worker secrets, or booking records.
