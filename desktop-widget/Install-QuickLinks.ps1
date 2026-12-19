@@ -3,8 +3,8 @@ $ErrorActionPreference = 'Stop'
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 $SkinSource = Join-Path $PSScriptRoot 'Rainmeter\EGYGRILLZ\WorkLinks'
 $SkinTarget = Join-Path $Documents 'Rainmeter\Skins\EGYGRILLZ\WorkLinks'
-$IconSource = Join-Path $SkinSource '@Resources\Icons'
-$IconTarget = Join-Path $SkinTarget '@Resources\Icons'
+$IconSource = Join-Path $SkinSource 'Icons'
+$IconTarget = Join-Path $SkinTarget 'Icons'
 $RequiredIcons = @('github','cloudflare','firebase','namecheap','editx','support','ordersheet','invoice','quotes','calculator')
 
 # Rainmeter can be installed per-machine or per-user; also reuse the running executable if available.
