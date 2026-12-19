@@ -13,10 +13,16 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   const readme = read('desktop-widget/README.md');
 
   assert.match(skin, /AlwaysOnTop=0/);
+  assert.match(skin, /Draggable=1/);
+  assert.match(skin, /SavePosition=1/);
+  assert.match(skin, /AnchorX=100%/);
+  assert.match(skin, /Work pipeline|WORK PIPELINE/);
+  assert.match(skin, /Fill Color #Blue#/);
+  assert.match(skin, /FontColor=#White#/);
   assert.doesNotMatch(skin, /@Include=.*WidgetData\.inc/);
   assert.match(skin, /\[Variables\][\s\S]*TodayCount=--/);
-  assert.match(skin, /APPOINTMENTS  \/  7 DAYS/);
-  assert.match(skin, /UPCOMING APPOINTMENTS/);
+  assert.match(skin, /BOOKINGS BY DAY  \/  NEXT 7 DAYS/);
+  assert.match(skin, /UP NEXT/);
   assert.match(skin, /\[Bar1\][\s\S]*Shape=Rectangle/);
   assert.doesNotMatch(skin, /Fill Color #Panel#|Fill Color #Card#|Stroke Color/);
   assert.match(refresh, /GetFullPath\(\(Join-Path \$Resources '..\\StudioMonitor\.ini'\)\)/);

@@ -96,7 +96,7 @@ function Safe-RainmeterText([string]$Value) {
 }
 
 function Set-WidgetData([hashtable]$Values) {
-  $keys = @('SyncStatus','WorkerStatus','TodayCount','WeekCount','InvoiceCount','Outstanding','QuoteCount','MouldCount','NextOne','NextTwo','NextThree','NextFour','NextFive','UpdatedAt','Day1','Day2','Day3','Day4','Day5','Day6','Day7','Bar1','Bar2','Bar3','Bar4','Bar5','Bar6','Bar7')
+  $keys = @('SyncStatus','WorkerStatus','TodayCount','WeekCount','InvoiceCount','Outstanding','QuoteCount','MouldCount','NextOne','NextTwo','NextThree','NextFour','NextFive','UpdatedAt','Day1','Day2','Day3','Day4','Day5','Day6','Day7','Bar1','Bar2','Bar3','Bar4','Bar5','Bar6','Bar7','BarY1','BarY2','BarY3','BarY4','BarY5','BarY6','BarY7','PipeInvoice','PipeQuote','PipeMould')
   $lines = [System.Collections.Generic.List[string]]::new([string[]][IO.File]::ReadAllLines($DataPath))
   foreach ($key in $keys) {
     $found = $false
@@ -286,9 +286,18 @@ try {
     $count = @($appointments | Where-Object Date -eq $date).Count
     $slot = $i + 1
     $chart["Day$slot"] = "$($cairoDate.AddDays($i).ToString('ddd').ToUpperInvariant()) $count"
-    $chart["Bar$slot"] = [string][Math]::Min(100, 4 + ($count * 16))
+    $height = [int][Math]::Min(100, 4 + ($count * 16))
+    $chart["Bar$slot"] = [string]$height
+    $chart["BarY$slot"] = [string](398 - $height)
   }
   $metrics = Load-InsightMetrics $idToken
+  $invoiceOpen = [int]$metrics.data.InvoiceCount
+  $quoteOpen = [int]$metrics.data.QuoteCount
+  $mouldOpen = [int]$metrics.data.MouldCount
+  $pipelineMax = [Math]::Max(1, [Math]::Max($invoiceOpen, [Math]::Max($quoteOpen, $mouldOpen)))
+  $pipeInvoice = [int][Math]::Max(4, [Math]::Round(360 * $invoiceOpen / $pipelineMax))
+  $pipeQuote = [int][Math]::Max(4, [Math]::Round(360 * $quoteOpen / $pipelineMax))
+  $pipeMould = [int][Math]::Max(4, [Math]::Round(360 * $mouldOpen / $pipelineMax))
   $workerStatus = 'Worker reachable · Firebase synced'
   $problem = if ($metrics.stale) { 'insights-stale' } else { '' }
   try {
@@ -320,6 +329,8 @@ try {
     UpdatedAt=(Get-Date).ToString('HH:mm')
     Day1=$chart.Day1; Day2=$chart.Day2; Day3=$chart.Day3; Day4=$chart.Day4; Day5=$chart.Day5; Day6=$chart.Day6; Day7=$chart.Day7
     Bar1=$chart.Bar1; Bar2=$chart.Bar2; Bar3=$chart.Bar3; Bar4=$chart.Bar4; Bar5=$chart.Bar5; Bar6=$chart.Bar6; Bar7=$chart.Bar7
+    BarY1=$chart.BarY1; BarY2=$chart.BarY2; BarY3=$chart.BarY3; BarY4=$chart.BarY4; BarY5=$chart.BarY5; BarY6=$chart.BarY6; BarY7=$chart.BarY7
+    PipeInvoice=[string]$pipeInvoice; PipeQuote=[string]$pipeQuote; PipeMould=[string]$pipeMould
   }
   Update-Notifications $appointments $problem
 } catch {
@@ -332,7 +343,7 @@ try {
     $worker = if ($health.ok) { 'Worker reachable' } else { 'Worker needs attention' }
   } catch { $worker = 'Worker unreachable' }
   try {
-    Set-WidgetData @{ SyncStatus=$status; WorkerStatus=$worker; TodayCount='--'; WeekCount='--'; InvoiceCount='--'; Outstanding='--'; QuoteCount='--'; MouldCount='--'; NextOne='No appointment data available'; NextTwo=''; NextThree=''; NextFour=''; NextFive=''; UpdatedAt=(Get-Date).ToString('HH:mm'); Day1='MON 0'; Day2='TUE 0'; Day3='WED 0'; Day4='THU 0'; Day5='FRI 0'; Day6='SAT 0'; Day7='SUN 0'; Bar1='4'; Bar2='4'; Bar3='4'; Bar4='4'; Bar5='4'; Bar6='4'; Bar7='4' }
+    Set-WidgetData @{ SyncStatus=$status; WorkerStatus=$worker; TodayCount='--'; WeekCount='--'; InvoiceCount='--'; Outstanding='--'; QuoteCount='--'; MouldCount='--'; NextOne='No appointment data available'; NextTwo=''; NextThree=''; NextFour=''; NextFive=''; UpdatedAt=(Get-Date).ToString('HH:mm'); Day1='MON 0'; Day2='TUE 0'; Day3='WED 0'; Day4='THU 0'; Day5='FRI 0'; Day6='SAT 0'; Day7='SUN 0'; Bar1='4'; Bar2='4'; Bar3='4'; Bar4='4'; Bar5='4'; Bar6='4'; Bar7='4'; BarY1='394'; BarY2='394'; BarY3='394'; BarY4='394'; BarY5='394'; BarY6='394'; BarY7='394'; PipeInvoice='4'; PipeQuote='4'; PipeMould='4' }
     Update-Notifications @() $publicProblem
   } catch { }
 }
