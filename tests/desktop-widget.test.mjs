@@ -11,6 +11,8 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   const refresh = read('desktop-widget/Refresh-Data.ps1');
   const setup = read('desktop-widget/Setup.ps1');
   const readme = read('desktop-widget/README.md');
+  const linksSkin = read('desktop-widget/Rainmeter/EGYGRILLZ/WorkLinks/WorkLinks.ini');
+  const linksInstaller = read('desktop-widget/Install-QuickLinks.ps1');
 
   assert.match(skin, /AlwaysOnTop=0/);
   assert.match(skin, /Draggable=1/);
@@ -60,4 +62,21 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.doesNotMatch(refresh, /BalloonTipText\s*=.*\$appointment\.(?:Name|Phone|Email)/);
   assert.match(readme, /password is not saved/i);
   assert.match(readme, /hidden by the Windows lock screen/i);
+
+  assert.match(linksSkin, /Information=.*Launchpad-inspired/);
+  for (const url of [
+    'https://github.com/egygrillz/egygriilz',
+    'https://www.npmjs.com/',
+    'https://code.visualstudio.com/',
+    'https://dash.cloudflare.com/0295e491d238d18e7bd3256ca6094939/workers/services/view/egygillz-api/production',
+    'https://console.firebase.google.com/project/egygrillz-studio/overview',
+    'https://ap.www.namecheap.com/domains/list/',
+  ]) assert.ok(linksSkin.includes(url), `launcher should include ${url}`);
+  assert.match(linksSkin, /Draggable=1/);
+  assert.match(linksSkin, /SavePosition=1/);
+  assert.match(linksSkin, /Fill Color #Panel#/);
+  assert.match(linksSkin, /LeftMouseUpAction=\[!Execute/);
+  assert.match(linksInstaller, /WorkLinks\.ini/);
+  assert.match(linksInstaller, /ActivateConfig/);
+  assert.doesNotMatch(linksInstaller, /Get-Credential|Export-Clixml|schtasks\.exe/);
 });
