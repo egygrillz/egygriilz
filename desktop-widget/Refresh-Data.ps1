@@ -96,7 +96,7 @@ function Safe-RainmeterText([string]$Value) {
 }
 
 function Set-WidgetData([hashtable]$Values) {
-  $keys = @('SyncStatus','WorkerStatus','TodayCount','WeekCount','InvoiceCount','Outstanding','QuoteCount','MouldCount','NextOne','NextTwo','NextThree','NextFour','NextFive','UpdatedAt','Day1','Day2','Day3','Day4','Day5','Day6','Day7','Bar1','Bar2','Bar3','Bar4','Bar5','Bar6','Bar7','BarY1','BarY2','BarY3','BarY4','BarY5','BarY6','BarY7','PipeInvoice','PipeQuote','PipeMould')
+  $keys = @('SyncStatus','WorkerStatus','TodayCount','WeekCount','InvoiceCount','Outstanding','QuoteCount','MouldCount','NextOne','NextTwo','NextThree','NextFour','NextFive','UpdatedAt','Day1','Day2','Day3','Day4','Day5','Day6','Day7','Bar1','Bar2','Bar3','Bar4','Bar5','Bar6','Bar7','BarY1','BarY2','BarY3','BarY4','BarY5','BarY6','BarY7','PipeInvoice','PipeQuote','PipeMould','Collected','RecentInvoiceTotal','CashCollectedW','CashDueW','CashDueX')
   $lines = [System.Collections.Generic.List[string]]::new([string[]][IO.File]::ReadAllLines($DataPath))
   foreach ($key in $keys) {
     $found = $false
@@ -183,7 +183,7 @@ function Load-InsightMetrics([string]$Token) {
   if (Test-Path -LiteralPath $MetricsPath) {
     try {
       $candidate = Get-Content -LiteralPath $MetricsPath -Raw | ConvertFrom-Json
-      if ($candidate.savedAt -and ([DateTime]$candidate.savedAt).ToUniversalTime() -gt [DateTime]::UtcNow.AddMinutes(-30)) { $cache = $candidate }
+      if ($candidate.savedAt -and $null -ne $candidate.Collected -and $null -ne $candidate.RecentInvoiceTotal -and ([DateTime]$candidate.savedAt).ToUniversalTime() -gt [DateTime]::UtcNow.AddMinutes(-30)) { $cache = $candidate }
     } catch { }
   }
   if ($cache) { return @{ data = $cache; stale = $false } }
@@ -193,6 +193,8 @@ function Load-InsightMetrics([string]$Token) {
     $invoiceRows = Read-Collection 'invoices' 100 @('total','amount','subtotal','deposit','paid','status','createdAt','order.total') $Token
     $unpaidCount = 0
     $outstanding = [decimal]0
+    $collected = [decimal]0
+    $recentInvoiceTotal = [decimal]0
     foreach ($row in $invoiceRows) {
       if (-not $row.document) { continue }
       $f = $row.document.fields
@@ -204,7 +206,10 @@ function Load-InsightMetrics([string]$Token) {
       if ($total -le 0) { $total = Get-NumberField $f 'subtotal' }
       $paid = (Get-FieldValue $f 'paid') -eq 'true' -or $status -eq 'paid'
       $deposit = Get-NumberField $f 'deposit'
-      $due = if ($paid) { [decimal]0 } else { [Math]::Max([decimal]0, $total - $deposit) }
+      if ($total -gt 0) { $recentInvoiceTotal += $total }
+      $received = if ($paid) { $total } else { [Math]::Min($total, [Math]::Max([decimal]0, $deposit)) }
+      $collected += $received
+      $due = [Math]::Max([decimal]0, $total - $received)
       if ($due -gt 0) { $unpaidCount++; $outstanding += $due }
     }
 
@@ -221,6 +226,8 @@ function Load-InsightMetrics([string]$Token) {
     $cache = [pscustomobject]@{
       InvoiceCount = $unpaidCount
       Outstanding = [Math]::Round($outstanding, 0).ToString('N0', [Globalization.CultureInfo]::InvariantCulture)
+      Collected = [Math]::Round($collected, 0).ToString('N0', [Globalization.CultureInfo]::InvariantCulture)
+      RecentInvoiceTotal = [Math]::Round($recentInvoiceTotal, 0).ToString('N0', [Globalization.CultureInfo]::InvariantCulture)
       QuoteCount = $pendingQuotes
       MouldCount = $pendingMoulds
       savedAt = [DateTime]::UtcNow.ToString('o')
@@ -298,6 +305,13 @@ try {
   $pipeInvoice = [int][Math]::Max(4, [Math]::Round(360 * $invoiceOpen / $pipelineMax))
   $pipeQuote = [int][Math]::Max(4, [Math]::Round(360 * $quoteOpen / $pipelineMax))
   $pipeMould = [int][Math]::Max(4, [Math]::Round(360 * $mouldOpen / $pipelineMax))
+  $cashCollected = [decimal]::Parse([string]$metrics.data.Collected, [Globalization.NumberStyles]::Number, [Globalization.CultureInfo]::InvariantCulture)
+  $cashDue = [decimal]::Parse([string]$metrics.data.Outstanding, [Globalization.NumberStyles]::Number, [Globalization.CultureInfo]::InvariantCulture)
+  $cashTotal = [Math]::Max([decimal]1, $cashCollected + $cashDue)
+  $cashCollectedW = [int][Math]::Round(360 * $cashCollected / $cashTotal)
+  $cashDueW = 360 - $cashCollectedW
+  $cashDueX = $cashCollectedW
+  if (($cashCollected + $cashDue) -eq 0) { $cashCollectedW = 4; $cashDueW = 4; $cashDueX = 4 }
   $workerStatus = 'Worker reachable · Firebase synced'
   $problem = if ($metrics.stale) { 'insights-stale' } else { '' }
   try {
@@ -325,6 +339,8 @@ try {
     TodayCount=[string]$todayCount; WeekCount=[string]$weekCount
     InvoiceCount=[string]$metrics.data.InvoiceCount; Outstanding=[string]$metrics.data.Outstanding
     QuoteCount=[string]$metrics.data.QuoteCount; MouldCount=[string]$metrics.data.MouldCount
+    Collected=[string]$metrics.data.Collected; RecentInvoiceTotal=[string]$metrics.data.RecentInvoiceTotal
+    CashCollectedW=[string]$cashCollectedW; CashDueW=[string]$cashDueW; CashDueX=[string]$cashDueX
     NextOne=$display[0]; NextTwo=$display[1]; NextThree=$display[2]; NextFour=$display[3]; NextFive=$display[4]
     UpdatedAt=(Get-Date).ToString('HH:mm')
     Day1=$chart.Day1; Day2=$chart.Day2; Day3=$chart.Day3; Day4=$chart.Day4; Day5=$chart.Day5; Day6=$chart.Day6; Day7=$chart.Day7
@@ -343,12 +359,12 @@ try {
     $worker = if ($health.ok) { 'Worker reachable' } else { 'Worker needs attention' }
   } catch { $worker = 'Worker unreachable' }
   try {
-    Set-WidgetData @{ SyncStatus=$status; WorkerStatus=$worker; TodayCount='--'; WeekCount='--'; InvoiceCount='--'; Outstanding='--'; QuoteCount='--'; MouldCount='--'; NextOne='No appointment data available'; NextTwo=''; NextThree=''; NextFour=''; NextFive=''; UpdatedAt=(Get-Date).ToString('HH:mm'); Day1='MON 0'; Day2='TUE 0'; Day3='WED 0'; Day4='THU 0'; Day5='FRI 0'; Day6='SAT 0'; Day7='SUN 0'; Bar1='4'; Bar2='4'; Bar3='4'; Bar4='4'; Bar5='4'; Bar6='4'; Bar7='4'; BarY1='394'; BarY2='394'; BarY3='394'; BarY4='394'; BarY5='394'; BarY6='394'; BarY7='394'; PipeInvoice='4'; PipeQuote='4'; PipeMould='4' }
+    Set-WidgetData @{ SyncStatus=$status; WorkerStatus=$worker; TodayCount='--'; WeekCount='--'; InvoiceCount='--'; Outstanding='--'; QuoteCount='--'; MouldCount='--'; Collected='--'; RecentInvoiceTotal='--'; CashCollectedW='4'; CashDueW='4'; CashDueX='4'; NextOne='No appointment data available'; NextTwo=''; NextThree=''; NextFour=''; NextFive=''; UpdatedAt=(Get-Date).ToString('HH:mm'); Day1='MON 0'; Day2='TUE 0'; Day3='WED 0'; Day4='THU 0'; Day5='FRI 0'; Day6='SAT 0'; Day7='SUN 0'; Bar1='4'; Bar2='4'; Bar3='4'; Bar4='4'; Bar5='4'; Bar6='4'; Bar7='4'; BarY1='394'; BarY2='394'; BarY3='394'; BarY4='394'; BarY5='394'; BarY6='394'; BarY7='394'; PipeInvoice='4'; PipeQuote='4'; PipeMould='4' }
     Update-Notifications @() $publicProblem
   } catch { }
 }
 
-# Reload the included data file. Rainmeter runs hidden in the current user's session.
+# Reload inline Rainmeter variables. Rainmeter runs hidden in the current user's session.
 try {
   $rainmeter = @("$env:ProgramFiles\Rainmeter\Rainmeter.exe", "${env:ProgramFiles(x86)}\Rainmeter\Rainmeter.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
   if ($rainmeter) { Start-Process -FilePath $rainmeter -ArgumentList "!Refresh `"$SkinName`"" -WindowStyle Hidden }

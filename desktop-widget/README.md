@@ -1,6 +1,6 @@
 # EGYGRILLZ Windows desktop monitor (Rainmeter)
 
-A transparent, borderless Rainmeter skin that starts aligned to the right edge of the desktop. It shows upcoming appointments, key studio insights, a seven-day appointment bar chart, and a color-coded work-pipeline comparison. It is not a website page.
+A compact, transparent, borderless Rainmeter skin aligned to the right edge of the desktop. Typography is white and grayscale; `#8DB600` is reserved for charts. It shows studio KPIs, upcoming appointments, a seven-day vertical booking chart, a stacked collected-versus-due cashflow bar, and horizontal relative-volume bars for the open work pipeline. Text is white/grayscale; the charts use only `#8DB600` plus a neutral gray track. It is not a website page.
 
 The skin is draggable and saves its position. To move it, hold the left mouse button on a blank part of the widget and drag; if dragging is disabled in Rainmeter, right-click the Rainmeter tray icon, open **Manage**, then enable **Draggable** in the skin settings.
 
