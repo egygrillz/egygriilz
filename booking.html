@@ -30,6 +30,8 @@
       holidays: []
     };
     var currentStep = 1;
+    var BOOKING_DRAFT_KEY = 'egygz_booking_draft_v1';
+    var BOOKING_DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
 
     function toggleService(el, val) {
       var idx = selectedServices.indexOf(val);
@@ -42,6 +44,7 @@
       }
       var btn = document.getElementById('step1-next');
       if (btn) btn.disabled = selectedServices.length === 0;
+      saveBookingDraft();
     }
 
     function goStep(n) {
@@ -56,8 +59,11 @@
       if (n === 2) {
         renderCalendar();
         if (typeof window.loadTakenSlots === 'function') {
-          window.loadTakenSlots().then(function () {
-            if (selectedDate && currentStep === 2) renderTimeSlots(selectedDate);
+          Promise.resolve(window.loadTakenSlots()).then(function () {
+            if (selectedDate && currentStep === 2) {
+              renderTimeSlots(selectedDate);
+              validateRestoredTime();
+            }
           }).catch(function () {});
         }
       }
@@ -79,6 +85,7 @@
     function pickDate(dateStr) {
       selectedDate = dateStr;
       selectedTime = null;
+      saveBookingDraft();
       var nextBtn = document.getElementById('step2-next');
       if (nextBtn) nextBtn.disabled = true;
       renderCalendar();
@@ -87,6 +94,7 @@
 
     function pickTime(t) {
       selectedTime = t;
+      saveBookingDraft();
       document.querySelectorAll('.time-slot').forEach(function(s) { s.classList.remove('active'); });
       var all = document.querySelectorAll('.time-slot');
       for (var i = 0; i < all.length; i++) {
@@ -309,6 +317,9 @@
   </style>
   <link rel="canonical" href="https://egygrillz.com/booking">
   <link rel="stylesheet" href="/assets/site-footer.css">
+  <!-- Cloudflare Web Analytics -->
+  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "baa3826df1b74045b23c14d7a043c5eb"}'></script>
+  <!-- End Cloudflare Web Analytics -->
 </head>
 <body>
 
@@ -347,9 +358,10 @@
     <div class="step-panel active" id="step1">
       <h1 class="page-heading">Schedule</h1>
       <p class="page-sub">Studio Hours: 4:00 PM – 10:00 PM (Sat–Thu)</p>
+      <p class="booking-save-hint" style="font-size:12px;color:#888;margin:0 0 18px">Your service and appointment choices are saved on this device for 24 hours. Contact details are never saved in this draft.</p>
       <span class="section-label">Select Service(s)</span>
       <div class="service-grid">
-        <div class="service-option" onclick="toggleService(this,'Impression')">
+        <div class="service-option" data-service="Impression" onclick="toggleService(this,'Impression')">
           <div class="service-left">
             <div class="service-check"><i class="fas fa-check"></i></div>
             <div class="service-info">
@@ -360,7 +372,7 @@
           </div>
           <span class="service-price"><span data-cfg="impressionPrice">200</span> <span data-cfg="currency">EGP</span> / Arch</span>
         </div>
-        <div class="service-option" onclick="toggleService(this,'Consultation')">
+        <div class="service-option" data-service="Consultation" onclick="toggleService(this,'Consultation')">
           <div class="service-left">
             <div class="service-check"><i class="fas fa-check"></i></div>
             <div class="service-info">
@@ -371,7 +383,7 @@
           </div>
           <span class="service-price"><span data-cfg="consultPrice">1000</span> <span data-cfg="currency">EGP</span> / hr</span>
         </div>
-        <div class="service-option" onclick="toggleService(this,'Pickup')">
+        <div class="service-option" data-service="Pickup" onclick="toggleService(this,'Pickup')">
           <div class="service-left">
             <div class="service-check"><i class="fas fa-check"></i></div>
             <div class="service-info">
@@ -382,7 +394,7 @@
           </div>
           <span class="service-price">Free</span>
         </div>
-        <div class="service-option" onclick="toggleService(this,'Toothgem Application')">
+        <div class="service-option" data-service="Toothgem Application" onclick="toggleService(this,'Toothgem Application')">
           <div class="service-left">
             <div class="service-check"><i class="fas fa-check"></i></div>
             <div class="service-info">
@@ -882,9 +894,84 @@
       alert('Booking is not ready. Reload the page or contact the studio.');
     }
 
+    // Keep only non-sensitive appointment choices on this device for one day.
+    // Names, phone numbers, email addresses and notes are never stored here.
+    function saveBookingDraft() {
+      try {
+        if (!selectedServices.length && !selectedDate && !selectedTime) {
+          localStorage.removeItem(BOOKING_DRAFT_KEY);
+          return;
+        }
+        localStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify({
+          services: selectedServices.slice(0, 4),
+          date: selectedDate,
+          time: selectedTime,
+          savedAt: Date.now()
+        }));
+      } catch (_) { /* booking still works when storage is blocked */ }
+    }
+    window.saveBookingDraft = saveBookingDraft;
+
+    function clearBookingDraft() {
+      try { localStorage.removeItem(BOOKING_DRAFT_KEY); } catch (_) {}
+    }
+    window.clearBookingDraft = clearBookingDraft;
+
+    function validDraftDate(value) {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      var date = parseLocalDate(value);
+      if (date.getFullYear() !== Number(value.slice(0, 4)) || date.getMonth() + 1 !== Number(value.slice(5, 7)) || date.getDate() !== Number(value.slice(8, 10))) return false;
+      var now = getCairoNow();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var latest = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 60);
+      return date >= today && date <= latest &&
+        scheduleSettings.openDays.map(Number).indexOf(date.getDay()) !== -1 &&
+        scheduleSettings.holidays.indexOf(value) === -1;
+    }
+
+    function validateRestoredTime() {
+      var next = document.getElementById('step2-next');
+      if (!selectedTime) { if (next) next.disabled = true; return; }
+      var available = Array.prototype.some.call(document.querySelectorAll('.time-slot'), function (slot) {
+        return slot.dataset.time === selectedTime;
+      });
+      if (!available) {
+        selectedTime = null;
+        saveBookingDraft();
+        renderTimeSlots(selectedDate);
+      }
+      if (next) next.disabled = !available;
+    }
+
+    function restoreBookingDraft() {
+      var draft;
+      try { draft = JSON.parse(localStorage.getItem(BOOKING_DRAFT_KEY) || 'null'); } catch (_) { clearBookingDraft(); return; }
+      if (!draft || !Number.isFinite(Number(draft.savedAt)) || Date.now() - Number(draft.savedAt) > BOOKING_DRAFT_TTL_MS || Date.now() < Number(draft.savedAt)) {
+        clearBookingDraft();
+        return;
+      }
+      var allowed = ['Impression', 'Consultation', 'Pickup', 'Toothgem Application'];
+      selectedServices = Array.isArray(draft.services) ? Array.from(new Set(draft.services.filter(function (service) { return allowed.indexOf(service) !== -1; }))) : [];
+      document.querySelectorAll('[data-service]').forEach(function (el) {
+        el.classList.toggle('active', selectedServices.indexOf(el.dataset.service) !== -1);
+      });
+      var serviceNext = document.getElementById('step1-next');
+      if (serviceNext) serviceNext.disabled = selectedServices.length === 0;
+      if (!selectedServices.length || !validDraftDate(draft.date)) {
+        selectedDate = null;
+        selectedTime = null;
+        saveBookingDraft();
+        return;
+      }
+      selectedDate = draft.date;
+      selectedTime = typeof draft.time === 'string' && /^\d{2}:\d{2} (AM|PM)$/.test(draft.time) ? draft.time : null;
+      goStep(2);
+    }
+
     // ── INIT (slots load lazily when the visitor moves to Step 2) ──
     initCal();
     loadSettings().then(function() {
+      restoreBookingDraft();
       if (currentStep === 2) renderCalendar();
     });
     document.addEventListener('keydown', function(e) {
@@ -896,7 +983,7 @@
     });
   </script>
 
-  <script src="/assets/booking-secure.js?v=5"></script>
+  <script src="/assets/booking-secure.js?v=6"></script>
   <script src="/assets/egygz-notify.js?v=4" defer></script>
   <script src="/assets/calc-engine.js?v=13"></script>
 <script src="/assets/rates.js?v=7"></script>

@@ -148,6 +148,7 @@
       if (txErr && (txErr.message === 'SLOT_TAKEN' || code === 'already-exists')) {
         alert('Sorry, this time was just taken. Please pick another slot.');
         selectedTime = null;
+        if (typeof window.saveBookingDraft === 'function') window.saveBookingDraft();
         try { localStorage.removeItem('egygz_taken_v1'); } catch (_) {}
         await window.loadTakenSlots(true);
         resetConfirmBtn(btn);
@@ -175,6 +176,7 @@
     }
 
     if (!booked) { resetConfirmBtn(btn); return; }
+    if (typeof window.clearBookingDraft === 'function') window.clearBookingDraft();
 
     // Update local slot cache immediately so back/revisit reflects this booking with 0 extra reads
     try {
