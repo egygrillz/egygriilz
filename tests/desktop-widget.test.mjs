@@ -50,6 +50,9 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
     assert.ok(skin.includes(insight), `skin should render ${insight}`);
   }
   assert.match(refresh, /NextFive/);
+  assert.match(refresh, /sync-error\.log/);
+  assert.match(refresh, /Keep the last known dashboard values/);
+  assert.match(refresh, /if \(-not \$Values\.ContainsKey\(\$key\)\) \{ continue \}/);
   assert.match(refresh, /Read-Collection 'invoices'/);
   assert.match(refresh, /Read-Collection 'quotes'/);
   assert.match(refresh, /Read-Collection 'mould_orders'/);

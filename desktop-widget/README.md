@@ -22,7 +22,7 @@ The local snapshot contains appointment names and appointment times so Rainmeter
 4. The setup script copies the skin, creates a per-user task that refreshes every five minutes while logged in, and opens Rainmeter’s manager. In Rainmeter, load `EGYGRILLZ\StudioMonitor\StudioMonitor.ini`.
 5. Keep Windows notifications enabled if you want generic lock-screen alerts. Configure Windows notification previews to hide sensitive details; the widget's alerts themselves do not include client information.
 
-The Cloudflare Worker health URL is configured in `Setup.ps1` and can be changed there if the Worker hostname changes. The monitor checks `/api/health`; it does not read Cloudflare Observability logs or expose an administrative API token.
+The Cloudflare Worker health URL is configured in `Setup.ps1` and can be changed there if the Worker hostname changes. The monitor checks `/api/health`; it does not read Cloudflare Observability logs or expose an administrative API token. If a sync fails, the last successful dashboard values stay visible with a sync warning, and the safe error details are written to `%LOCALAPPDATA%\EGYGRILLZ\DesktopMonitor\sync-error.log` for troubleshooting.
 
 ## Standalone Work Links launcher
 
