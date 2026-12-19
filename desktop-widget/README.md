@@ -1,0 +1,26 @@
+# EGYGRILLZ Windows desktop monitor (Rainmeter)
+
+A small Rainmeter skin that sits on the Windows desktop, shows the next appointments and a short studio summary, and warns about sync/configuration problems. It is not a website page.
+
+## What it shows
+
+- Next three appointments, today’s count, and the next-seven-days count.
+- Firebase sync state and the Cloudflare Worker health/configuration state.
+- A generic Windows notification for an upcoming appointment or a new sync problem. Toasts never include client names or contact details.
+- The widget itself is hidden by the Windows lock screen. The refresh task continues while the Windows session is locked and awake; when the PC sleeps, refreshes resume after wake.
+
+The local snapshot contains appointment names and appointment times so Rainmeter can render them. It is saved only in the current Windows user profile. Authentication uses a Firebase refresh token protected with Windows DPAPI for the same Windows user; the staff password is not saved. Do not copy the local data/auth files to another account or computer.
+
+## Install
+
+1. Install Rainmeter from its official Windows distribution if it is not already installed. This widget does not need a paid service.
+2. From this folder, right-click `Setup.ps1` and choose **Run with PowerShell** (or open PowerShell in the folder and run `Set-ExecutionPolicy -Scope Process Bypass; .\Setup.ps1`).
+3. In the secure credential prompt, sign in with the same existing Firebase staff account used by the studio panel. The password is used only for Firebase sign-in; the script stores only the encrypted refresh token.
+4. The setup script copies the skin, creates a per-user task that refreshes every five minutes while logged in, and opens Rainmeter’s manager. In Rainmeter, load `EGYGRILLZ\StudioMonitor\StudioMonitor.ini`.
+5. Keep Windows notifications enabled if you want generic lock-screen alerts. Configure Windows notification previews to hide sensitive details; the widget's alerts themselves do not include client information.
+
+The Cloudflare Worker health URL is configured in `Setup.ps1` and can be changed there if the Worker hostname changes. The monitor checks `/api/health`; it does not read Cloudflare Observability logs or expose an administrative API token.
+
+## Remove
+
+Run `Uninstall.ps1` to remove this user's scheduled refresh task and widget files. It does not change Firestore rules, Worker secrets, or booking records.
