@@ -1,6 +1,6 @@
 # EGYGRILLZ Windows desktop monitor (Rainmeter)
 
-A small Rainmeter skin that sits on the Windows desktop, shows up to five upcoming appointments and key studio insights, and warns about sync/configuration problems. It is not a website page.
+A transparent, borderless Rainmeter skin that floats over the Windows desktop with upcoming appointments, key studio insights, and a seven-day appointment bar chart. It is not a website page.
 
 ## What it shows
 

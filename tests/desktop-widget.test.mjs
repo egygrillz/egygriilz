@@ -13,9 +13,21 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   const readme = read('desktop-widget/README.md');
 
   assert.match(skin, /AlwaysOnTop=0/);
-  assert.match(skin, /@Include=#@#WidgetData\.inc/);
-  assert.match(skin, /BUSINESS INSIGHTS/);
+  assert.doesNotMatch(skin, /@Include=.*WidgetData\.inc/);
+  assert.match(skin, /\[Variables\][\s\S]*TodayCount=--/);
+  assert.match(skin, /APPOINTMENTS  \/  7 DAYS/);
   assert.match(skin, /UPCOMING APPOINTMENTS/);
+  assert.match(skin, /\[Bar1\][\s\S]*Shape=Rectangle/);
+  assert.doesNotMatch(skin, /Fill Color #Panel#|Fill Color #Card#|Stroke Color/);
+  assert.match(refresh, /GetFullPath\(\(Join-Path \$Resources '..\\StudioMonitor\.ini'\)\)/);
+  assert.match(refresh, /Rainmeter variable '\$key' is missing/);
+  const variables = skin.match(/\[Variables\]([\s\S]*?)\n\[/)?.[1] ?? '';
+  const generatedKeys = refresh.match(/\$keys = @\(([^)]+)\)/)?.[1]
+    .split(',').map((key) => key.replaceAll("'", '').trim()) ?? [];
+  assert.ok(generatedKeys.length >= 20, 'refresh script should update the inline Rainmeter variables');
+  for (const key of generatedKeys) {
+    assert.match(variables, new RegExp(`^${key}=`, 'm'), `missing inline Rainmeter variable ${key}`);
+  }
   for (const insight of ['#InvoiceCount#', '#Outstanding#', '#QuoteCount#', '#MouldCount#', '#NextFive#']) {
     assert.ok(skin.includes(insight), `skin should render ${insight}`);
   }
