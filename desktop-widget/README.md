@@ -1,6 +1,6 @@
 # EGYGRILLZ Windows desktop monitor (Rainmeter)
 
-A compact, transparent, borderless Rainmeter skin aligned to the right edge of the desktop. Typography is white and grayscale; `#8DB600` is reserved for charts. It shows studio KPIs, upcoming appointments, a seven-day vertical booking chart, a stacked collected-versus-due cashflow bar, and horizontal relative-volume bars for the open work pipeline. Text is white/grayscale; the charts use only `#8DB600` plus a neutral gray track. It is not a website page.
+A compact, transparent, borderless Rainmeter skin aligned to the right edge of the desktop. Typography and charts use only white and grayscale. It shows studio KPIs, upcoming appointments, a seven-day vertical booking chart, a stacked collected-versus-due cashflow bar, and horizontal relative-volume bars for the open work pipeline. All chart accents and tracks are grayscale. It is not a website page.
 
 The skin is draggable and saves its position. To move it, hold the left mouse button on a blank part of the widget and drag; if dragging is disabled in Rainmeter, right-click the Rainmeter tray icon, open **Manage**, then enable **Draggable** in the skin settings.
 
@@ -26,7 +26,7 @@ The Cloudflare Worker health URL is configured in `Setup.ps1` and can be changed
 
 ## Standalone Work Links launcher
 
-`WorkLinks` is a separate, icon-only macOS Dock-inspired launcher with a translucent frosted-white capsule and high-contrast dark logos. Its icons open GitHub, Cloudflare, Firebase, Namecheap, EditX, the studio support panel, the order sheet, invoices, quotes, and the calculator in the default browser. npm and VS Code are intentionally omitted; there are no persistent text labels, only optional hover tooltips. Hovering an icon enlarges it slightly and shifts neighboring icons just enough to preserve their gaps. It stores no passwords, tokens, or user data and does not depend on the Studio Monitor.
+`WorkLinks` is a separate, icon-only macOS Dock-inspired launcher with a more transparent frosted-white capsule and high-contrast dark logos. Its icons open GitHub, Cloudflare, Firebase, Namecheap, EditX, the studio support panel, the order sheet, invoices, quotes, and the calculator in the default browser. npm and VS Code are intentionally omitted; there are no persistent text labels, only optional hover tooltips. Hovering an icon enlarges it slightly and shifts neighboring icons just enough to preserve their gaps. It stores no passwords, tokens, or user data and does not depend on the Studio Monitor.
 
 To install only the launcher, extract this package and run `Install-QuickLinks.ps1` with PowerShell. It copies the dock and icon assets, then activates `EGYGRILLZ\\WorkLinks`; it does not prompt for Firebase credentials or modify the appointment monitor. Drag the translucent capsule to reposition it. Links can be changed in `Rainmeter/EGYGRILLZ/WorkLinks/WorkLinks.ini`.
 
