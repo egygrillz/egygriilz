@@ -28,7 +28,7 @@ The Cloudflare Worker health URL is configured in `Setup.ps1` and can be changed
 
 `WorkLinks` is a separate, icon-only iOS-inspired launcher with a translucent frosted-white capsule and high-contrast dark logos. Its icons open GitHub, Cloudflare, Firebase, Namecheap, EditX, the studio support panel, the order sheet, invoices, quotes, and the calculator in the default browser. npm and VS Code are intentionally omitted; there are no persistent text labels, only brief hover tooltips. Hovering gently magnifies the selected icon without shifting the rest of the dock, keeping the clickable areas stable. It stores no passwords, tokens, or user data and does not depend on the Studio Monitor.
 
-To install only the launcher, extract this package and run `Install-QuickLinks.ps1` with PowerShell. It copies the complete skin including its Rainmeter `@Resources` icon folder, checks that all ten icons were installed, then reloads and activates `EGYGRILLZ\\WorkLinks`. It does not prompt for Firebase credentials or modify the appointment monitor. Drag the translucent capsule to reposition it. Links can be changed in `Rainmeter/EGYGRILLZ/WorkLinks/WorkLinks.ini`.
+To install only the launcher, extract this package and run `Install-QuickLinks.ps1` with PowerShell. It copies the complete skin including the WorkLinks `Icons` folder, checks that all ten icons were installed, then reloads and activates `EGYGRILLZ\\WorkLinks`. It does not prompt for Firebase credentials or modify the appointment monitor. Drag the translucent capsule to reposition it. Links can be changed in `Rainmeter/EGYGRILLZ/WorkLinks/WorkLinks.ini`.
 
 To remove only the launcher, unload `EGYGRILLZ\\WorkLinks` in Rainmeter and remove `Documents\\Rainmeter\\Skins\\EGYGRILLZ\\WorkLinks`.
 
