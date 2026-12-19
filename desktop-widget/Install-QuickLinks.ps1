@@ -2,9 +2,9 @@ $ErrorActionPreference = 'Stop'
 
 $Documents = [Environment]::GetFolderPath('MyDocuments')
 $SkinSource = Join-Path $PSScriptRoot 'Rainmeter\EGYGRILLZ\WorkLinks'
-$IconSource = Join-Path $SkinSource '@Resources\Icons'
+$IconSource = Join-Path $SkinSource 'Icons'
 $SkinTarget = Join-Path $Documents 'Rainmeter\Skins\EGYGRILLZ\WorkLinks'
-$IconTarget = Join-Path $SkinTarget '@Resources\Icons'
+$IconTarget = Join-Path $SkinTarget 'Icons'
 $Rainmeter = @("$env:ProgramFiles\Rainmeter\Rainmeter.exe", "${env:ProgramFiles(x86)}\Rainmeter\Rainmeter.exe") |
   Where-Object { Test-Path -LiteralPath $_ } |
   Select-Object -First 1

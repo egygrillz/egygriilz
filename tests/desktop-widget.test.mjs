@@ -82,15 +82,18 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.equal((linksSkin.match(/Meter=Image/g) ?? []).length, launcherUrls.length);
   assert.match(linksSkin, /WindowY=94%[\s\S]*AnchorY=100%/);
   assert.match(linksSkin, /Dock=248,249,252,170/);
-  assert.match(linksSkin, /ImageName=#@#Icons\\[a-z]+\.png/);
+  assert.match(linksSkin, /ImageName=Icons\\[a-z]+\.png/);
+  assert.match(linksSkin, /LeftMouseUpAction=\["https:/);
+  assert.match(linksInstaller, /IconSource/);
   assert.match(linksSkin, /MouseOverAction=.*DockHoverSize|MouseOverAction=.*W 62/);
   assert.match(linksSkin, /MouseLeaveAction=/);
   assert.match(linksSkin, /Draggable=1/);
   assert.match(linksSkin, /SavePosition=1/);
   assert.match(linksSkin, /Fill Color #Dock#/);
-  assert.match(linksSkin, /LeftMouseUpAction=\[!Execute/);
+  assert.doesNotMatch(linksSkin, /!Execute/);
+  assert.match(linksSkin, /LeftMouseUpAction=\["https:/);
   for (const icon of ['github','cloudflare','firebase','namecheap','editx','support','ordersheet','invoice','quotes','calculator']) {
-    assert.ok(fs.existsSync(path.join(root, 'desktop-widget/Rainmeter/EGYGRILLZ/WorkLinks/@Resources/Icons', `${icon}.png`)), `missing launcher logo ${icon}`);
+    assert.ok(fs.existsSync(path.join(root, 'desktop-widget/Rainmeter/EGYGRILLZ/WorkLinks/Icons', `${icon}.png`)), `missing launcher logo ${icon}`);
   }
   assert.match(linksInstaller, /WorkLinks\.ini/);
   assert.match(linksInstaller, /IconSource/);
