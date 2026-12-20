@@ -52,19 +52,30 @@ $idSecure = ConvertTo-SecureString ([string]$auth.idToken) -AsPlainText -Force
   ExpiresAtUtc = [DateTime]::UtcNow.AddSeconds([int]$auth.expiresIn).ToString('o')
 } | Export-Clixml -LiteralPath $AuthPath -Force
 
-$PowerShellExe = Join-Path $PSHOME 'powershell.exe'
+# The scheduled job must use Windows PowerShell 5.1 even when Setup was launched from PowerShell 7.
+$PowerShellExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+if (-not (Test-Path -LiteralPath $PowerShellExe)) {
+  $PowerShellExe = (Get-Command powershell.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+}
+if (-not $PowerShellExe -or -not (Test-Path -LiteralPath $PowerShellExe)) {
+  throw 'Windows PowerShell was not found. Install or enable Windows PowerShell 5.1, then run Setup.ps1 again.'
+}
 $RefreshScript = Join-Path $SkinTarget '@Resources\Refresh-Data.ps1'
 $taskCommand = '"' + $PowerShellExe + '" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "' + $RefreshScript + '"'
 & schtasks.exe /Create /SC MINUTE /MO 5 /TN $TaskName /TR $taskCommand /F /IT | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'Could not register the per-user refresh task. Try running PowerShell as your normal Windows user, not as another account.' }
 
-& schtasks.exe /Run /TN $TaskName | Out-Null
 $startup = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Startup'
 New-Item -ItemType Directory -Path $startup -Force | Out-Null
 $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'EGYGRILLZ Studio Monitor.lnk'))
 $shortcut.TargetPath = $Rainmeter
 $shortcut.Save()
 Start-Process -FilePath $Rainmeter -ArgumentList '!ActivateConfig "EGYGRILLZ\StudioMonitor" "StudioMonitor.ini"' -WindowStyle Hidden
+Start-Sleep -Milliseconds 800
+$initialRefresh = Start-Process -FilePath $PowerShellExe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$RefreshScript`"" -WindowStyle Hidden -Wait -PassThru
+if ($initialRefresh.ExitCode -ne 0) {
+  Write-Warning "Initial data refresh failed. Check $LocalRoot\sync-error.log for details."
+}
 Write-Host ''
 Write-Host 'EGYGRILLZ desktop monitor installed.' -ForegroundColor Green
 Write-Host 'It refreshes every 5 minutes while you are signed in. Locking Windows hides the widget; generic alerts may appear if Windows notifications are enabled.'

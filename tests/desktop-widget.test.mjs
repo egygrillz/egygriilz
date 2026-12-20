@@ -57,6 +57,10 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(refresh, /Read-Collection 'quotes'/);
   assert.match(refresh, /Read-Collection 'mould_orders'/);
   assert.match(setup, /schtasks\.exe \/Create \/SC MINUTE \/MO 5/);
+  assert.ok(setup.includes(String.raw`WindowsPowerShell\v1.0\powershell.exe`));
+  assert.doesNotMatch(setup, /Join-Path \$PSHOME 'powershell\.exe'/);
+  assert.match(setup, /-Wait -PassThru/);
+  assert.match(refresh, /if \(\$script:RefreshFailed\) \{ exit 1 \}/);
   assert.match(setup, /Get-Credential/);
   assert.match(setup, /Export-Clixml/);
   assert.match(refresh, /ConvertTo-SecureString/);
