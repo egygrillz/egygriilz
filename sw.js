@@ -4,9 +4,27 @@
  *  stale-while-revalidate for JS/CSS, cache-first for immutable images/icons.
  *  Never caches internal staff tools, auth endpoints, or POST requests.
  * ═══════════════════════════════════════════════════════════════════════════ */
-const CACHE_NAME = 'egygz-static-v4';
-const IMAGE_CACHE = 'egygz-media-v1';
-const MAX_MEDIA_ENTRIES = 120;
+const CACHE_NAME = 'egygz-static-v5';
+const IMAGE_CACHE = 'egygz-media-v2';
+const MAX_MEDIA_ENTRIES = 160;
+const WEBP_ROOTS = [
+  '/assets/images/',
+  '/assets/optimized/',
+  '/materials/',
+  '/levels/',
+  '/plating/',
+  '/diamonds/',
+  '/logo/',
+];
+
+function webpSiblingUrl(url) {
+  const pathname = url.pathname.toLowerCase();
+  if (!(pathname.endsWith('.jpg') || pathname.endsWith('.jpeg') || pathname.endsWith('.png'))) return null;
+  if (!WEBP_ROOTS.some((root) => url.pathname.startsWith(root))) return null;
+  const sibling = new URL(url.href);
+  sibling.pathname = sibling.pathname.replace(/\.(?:jpe?g|png)$/i, '.webp');
+  return sibling.href;
+}
 
 const PRECACHE_URLS = [
   '/',
@@ -88,23 +106,34 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Raster/vector images: cache-first with bounded LRU cache
+  // Raster/vector images: cache-first with bounded LRU. For local web photos,
+  // prefer a WebP sibling transparently; keep the original URL as a safe fallback.
   if (/\.(webp|jpe?g|png|svg|ico|woff2?)$/i.test(url.pathname)) {
-    event.respondWith(
-      caches.match(req).then((hit) => {
-        if (hit) return hit;
-        return fetch(req).then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(IMAGE_CACHE).then((c) => {
-              c.put(req, copy);
-              trimCache(IMAGE_CACHE, MAX_MEDIA_ENTRIES);
-            });
+    event.respondWith((async () => {
+      const hit = await caches.match(req);
+      if (hit) return hit;
+
+      let res = null;
+      const webpUrl = webpSiblingUrl(url);
+      if (webpUrl) {
+        try {
+          const optimized = await fetch(webpUrl, { credentials: 'same-origin' });
+          if (optimized && optimized.ok && /image\/webp/i.test(optimized.headers.get('content-type') || '')) {
+            res = optimized;
           }
-          return res;
+        } catch (_) { }
+      }
+      if (!res) res = await fetch(req);
+
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(IMAGE_CACHE).then((c) => {
+          c.put(req, copy);
+          trimCache(IMAGE_CACHE, MAX_MEDIA_ENTRIES);
         });
-      }),
-    );
+      }
+      return res;
+    })());
     return;
   }
 
