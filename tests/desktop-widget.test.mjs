@@ -73,7 +73,7 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.match(readme, /password is not saved/i);
   assert.match(readme, /hidden by the Windows lock screen/i);
 
-  assert.match(linksSkin, /Information=.*[Ii]con-only translucent iOS-inspired work dock/);
+  assert.match(linksSkin, /Information=.*Floating macOS Liquid Glass-inspired work dock/);
   const launcherUrls = [
     'https://github.com/egygrillz/egygriilz',
     'https://dash.cloudflare.com/0295e491d238d18e7bd3256ca6094939/workers/services/view/egygillz-api/production',
@@ -90,9 +90,13 @@ test('desktop monitor is a local Rainmeter skin with private, minimal appointmen
   assert.doesNotMatch(linksSkin, /npmjs|visualstudio|code\.visualstudio|Meter=String|^Text=/m);
   assert.equal((linksSkin.match(/Meter=Image/g) ?? []).length, launcherUrls.length);
   assert.match(linksSkin, /WindowY=94%[\s\S]*AnchorY=100%/);
-  assert.match(linksSkin, /Dock=248,249,252,190/);
+  assert.match(linksSkin, /Dock=246,249,255,66/);
+  assert.match(linksSkin, /Shape=Rectangle 0,0,860,90,45 \| Fill Color #Dock#/);
+  assert.match(linksSkin, /\[DockGlint\][\s\S]*Fill Color 255,255,255,92/);
+  assert.match(linksSkin, /\[GitHub\][\s\S]*X=43/);
+  assert.match(linksSkin, /\[Calculator\][\s\S]*X=763/);
   assert.match(linksSkin, /ImageName=#CURRENTPATH#Icons\\[a-z]+\.png/);
-  assert.match(linksSkin, /ImageAlpha=255/);
+  assert.equal((linksSkin.match(/ImageAlpha=255/g) ?? []).length, launcherUrls.length);
   assert.doesNotMatch(linksSkin, /ImageTint=/);
   assert.match(linksSkin, /LeftMouseUpAction=\["https:/);
   assert.match(linksInstaller, /IconSource/);
