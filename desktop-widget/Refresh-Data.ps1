@@ -243,6 +243,7 @@ function Load-InsightMetrics([string]$Token) {
   }
 }
 
+$script:RefreshFailed = $false
 try {
   if (-not (Test-Path -LiteralPath $LocalRoot)) { New-Item -ItemType Directory -Path $LocalRoot -Force | Out-Null }
   if (-not (Test-Path -LiteralPath $DataPath)) { throw 'Rainmeter skin config is missing; run Setup.ps1 to reinstall the desktop monitor.' }
@@ -352,6 +353,7 @@ try {
   }
   Update-Notifications $appointments $problem
 } catch {
+  $script:RefreshFailed = $true
   $message = [string]$_.Exception.Message
   try {
     $logLines = @(
@@ -392,3 +394,5 @@ try {
   $rainmeter = @("$env:ProgramFiles\Rainmeter\Rainmeter.exe", "${env:ProgramFiles(x86)}\Rainmeter\Rainmeter.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
   if ($rainmeter) { Start-Process -FilePath $rainmeter -ArgumentList "!Refresh `"$SkinName`"" -WindowStyle Hidden }
 } catch { }
+
+if ($script:RefreshFailed) { exit 1 }
