@@ -2,10 +2,10 @@
 /**
  * EGYGRILLZ — Safe in-place media optimizer + WebP sibling generator.
  *
- * Keeps every original filename intact so Firestore overlays (settings/catalog,
- * settings/banners, settings/crops) never break, while shrinking huge camera
- * originals (up to 21 MB / 40 MP) to fast web-grade progressive images and
- * creating lightweight .webp siblings for all catalog images.
+ * Keeps original filenames intact so Firestore overlays and the editor never
+ * break. It creates lightweight .webp siblings for every web-served raster in
+ * the image, logo, material, level, plating, diamond, and optimized asset trees.
+ * Catalog images also get small WebP card thumbnails.
  *
  * Usage: node scripts/optimize-media.mjs
  */
@@ -138,7 +138,20 @@ async function main() {
   const totalSaved = savedArr.reduce((a, b) => a + b, 0);
   console.log(`Saved ${(totalSaved / 1048576).toFixed(2)} MB in-place.`);
 
-  // Generate .webp siblings for all catalog-referenced images (for instant browser loads)
+  // Generate WebP variants for every web-served raster image. Keep the original
+  // file beside it for editor workflows and older clients / network fallbacks.
+  const imageRoots = [
+    'assets/images', 'assets/optimized', 'materials', 'levels', 'plating', 'diamonds', 'logo',
+  ].map((dir) => path.join(ROOT, dir));
+  const webpSources = [...new Set(imageRoots.flatMap((dir) => walk(dir)))]
+    .filter((f) => /\.(jpe?g|png)$/i.test(f))
+    .filter((f) => !/\.opt\.jpg$/i.test(f) && !/_thumb\.jpg$/i.test(f));
+  const webpBytes = await mapLimit(webpSources, CONCURRENCY, (f) =>
+    generateWebpSibling(f, { maxDim: WEBP_DIM, quality: WEBP_QUALITY, suffix: '.webp' }),
+  );
+  const totalWebp = webpBytes.reduce((a, b) => a + b, 0);
+
+  // Catalog card thumbnails have a separate 560px lightweight target.
   const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/images/catalog.json'), 'utf8'));
   const targets = new Set();
   for (const item of catalog) {
@@ -154,13 +167,12 @@ async function main() {
       if (fs.existsSync(p)) targets.add(p);
     }
   }
-  const webpArr = await mapLimit([...targets], CONCURRENCY, async (f) => {
-    const full = await generateWebpSibling(f, { maxDim: WEBP_DIM, quality: WEBP_QUALITY, suffix: '.webp' });
-    const thumb = await generateWebpSibling(f, { maxDim: THUMB_DIM, quality: THUMB_QUALITY, suffix: '.thumb.webp' });
-    return full + thumb;
-  });
-  const totalWebp = webpArr.reduce((a, b) => a + b, 0);
-  console.log(`Generated WebP + thumb siblings for ${targets.size} catalog photos (+${(totalWebp / 1048576).toFixed(2)} MB).`);
+  const thumbBytes = await mapLimit([...targets], CONCURRENCY, (f) =>
+    generateWebpSibling(f, { maxDim: THUMB_DIM, quality: THUMB_QUALITY, suffix: '.thumb.webp' }),
+  );
+  const totalThumb = thumbBytes.reduce((a, b) => a + b, 0);
+  console.log(`Generated WebP variants for ${webpSources.length} web images (+${(totalWebp / 1048576).toFixed(2)} MB).`);
+  console.log(`Generated catalog thumbnails for ${targets.size} photos (+${(totalThumb / 1048576).toFixed(2)} MB).`);
 }
 
 main().catch((e) => {
